@@ -1,0 +1,28 @@
+# Asset notes and publication permissions
+
+## Personal photographs and recording
+
+Photographs in `assets/photos` are optimized versions of the photographs Joel uploaded or provided in `Pics of me(1).zip`. The reading-notebook scans also come directly from Joel. The piano video, piano audio and Outward Bound Hong Kong video in `assets/media/` are web-friendly encodes of recordings supplied for the project. These are Joel's personal materials—not stock or invented records.
+
+**Ask for permission where appropriate before publicly posting group photos, photographs of friends/teachers, or recordings from events.** Keep original copies privately; public GitHub Pages makes all these website assets downloadable.
+
+## Lounge reference image
+
+`lounge-reference.webp` is the mood-board photograph Joel provided when briefing the original homepage. The photographer and licence are unknown. **Replace with an owned or properly licensed image before public publishing.** It is not necessarily a venue Joel visited.
+
+## Typography
+
+This website loads **Cormorant Garamond**, **Literata**, **Fraunces**, and **Caveat** via Google Fonts where online, with local serif/cursive fallbacks if offline. No font files are shared in the ZIP.
+
+- https://fonts.google.com/specimen/Cormorant+Garamond
+- https://fonts.google.com/specimen/Literata
+- https://fonts.google.com/specimen/Fraunces
+- https://fonts.google.com/specimen/Caveat
+
+## Map
+
+`world-map.svg` uses the Natural Earth public-domain 1:110-million land dataset, in equirectangular coordinates. This is a low-detail travel decoration, not a navigation map: https://www.naturalearthdata.com/about/terms-of-use/
+
+## Music and illustrations
+
+Stars, vinyl records, constellations, buttons and illustrative book covers were made with HTML, CSS and SVG. Joel's piano recording is his supplied performance of **Bach, Aria from Partita No. 4 in D major, BWV 828**, a public-domain composition. Ambient rain and coffee effects are synthesised demo sounds. Spotify links are to Joel's supplied playlists and have not been independently transcribed into track lists.

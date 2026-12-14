@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121721">
+  <meta name="description" content="joel's rêverie. — Looks like our stars aligned. A little world of stories, music, books, coffee and detours.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>joel's rêverie. — looks like our stars aligned.</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="reverie.css">
+  <link rel="stylesheet" href="joel-v3.css">
+  <script>try { const t=localStorage.getItem('joel-reverie-theme') || localStorage.getItem('after-hours-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t; } catch(e) {}</script>
+  <script src="content.js" defer></script>
+  <script src="pages.js" defer></script>
+  <script src="guestbook-config.js" defer></script>
+  <script src="board.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="room-light room-light-red" aria-hidden="true"></div>
+  <div class="room-light room-light-blue" aria-hidden="true"></div>
+  <div class="cursor-halo" id="cursor-halo" aria-hidden="true"><span></span></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#/" aria-label="joel's rêverie — homepage">joel's rêverie<span class="wordmark-dot">.</span><span class="brand-star" aria-hidden="true">✦</span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#/" data-nav="home">my biography</a>
+        <a href="#/about" data-nav="about">a little about me</a>
+        <div class="nav-hobbies" id="nav-hobbies">
+          <button type="button" class="nav-hobbies-button" id="hobbies-trigger" aria-expanded="false" aria-controls="hobbies-dropdown">little pleasures <span aria-hidden="true">⌄</span></button>
+          <div class="hobbies-dropdown" id="hobbies-dropdown" aria-label="Hobbies">
+            <span class="dropdown-aside">pick your poison, very gently</span>
+            <a href="#/travel"><span>✈</span> elsewhere, briefly <small>travel & photos</small></a>
+            <a href="#/books"><span>✧</span> emotionally bookmarked <small>books & quotes</small></a>
+            <a href="#/playlists"><span>♫</span> on repeat, with feeling <small>music</small></a>
+            <a href="#/coffee"><span>☕</span> the usual, please <small>coffee</small></a>
+          </div>
+        </div>
+        <a href="#/timeline" data-nav="timeline">the plot so far</a>
+        <a href="#/guestbook" data-nav="guestbook">leave a trace</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button" id="search-open" aria-label="Search the site" title="Search (Ctrl or Command + K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+        <button class="icon-button theme-toggle" data-theme-button aria-label="Switch to light mode" title="Lights up"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5a8.7 8.7 0 1 0 11 11Z"/></svg></button>
+        <button class="icon-button mobile-menu-button" data-open-menu aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="main-content" tabindex="-1">
+    <main id="home-view">
+      <section class="hero page-width" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="eyebrow hero-eyebrow"><span class="small-star" aria-hidden="true">✦</span> A LITTLE UNIVERSE, SOMEHOW YOURS TO FIND</div>
+          <h1 id="hero-title" tabindex="-1">Oh, hello.<br><em>Looks like our<br><span class="aligned-title">stars aligned<span aria-hidden="true" class="aligned-spark">✦</span></span>.</em></h1>
+          <p class="hero-description">I'm Joel. More comfortable with a good mocha than a grand entrance, but always looking for the next adventure. Think of this as the longer version of hello — the stories, the songs, the little detours.</p>
+          <span class="hero-personal-signature">JOEL LEE YI JIE · <span data-live-age>20</span> · VERY MUCH STILL FIGURING IT OUT</span>
+          <div class="hero-links"><button class="button primary-button" data-scroll="down-the-rabbit-hole">Come a little closer <span aria-hidden="true">✦</span></button><a class="text-link" href="#/about">Meet the person</a></div>
+          <div class="hero-aside handwritten">fate has excellent taste.</div>
+        </div>
+        <div class="hero-scene" aria-label="A collage inspired by a red piano lounge">
+          <div class="scene-orbit" aria-hidden="true"></div>
+          <span class="scene-star scene-star-one" aria-hidden="true">✦</span>
+          <span class="scene-star scene-star-two" aria-hidden="true">✦</span>
+          <figure class="lounge-window" data-tilt>
+            <img src="assets/lounge-reference.webp" alt="Red velvet seats and a piano in a softly lit lounge, supplied as a mood reference" width="1475" height="2048" fetchpriority="high">
+            <figcaption><span>THE MOOD, FOR NOW</span><span class="photo-credit">reference image</span></figcaption>
+          </figure>
+          <div class="entry-ticket" data-tilt>
+            <span class="ticket-top">YOU’RE ON THE LIST</span>
+            <span class="ticket-title">admit<br><em>yourself.</em></span>
+            <div class="ticket-perf" aria-hidden="true"></div>
+            <span class="ticket-bottom">COME AS YOU ARE<br>STAY AS LONG AS YOU LIKE</span>
+            <span class="ticket-stamp" aria-hidden="true">✦</span>
+          </div>
+          <span class="scene-scribble handwritten">a little world,<br>with the lights low.</span>
+        </div>
+      </section>
+
+
+      <!-- A camera-like, scroll-led introduction. Every portal is also a normal link. -->
+      <section class="depth-story" id="down-the-rabbit-hole" aria-labelledby="depth-title">
+        <div class="depth-sticky">
+          <div class="depth-ambient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="depth-topline"><span>01 — 04 / A LITTLE DEEPER</span><span class="handwritten">scroll to turn the page ↓</span></div>
+          <h2 class="visually-hidden" id="depth-title">A journey through the things that make me me</h2>
+          <div class="depth-scene depth-scene-about" data-depth-scene>
+            <div class="depth-object depth-mirror" aria-hidden="true"><span class="mirror-orbit">✦</span><span class="mirror-letters">a little<br><em>more me.</em></span><i class="mirror-star">✧</i></div>
+            <div class="depth-copy"><span class="eyebrow">ONE / THE PERSON</span><h3>Quiet at first.<br><em>Curious forever.</em></h3><p>A planner who sometimes says yes before thinking better of it.</p><a href="#/about">meet the human <span>↗</span></a></div>
+          </div>
+          <div class="depth-scene depth-scene-books" data-depth-scene>
+            <div class="depth-object depth-volume" aria-hidden="true"><i class="volume-spine"></i><span>THE ART<br>OF KEEPING<br><em>FEELINGS</em><br>IN MARGINS</span><i class="volume-star">✦</i></div>
+            <div class="depth-copy"><span class="eyebrow">TWO / THE BOOKS</span><h3>Some stories<br><em>stay a while.</em></h3><p>The page ends. The thought doesn't.</p><a href="#/books">open the bookshelf <span>↗</span></a></div>
+          </div>
+          <div class="depth-scene depth-scene-travel" data-depth-scene>
+            <div class="depth-object depth-postcard" aria-hidden="true"><span class="depth-passport">SOMEWHERE / SOMEWHEN</span><span class="depth-horizon"></span><span class="depth-airplane">✈</span><span class="handwritten">wish you were here.</span></div>
+            <div class="depth-copy"><span class="eyebrow">THREE / THE DETOURS</span><h3>Elsewhere,<br><em>on purpose.</em></h3><p>Nine days in Hong Kong with a bag too heavy. Still worth it.</p><a href="#/travel">follow the footprints <span>↗</span></a></div>
+          </div>
+          <div class="depth-scene depth-scene-timeline" data-depth-scene>
+            <div class="depth-object depth-disc" aria-hidden="true"><span class="disc-rings"></span><span class="disc-middle">SIDE A<br><em>to be continued.</em></span></div>
+            <div class="depth-copy"><span class="eyebrow">FOUR / THE CHAPTERS</span><h3>Still writing<br><em>the next verse.</em></h3><p>The piano, the people, the courage to try.</p><a href="#/timeline">follow the timeline <span>↗</span></a></div>
+          </div>
+          <div class="depth-progress" aria-hidden="true"><span id="depth-progress-bar"></span></div>
+          <div class="depth-side-note handwritten" aria-hidden="true">there's always<br>more to a person.</div>
+        </div>
+      </section>
+
+      <div class="little-things-strip page-width" aria-label="A few favourite things">
+        <span>good books</span><span class="strip-star" aria-hidden="true">✧</span><span>long detours</span><span class="strip-star" aria-hidden="true">✧</span><span>one more song</span><span class="strip-star" aria-hidden="true">✧</span><a href="#/coffee">mocha. obviously.</a>
+      </div>
+
+      <section class="wander-section page-width" id="wander" aria-labelledby="wander-title">
+        <div class="section-topline"><div><p class="eyebrow">A FEW WAYS TO GET TO KNOW ME</p><h2 id="wander-title">Pick a little <em>rabbit hole.</em></h2></div><span class="section-aside handwritten">follow your curiosity</span></div>
+        <div class="editorial-grid">
+          <a class="editorial-item" href="#/books" data-cursor="read">
+            <div class="editorial-art shelf-art" aria-hidden="true">
+              <span class="art-corner">MARGIN NOTES & MILD OBSESSIONS</span>
+              <div class="mini-book book-back"><span>an<br>ordinary<br><em>wonder.</em></span><i>an imaginary cover</i></div>
+              <div class="mini-book book-front"><span>just<br>one<br><em>more.</em></span><i>an imaginary cover</i></div>
+              <span class="shelf-spark">✦</span>
+            </div>
+            <div class="editorial-caption"><span class="eyebrow">THE BOOKSHELF</span><h3>emotionally<br> <em>bookmarked</em><span class="link-spark" aria-hidden="true">✦</span></h3><p>For the pages I’m still thinking about.</p></div>
+          </a>
+          <a class="editorial-item" href="#/travel" data-cursor="wander">
+            <div class="editorial-art atlas-art" aria-hidden="true">
+              <span class="art-corner">OUT OF OFFICE, IN MY ELEMENT</span>
+              <div class="art-map"><img src="assets/world-map.svg" alt="" width="1000" height="500" loading="lazy"></div>
+              <div class="postcard-ticket"><span class="handwritten">somewhere<br>worth getting lost.</span><span class="postcard-stamp">✧</span></div>
+              <span class="map-decoration dot-one"></span><span class="map-decoration dot-two"></span><span class="map-decoration dot-three"></span>
+            </div>
+            <div class="editorial-caption"><span class="eyebrow">PLACES & LITTLE MOMENTS</span><h3>elsewhere,<br> <em>briefly</em><span class="link-spark" aria-hidden="true">✦</span></h3><p>A map, a camera roll, a very good detour.</p></div>
+          </a>
+          <a class="editorial-item" href="#/playlists" data-cursor="listen">
+            <div class="editorial-art record-art" aria-hidden="true">
+              <span class="art-corner">THE SOUNDTRACK DEPARTMENT</span>
+              <div class="vinyl-record"><div class="record-label"><span>JOEL’S<br>RÊVERIE</span><i></i><small>SIDE A · FEEL EVERYTHING</small></div></div>
+              <div class="record-needle"></div><span class="record-caption handwritten">one more. then bed.</span>
+            </div>
+            <div class="editorial-caption"><span class="eyebrow">AN ENTIRE PERSONALITY IN PLAYLISTS</span><h3>on repeat,<br> <em>with feeling</em><span class="link-spark" aria-hidden="true">✦</span></h3><p>Songs I’m being perfectly normal about.</p></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="more-me page-width" aria-labelledby="more-me-title">
+        <div class="about-composition">
+          <div class="portrait-placeholder joel-photo-portrait"><img src="assets/photos/joel-main.webp" alt="Joel smiling outdoors, wearing glasses" loading="lazy"><span class="portrait-caption handwritten">the person<br>behind the playlists</span><span class="portrait-note">JOEL · JUST PASSING THROUGH</span></div>
+          <div class="tiny-note"><span class="handwritten">a work in progress.<br>aren’t we all?</span></div>
+        </div>
+        <div class="more-me-copy"><p class="eyebrow">A LITTLE CONTEXT, A LITTLE CHARACTER</p><h2 id="more-me-title">More than<br><em>a little bio.</em></h2><p>I'm Joel — usually quiet, always curious, and probably thinking about my next coffee.</p><p class="muted">I plan carefully and still find myself saying yes to the unexpected. There's piano, music, a camera roll, a few very good people and at least one questionable hiking decision.</p><div class="chapter-links"><a href="#/about"><span>a little more me</span><span class="chapter-link-description">the introduction</span></a><a href="#/timeline"><span>a plot in progress</span><span class="chapter-link-description">the life timeline</span></a><a href="#/timeline"><span>you had to be there</span><span class="chapter-link-description">the stories tucked inside</span></a></div></div>
+      </section>
+
+      <section class="coffee-interlude page-width"><span class="coffee-doodle" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M15 30h43v19c0 14-9 20-21 20S15 63 15 49V30Zm43 4h7c13 0 13 19 0 19h-7M10 73h56M25 21c-8-7 9-9 2-17M40 21c-8-7 9-9 2-17M55 21c-8-7 9-9 2-17"/></svg></span><div><span class="eyebrow">THE USUAL, PLEASE</span><p>Life happens. <em>Mocha helps.</em></p></div><a class="text-link" href="#/coffee">Pull up a chair</a></section>
+
+      <section class="hello-section" aria-labelledby="hello-title"><div class="page-width hello-inner"><div><p class="eyebrow">THE GUESTBOOK</p><h2 id="hello-title">Before you go,<br>leave a little <em>hello.</em></h2><p>A thought, a song, a completely unnecessary fun fact.<br>There’s room for you here, too.</p><a class="button primary-button" href="#/guestbook">Leave your little note <span aria-hidden="true">✦</span></a></div><div class="hello-postcard" aria-hidden="true"><span class="postcard-mark">A LITTLE NOTE</span><span class="handwritten">glad you<br>dropped by.</span><div class="postcard-line"></div><div class="postcard-line short"></div><span class="postcard-kiss">✦</span></div></div></section>
+    </main>
+    <main id="page-view" hidden></main>
+  </div>
+
+  <footer class="site-footer page-width">
+    <div class="footer-main"><a class="wordmark" href="#/">joel's rêverie<span class="wordmark-dot">.</span></a><span class="footer-line handwritten">brewed my mocha, writing my coda</span><div class="social-links"><button data-social="instagram">Instagram</button><button data-social="linkedin">LinkedIn</button><button data-social="lekondo">Lekondo</button></div></div>
+    <div class="footer-details"><div class="made-with"><span class="eyebrow">MADE WITH</span><span>Cormorant Garamond · Literata · Fraunces · Caveat</span><span class="swatches"><span><i style="--swatch:#121721"></i>midnight #121721</span><span><i style="--swatch:#ca0123"></i>vermillion renewal #CA0123</span><span><i style="--swatch:#a7bfff"></i>blue hour #A7BFFF</span></span></div><div class="draft-note"><span class="draft-badge">FIRST LOOK</span><p>Actual photos, stories and book notes have arrived.<br>A few little chapters are still being written.</p></div></div>
+    <div class="footer-bottom"><span>A small place on a very big internet.</span><button class="text-link" data-top>Back to hello</button></div>
+  </footer>
+
+  <div class="ambient-widget">
+    <section class="ambient-panel" id="ambient-panel" aria-labelledby="ambient-title" hidden>
+      <div class="ambient-heading"><h2 id="ambient-title">A little atmosphere</h2><button class="icon-button" id="ambient-close" aria-label="Close ambient controls">×</button></div>
+      <p class="ambient-description">Settle in. Sound is entirely optional.</p>
+      <label for="sound-choice">Pick a mood</label><select id="sound-choice"><option value="rain">Rain at the window</option><option value="piano">Piano in the next room</option><option value="coffee">The coffee machine</option><option value="joel">Joel at the piano · Bach</option></select>
+      <div class="audio-controls"><button class="button primary-button" id="ambient-play">Play</button><label class="volume-label" for="sound-volume">Volume<input type="range" id="sound-volume" min="0" max="100" value="24"></label></div>
+      <audio id="joel-personal-audio" src="assets/media/joel-piano-bach-aria.mp3" preload="none"></audio><p class="audio-disclosure">Rain, generic piano and coffee are generated sounds. “Joel at the piano” is from my actual recording of Bach.</p>
+    </section>
+    <button class="ambient-toggle" id="sound-toggle" aria-label="Open ambient sound controls" aria-expanded="false" aria-controls="ambient-panel"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-toggle-label">a little atmosphere</span><span class="sound-state" id="sound-state">OFF</span></button>
+  </div>
+
+  <dialog id="explore-dialog" class="explore-dialog" aria-labelledby="explore-title"><div class="dialog-top"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button class="icon-button" data-close-dialog aria-label="Close navigation">×</button></div><h2 id="explore-title">Follow a <em>little thread.</em></h2><nav class="explore-links" aria-label="All pages"><a href="#/">my biography<span>Home</span></a><a href="#/about">a little about me<span>About</span></a><a href="#/books">emotionally bookmarked<span>Books</span></a><a href="#/travel">elsewhere, briefly<span>Travel & scrapbook</span></a><a href="#/timeline">a plot in progress<span>Timeline</span></a><a href="#/playlists">on repeat, with feeling<span>Music</span></a><a href="#/coffee">the usual, please<span>Coffee</span></a><a href="#/guestbook">leave a trace<span>The constellation wall</span></a></nav><p class="handwritten menu-aside">take the scenic route.</p></dialog>
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span class="eyebrow">A CLOSER LOOK</span><button class="icon-button" data-close-dialog aria-label="Close details">×</button></div><h2 id="detail-title"></h2><div id="detail-content"></div></dialog>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="dialog-top"><h2 id="search-title">Looking for <em>something?</em></h2><button class="icon-button" data-close-dialog aria-label="Close search">×</button></div><label class="search-label" for="site-search">Search the little things</label><input id="site-search" type="search" placeholder="Try books, coffee, places…" autocomplete="off"><div id="search-results" class="search-results" aria-live="polite"></div><p class="search-hint">Escape to close · Ctrl / ⌘ K to open</p></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><div class="noscript-note">The home page is here to explore. Enable JavaScript for the other rooms, map, guestbook, and sound.</div></noscript>
+</body>
+</html>
