@@ -42,3 +42,7 @@ Eighteen photographs from Joel's supplied family and travel archives, selected f
 ## V8 timeline illustrations
 
 Original vector illustrations created for the website. National and regional flag artwork represents the destinations mentioned in existing travel memories. Instrument and animal stickers are decorative associations, not claims of additional instruments played or pets owned. Chapter positions are deterministic so visitors see a consistent chronological layout.
+
+## V9 story photographs and clips
+
+Nine web-sized photographs selected from Joel's supplied October 2023 photo booth prints and the 2024 Youth Expedition Project photo archive. The main YEP card uses the expedition group photograph; the six additional YEP photographs and two photo booth strips are inside story objects. The two matching photo booth clips are compressed MP4s. The YEP dates and location are confirmed by the photographed group banner. Embedded camera metadata has been removed. The Osaka chapter was corrected at Joel's request.

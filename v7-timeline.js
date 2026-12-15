@@ -94,15 +94,13 @@
   },
   {
     "id": "japan-2025",
-    "label": "Osaka & Kobe",
+    "label": "Osaka, Japan",
     "title": "somewhere after dark",
     "date": "June 2025",
-    "body": "A few photographs from Osaka and Kobe. The bright signs in Osaka at night and the harbour in Kobe.",
+    "body": "A photograph from Osaka in June 2025. The bright signs after dark.",
     "image": "assets/photos/timeline/osaka-night.webp",
     "caption": "Osaka after dark",
-    "storyIds": [
-      "archive-kobe"
-    ],
+    "storyIds": [],
     "cropReady": true
   },
   {
@@ -175,14 +173,6 @@
     "body": "A formal portrait from the 2025 family photographs.",
     "image": "assets/photos/timeline/portrait-2025.webp",
     "kind": "camera"
-  },
-  {
-    "id": "archive-kobe",
-    "title": "a little stop in Kobe",
-    "label": "Japan / June 2025",
-    "body": "The harbour and the BE KOBE sign.",
-    "image": "assets/photos/timeline/kobe-harbour.webp",
-    "kind": "plane"
   },
   {
     "id": "archive-khao-yai",

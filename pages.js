@@ -293,14 +293,26 @@
       </div>
       <p class="timeline-preview-note joel-real-timeline-note">a few little things scattered through my life. click a photo or an object to find its story. ♡</p>
       <section class="timeline-chapter-panel" aria-labelledby="story-panel-title"><div class="timeline-panel-head"><p class="eyebrow">YOU SELECTED A CHAPTER</p><h2 class="serif" id="story-panel-title">behind the <em>little star.</em></h2></div><div id="ahp-chapter-detail" aria-live="polite">${chapterDetail()}</div></section>
-      <section class="timeline-story-drawer" aria-labelledby="story-index-heading"><div><p class="eyebrow">THE OBJECTS HAVE STORIES</p><h2 id="story-index-heading">Click a <em>curiosity.</em></h2><p>Every illustrated object opens a photograph, a memory or a little story. Some are still waiting for a few words.</p></div><div class="timeline-story-pills">${content.stories.map((story,i)=>`<button type="button" class="timeline-story-pill" data-story-id="${escape(story.id)}"><span aria-hidden="true">${storyObject(story.id)}</span>${escape(story.title)}</button>`).join("")}</div></section>
+      ${storyRail()}
     </article>`;
+  }
+
+  function storyGallery(story) {
+    const photos = Array.isArray(story.photos) ? story.photos.filter(p => p && safeImage(p.src)) : [];
+    if (!photos.length) return "";
+    return `<div class="v9-story-gallery">${photos.map(photo => `<figure class="${photo.layout === "strip" ? "v9-strip" : ""}"><a href="${escape(safeImage(photo.src))}" target="_blank" rel="noopener" title="Open the photograph"><img src="${escape(safeImage(photo.src))}" alt="${escape(photo.alt || photo.caption || story.title)}" loading="lazy" decoding="async"></a><figcaption>${escape(photo.caption || "")}</figcaption>${photo.clip && safeImage(photo.clip) ? `<details><summary>play the little clip</summary><video controls playsinline preload="none" src="${escape(safeImage(photo.clip))}">Your browser does not support video.</video></details>` : ""}</figure>`).join("")}</div>`;
+  }
+
+  function storyRail() {
+    const ordered = [...new Set(content.chapters.flatMap(ch => ch.storyIds || []).concat(content.stories.map(s => s.id)))];
+    const items = ordered.map(id => content.stories.find(s => s.id === id)).filter(Boolean);
+    return `<section class="timeline-story-drawer v9-story-drawer" aria-labelledby="story-index-heading"><div class="v9-story-head"><div><p class="eyebrow">THE OBJECTS HAVE STORIES</p><h2 id="story-index-heading">Click a <em>curiosity.</em></h2><p>A few little things that remind me of the chapters. Pick one to open a photograph, a film or a story.</p></div><div class="v9-story-controls"><button type="button" data-v9-direction="-1" aria-label="Scroll stories left">←</button><button type="button" data-v9-pause aria-label="Pause automatic story scrolling" aria-pressed="false">pause drift</button><button type="button" data-v9-direction="1" aria-label="Scroll stories right">→</button></div></div><div class="v9-story-viewport" tabindex="0" role="region" aria-label="Scrolling collection of story objects"><div class="v9-story-track"><div class="v9-story-set">${items.map(story => {const count = story.photos?.length || (story.image ? 1 : 0);const clips = story.photos?.filter(p => p.clip).length || (story.video ? 1 : 0);const meta = [count ? `${count} photo${count === 1 ? "" : "s"}` : "",clips ? `${clips} clip${clips === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "a little story";return `<button type="button" class="v9-story-object" data-story-id="${escape(story.id)}" aria-label="Open story: ${escape(story.title)}">${storyObject(story.id)}<span class="v9-story-name">${escape(story.title)}</span><small class="v9-story-meta">${escape(meta)}</small></button>`;}).join("")}</div></div></div><p class="v9-story-hint">drift a little, swipe or drag sideways. pause whenever you like. ♡</p></section>`;
   }
 
   function openLifeStory(id) {
     const story = content.stories.find(item => item.id === id);
     if (!story) return;
-    openDialog(story.title, `<div class="life-story-detail"><span class="eyebrow">${escape(story.label)} / A LITTLE STORY</span>${story.image && safeImage(story.image) ? `<img class="joel-story-image" src="${escape(safeImage(story.image))}" alt="A photograph from ${escape(story.title)}" loading="lazy">` : ""}${story.body ? `<div class="chapter-story">${paragraphs(story.body)}</div>` : `<div class="life-story-placeholder"><span aria-hidden="true">✦</span><p>${escape(story.prompt)}</p><small>This is a writing prompt for Joel, not a published personal story yet.</small></div>`}${story.video && safeImage(story.video) ? `<video class="joel-story-video" controls preload="metadata" playsinline src="${escape(safeImage(story.video))}">Your browser doesn’t support embedded video.</video>` : ""}${story.audio && safeImage(story.audio) ? `<div class="joel-recording"><span class="eyebrow">A LITTLE PIANO MOMENT</span><audio controls preload="none" src="${escape(safeImage(story.audio))}"></audio><small>Joel playing the Aria from Bach’s BWV 828.</small></div>` : ""}<p class="handwritten">everything has a backstory.</p></div>`);
+    openDialog(story.title, `<div class="life-story-detail"><span class="eyebrow">${escape(story.label)} / A LITTLE STORY</span>${story.image && safeImage(story.image) ? `<img class="joel-story-image" src="${escape(safeImage(story.image))}" alt="A photograph from ${escape(story.title)}" loading="lazy">` : ""}${storyGallery(story)}${story.body ? `<div class="chapter-story">${paragraphs(story.body)}</div>` : `<div class="life-story-placeholder"><span aria-hidden="true">✦</span><p>${escape(story.prompt)}</p><small>This is a writing prompt for Joel, not a published personal story yet.</small></div>`}${story.video && safeImage(story.video) ? `<video class="joel-story-video" controls preload="metadata" playsinline src="${escape(safeImage(story.video))}">Your browser doesn’t support embedded video.</video>` : ""}${story.audio && safeImage(story.audio) ? `<div class="joel-recording"><span class="eyebrow">A LITTLE PIANO MOMENT</span><audio controls preload="none" src="${escape(safeImage(story.audio))}"></audio><small>Joel playing the Aria from Bach’s BWV 828.</small></div>` : ""}<p class="handwritten">everything has a backstory.</p></div>`);
   }
 
   function playlistDetail() {
@@ -369,6 +381,7 @@
   function mount(route) {
     if (route === "guestbook") window.ReverieBoard?.mount();
     if (route === "timeline") {
+      window.ReverieStoryRail?.mount(document.querySelector(".v9-story-drawer"));
       const rail = document.getElementById("life-rail");
       if (!rail) return;
       let drag = null;
