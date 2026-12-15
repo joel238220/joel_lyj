@@ -1,329 +1,280 @@
-/* JOEL'S REVERIE — the constellation wall.
-   Browser-local prototype. A public shared wall needs a real backend, moderation,
-   rate limiting, privacy policy and abuse controls before launch. */
-(function () {
-  'use strict';
-  const KEY = 'joel-reverie-board-v1';
-  const PREVIOUS_KEY = 'after-hours-guestbook-v1';
-  const SIZE = {width: 2100, height: 1360};
-  const MAP = {left:230,top:160,width:1640,height:1040,west:103.52,north:1.525,scale:2500};
-  const toBoard=(lon,lat)=>({x:MAP.left+(lon-MAP.west)*MAP.scale,y:MAP.top+(MAP.north-lat)*MAP.scale});
-  const MAX_NOTES = 60;
-  const liveConfig = window.REVERIE_GUESTBOOK || {};
-  const dbUrl = String(liveConfig.projectUrl || '').replace(/\/+$/, '');
-  const dbKey = String(liveConfig.anonKey || '').trim();
-  const liveMode = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(dbUrl) && dbKey.length > 10;
-  const liveEndpoint = dbUrl + '/rest/v1/guest_notes';
-  // New Supabase publishable keys are NOT JWTs: send on apikey, not Bearer.
-  const liveHeaders = () => dbKey.startsWith('eyJ')
-    ? {'apikey': dbKey, 'Authorization': 'Bearer ' + dbKey}
-    : {'apikey': dbKey};
-  let liveRefreshTimer = null;
-  let posting = false;
-
-  const glyphs = {star:'✦', heart:'♡', music:'♫', coffee:'☕'};
-  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const escape = str => String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let notes = [];
-  let viewport, world, layer, marker, form, bubble, panel;
-  let scale = .68, tx = 0, ty = 0;
-  let motion = null, pendingPosition = null, isChoosing = false;
-
-  function load() {
-    if (liveMode) { notes=[]; return; }
-    try {
-      let current = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!Array.isArray(current)) {
-        const previous = JSON.parse(localStorage.getItem(PREVIOUS_KEY) || '[]');
-        current = Array.isArray(previous) ? previous.map((n, i) => ({
-          id: String(n.id || `old-${i}`), name: String(n.name || 'a guest'),
-          message: String(n.message || ''), stamp: n.stamp === 'song' ? 'music' : n.stamp || 'star',
-          kind: 'sticky', x: 810 + i % 4 * 210, y: 440 + Math.floor(i / 4) * 195
-        })) : [];
+/* V12: a Miro-inspired object palette and movable drafts on the shared board. Existing Supabase schema remains compatible. */
+(function(){
+  "use strict";
+  const config=window.REVERIE_GUESTBOOK||{};
+  const url=String(config.projectUrl||"").replace(/\/+$/,"");
+  const key=String(config.anonKey||"").trim();
+  const live=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)&&key.length>10;
+  const endpoint=url+"/rest/v1/guest_notes";
+  const headers=()=>key.startsWith("eyJ")?{apikey:key,Authorization:"Bearer "+key}:{apikey:key};
+  const SIZE={width:2100,height:1360};
+  const MAP={left:230,top:160,width:1640,height:1040,west:103.52,north:1.525,scale:2500};
+  const storageKey="joel-reverie-board-v1";
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
+  const tools=[
+    {id:"sticky",label:"Sticky note",glyph:"▤",type:"sticky",tone:"pink"},
+    {id:"sticky-blue",label:"Blue sticky note",glyph:"▤",type:"sticky",tone:"blue"},
+    {id:"sticky-yellow",label:"Yellow sticky note",glyph:"▤",type:"sticky",tone:"yellow"},
+    {id:"sticky-mint",label:"Mint sticky note",glyph:"▤",type:"sticky",tone:"mint"},
+    {id:"dot",label:"Map dot",glyph:"●",type:"shape"},
+    {id:"star",label:"Star",glyph:"✦",type:"shape"},
+    {id:"heart",label:"Heart",glyph:"♥",type:"shape"},
+    {id:"diamond",label:"Diamond",glyph:"◆",type:"shape"},
+    {id:"square",label:"Square",glyph:"■",type:"shape"},
+    {id:"triangle",label:"Triangle",glyph:"▲",type:"shape"},
+    {id:"circle",label:"Circle",glyph:"○",type:"shape"},
+    {id:"coffee",label:"Coffee",glyph:"☕",type:"emoji"},
+    {id:"music",label:"Music",glyph:"♫",type:"emoji"},
+    {id:"cat",label:"Cat",glyph:"🐈",type:"emoji"},
+    {id:"dog",label:"Dog",glyph:"🐕",type:"emoji"},
+    {id:"bear",label:"Bear",glyph:"🧸",type:"emoji"},
+    {id:"flower",label:"Flower",glyph:"🌷",type:"emoji"},
+    {id:"plane",label:"Plane",glyph:"✈️",type:"emoji"},
+    {id:"book",label:"Book",glyph:"📖",type:"emoji"},
+    {id:"moon",label:"Moon",glyph:"🌙",type:"emoji"},
+    {id:"smile",label:"Smile",glyph:"😊",type:"emoji"},
+    {id:"sparkles",label:"Sparkles",glyph:"✨",type:"emoji"}
+  ];
+  const byTool=new Map(tools.map(t=>[t.id,t]));
+  const oldStamps={star:"✦",heart:"♡",music:"♫",coffee:"☕"};
+  // Keep the deployed table and its least-privilege grants intact. Only new shapes
+  // use a short, versioned message prefix. Never trust arbitrary markup in a row.
+  const PREFIX=/^\[\[rv12:([a-z-]+)\]\]/;
+  const LIMIT=290;
+  function encode(tool,message){
+    const t=byTool.get(tool);
+    if(!t)throw Error("Unknown object");
+    const text=String(message||"").trim().slice(0,LIMIT);
+    return {kind:t.type==="sticky"?"sticky":"pin",stamp:"star",message:`[[rv12:${t.id}]]`+text};
+  }
+  function decode(row){
+    const msg=String(row.message||"");
+    const m=msg.match(PREFIX);
+    const candidate=m&&byTool.get(m[1]);
+    const t=candidate&&((candidate.type==="sticky"&&row.kind==="sticky")||(candidate.type!=="sticky"&&row.kind==="pin"))?candidate:null;
+    return {...row,name:String(row.name||"anonymous").slice(0,40),message:t?msg.slice(m[0].length):msg,tool:t?.id|| (row.kind==="pin"?"dot":"legacy-sticky"),x:clamp(Number(row.x)||500,35,SIZE.width-35),y:clamp(Number(row.y)||400,35,SIZE.height-35)};
+  }
+  function safeRow(row){return row&&typeof row.id==="string"&&typeof row.message==="string";}
+  const icon=t=>`<span class="v12-tool-glyph v12-glyph-${esc(t.id)}" aria-hidden="true">${esc(t.glyph)}</span>`;
+  function palette(){
+    return `<div class="v12-board-palette" role="group" aria-label="Choose a board object"><button type="button" class="v12-pan-tool" data-v12-pan aria-pressed="true" title="Pan the map"><span aria-hidden="true">✋</span><small>pan</small></button>${["sticky","shape","emoji"].map(type=>`<span class="v12-tool-divider" aria-hidden="true"></span><div class="v12-tool-group" role="group" aria-label="${type==="sticky"?"Sticky notes":type==="shape"?"Shapes":"Emoji"}">${tools.filter(t=>t.type===type).map(t=>`<button type="button" data-v12-tool="${t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-pressed="false">${icon(t)}</button>`).join("")}</div>`).join("")}</div>`;
+  }
+  function draftBar(){
+    return `<div class="v12-draftbar"><div class="v12-draft-copy"><span id="v12-draft-label" class="v12-draft-label">pick something to leave behind.</span><p id="board-message" role="status" aria-live="polite">Choose a sticky note, shape or emoji. You can leave your name blank.</p></div><div class="v12-draft-actions" id="v12-draft-actions" hidden><button type="button" data-v12-edit>add words</button><button type="button" data-v12-place>lock here</button><button type="button" data-v12-cancel>cancel</button><button type="button" class="v12-publish" data-v12-publish disabled>publish ↗</button></div></div>`;
+  }
+  function objectHTML(tool,text,name,stamp="star",draft=false){
+    const t=byTool.get(tool);
+    const displayName=name&&name.toLowerCase()!=="anonymous"?name:"";
+    if(t?.type==="sticky"||tool==="legacy-sticky"){
+      const body=text|| (draft?"a little note…":"");
+      return `<span class="v12-sticky-face v12-tone-${esc(t?.tone||"legacy")}"><span class="v12-sticky-seal" aria-hidden="true">${esc(tool==="legacy-sticky"?(oldStamps[stamp]||"✦"):"✦")}</span><span class="v12-sticky-text">${esc(body)}</span>${displayName?`<span class="v12-sticky-name">${esc(displayName)}</span>`:""}</span>`;
+    }
+    const o=t||byTool.get("dot");
+    return `<span class="v12-map-object v12-object-${esc(o.id)} ${o.type==="emoji"?"v12-object-emoji":"v12-object-shape"}" aria-hidden="true">${esc(o.glyph)}</span>`;
+  }
+  function noteHTML(n,i){
+    const sticky=byTool.get(n.tool)?.type==="sticky"||n.tool==="legacy-sticky";
+    const name=n.name&&n.name.toLowerCase()!=="anonymous"?n.name:"";
+    const tooltip=(!sticky&&(name||n.message))?`<div class="v12-note-popover" role="note">${name?`<strong>${esc(name)}</strong>`:""}${n.message?`<p>${esc(n.message)}</p>`:""}</div>`:"";
+    const label=(sticky?"Sticky note":byTool.get(n.tool)?.label||"Map object")+(name?" from "+name:"")+(n.message?". "+n.message:"");
+    return `<article class="v12-public-object ${sticky?"v12-public-sticky":"v12-public-token"}" tabindex="0" data-board-id="${esc(n.id)}" aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;--v12-turn:${[-2,1.5,-1,2][i%4]}deg;--v12-oldtone:${["#d8e6f4","#efdae4","#c6cfe3","#efe5ed"][i%4]}">${objectHTML(n.tool,n.message,n.name,n.stamp)}${tooltip}</article>`;
+  }
+  let dispose=null;
+  function mount(){
+    dispose?.();
+    const viewport=document.getElementById("pinboard-viewport"),world=document.getElementById("pinboard-world"),layer=document.getElementById("pinboard-notes"),marker=document.getElementById("board-placement"),form=document.getElementById("reverie-note-form");
+    if(!viewport||!world||!layer||!marker||!form)return;
+    const root=viewport.closest(".joel-full-board");
+    const panel=root.querySelector("#board-compose-panel"),toggle=root.querySelector("#board-compose-toggle"),bubble=root.querySelector("#board-prompt-toggle"),prompts=root.querySelector("#board-prompts");
+    const nameField=form.elements.name,messageField=form.elements.message,placeSelect=root.querySelector("#board-place-select");
+    const actions=root.querySelector("#v12-draft-actions"),label=root.querySelector("#v12-draft-label"),status=root.querySelector("#board-message"),publish=root.querySelector("[data-v12-publish]"),placeButton=root.querySelector("[data-v12-place]"),panButton=root.querySelector("[data-v12-pan]");
+    let alive=true,notes=[],scale=.68,tx=0,ty=0,tool=null,phase="idle",position=null,inside=false,gesture=null,posting=false,refreshing=false,refreshVersion=0,boardReady=!live,activeObject=null,timer;
+    const setStatus=s=>{status.textContent=s;};
+    const setMode=s=>{root.querySelector("#board-mode-label").textContent=s;};
+    const text=()=>String(messageField.value||"").trim().slice(0,LIMIT);
+    const name=()=>String(nameField.value||"").trim().slice(0,40);
+    const isSticky=()=>byTool.get(tool)?.type==="sticky";
+    const center=()=>({x:clamp((viewport.clientWidth/2-tx)/scale,35,SIZE.width-35),y:clamp((viewport.clientHeight/2-ty)/scale,35,SIZE.height-35)});
+    function minScale(){return clamp(Math.min((viewport.clientWidth-24)/MAP.width,(viewport.clientHeight-24)/MAP.height),.14,1.05);}
+    function transform(){
+      const margin=Math.min(110,viewport.clientWidth*.3,viewport.clientHeight*.3);
+      tx=clamp(tx,margin-SIZE.width*scale,viewport.clientWidth-margin);ty=clamp(ty,margin-SIZE.height*scale,viewport.clientHeight-margin);
+      world.style.transform=`translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+      world.style.setProperty("--pin-inverse",(1/scale).toFixed(5));
+      world.style.setProperty("--v12-paper-scale",Math.max(.7,Math.min(1.35,.72/scale)).toFixed(5));
+      root.querySelector("#board-zoom-value").textContent=Math.round(scale*100)+"%";
+      root.querySelector('[data-board-zoom="out"]').disabled=scale<=minScale()+.001;
+      root.querySelector('[data-board-zoom="in"]').disabled=scale>=2.3-.001;
+    }
+    function recenter(){scale=minScale();tx=(viewport.clientWidth-SIZE.width*scale)/2;ty=(viewport.clientHeight-SIZE.height*scale)/2;transform();}
+    function zoomTo(amount,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
+      const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=clamp(amount,minScale(),2.3);tx=cx-wx*scale;ty=cy-wy*scale;transform();
+    }
+    function point(e){const r=viewport.getBoundingClientRect();return {x:clamp((e.clientX-r.left-tx)/scale,35,SIZE.width-35),y:clamp((e.clientY-r.top-ty)/scale,35,SIZE.height-35)};}
+    function preview(rebuild=false){
+      const show=tool&&position&&(phase==="locked"||(phase==="following"&&inside));
+      marker.hidden=!show;marker.classList.toggle("v12-locked",phase==="locked");marker.classList.toggle("v12-floating",phase==="following");
+      marker.tabIndex=phase==="locked"?0:-1;
+      marker.setAttribute("aria-label",phase==="locked"?"Locked draft. Click or press Enter to move it.":"Placement preview");
+      if(!show)return;
+      marker.style.left=position.x+"px";marker.style.top=position.y+"px";
+      if(rebuild||marker.dataset.tool!==tool){
+        marker.dataset.tool=tool;
+        marker.innerHTML=objectHTML(tool,text(),name(),"star",true)+`<span class="v12-lock-label">${phase==="locked"?"↖ click to move":"click to lock"}</span>`;
       }
-      notes = current.filter(n => n && typeof n.id === 'string' && typeof n.name === 'string' && typeof n.message === 'string')
-        .slice(0, MAX_NOTES).map(n => ({
-          id: n.id, name: n.name.slice(0,40), message:n.message.slice(0,320),
-          stamp: glyphs[n.stamp] ? n.stamp : 'star', kind:n.kind === 'pin' ? 'pin' : 'sticky',
-          x:clamp(Number(n.x) || 500,40,SIZE.width-40), y:clamp(Number(n.y) || 400,40,SIZE.height-40)
-        }));
-    } catch (e) { notes = []; }
-  }
-  function save() {
-    if (liveMode) return true; // An open shared board is read-only except for new notes.
-    try { localStorage.setItem(KEY, JSON.stringify(notes)); return true; }
-    catch (e) { return false; }
-  }
-  function noteHTML(n, i) {
-    const stamp = glyphs[n.stamp] || '✦';
-    const deleteButton = liveMode ? '' : `<button type="button" class="pin-remove" data-board-remove="${escape(n.id)}" aria-label="Remove message from ${escape(n.name)}">×</button>`;
-    if (n.kind === 'pin') {
-      return `<article class="board-note board-note-pin tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Map pin from ${escape(n.name)}. ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px"><span class="pin-dot" aria-hidden="true"></span><div class="pin-popup" role="note"><strong>${escape(n.name)}</strong>${n.message?`<p>${escape(n.message)}</p>`:''}${deleteButton}</div></article>`;
     }
-    return `<article class="board-note board-note-sticky tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Note from ${escape(n.name)}: ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px;--angle:${[-2,2,1,-1][i%4]}deg"><span class="note-pinhead" aria-hidden="true">${stamp}</span><p>${escape(n.message)}</p><footer><span>${escape(n.name)}</span>${deleteButton}</footer></article>`;
-  }
-
-  function render() {
-    if (!layer) return;
-    layer.innerHTML = notes.map(noteHTML).join('');
-    const count = document.getElementById('board-count');
-    if (count) count.textContent = notes.length ? `${notes.length} note${notes.length===1?'':'s'} ${liveMode?'shared with everyone':'on this device'}` : 'a sky waiting for the first note';
-  }
-  async function refreshLive() {
-    if (!liveMode || !document.getElementById('pinboard-viewport')) return;
-    try {
-      const response=await fetch(liveEndpoint + '?select=id,name,message,stamp,kind,x,y,created_at&order=created_at.desc&limit=250', {
-        headers:liveHeaders(),cache:'no-store'
-      });
-      if(!response.ok) throw new Error('Shared notes unavailable ('+response.status+').');
-      const list=await response.json();
-      if(!Array.isArray(list)) throw new Error('Unexpected shared notes response.');
-      notes=list.filter(n=>n&&typeof n.id==='string'&&typeof n.name==='string'&&typeof n.message==='string').map(n=>({
-        id:n.id,name:n.name.slice(0,40),message:n.message.slice(0,320),stamp:glyphs[n.stamp]?n.stamp:'star',kind:n.kind==='pin'?'pin':'sticky',
-        x:clamp(Number(n.x)||500,40,SIZE.width-40),y:clamp(Number(n.y)||400,40,SIZE.height-40)
-      }));
-      render();
-      const status=document.getElementById('board-mode-label');if(status)status.textContent='✦ LIVE / PUBLIC NOTES APPEAR AS SOON AS THEY ARE SENT';
-      const notice=document.getElementById('board-data-notice');if(notice)notice.textContent='This is a public board: messages are visible to everyone as soon as they are posted. Please be kind. Joel can remove messages in the Supabase dashboard.';
-    } catch (e) {
-      const status=document.getElementById('board-mode-label');if(status)status.textContent='CAN’T REACH THE SHARED BOARD';
-      setStatus('Could not load public notes. Please check the guestbook setup or try again.');
+    function sync(){
+      const t=byTool.get(tool);
+      viewport.classList.toggle("v12-following",phase==="following");
+      document.body.classList.toggle("v12-object-cursor",phase==="following"&&inside);
+      root.classList.toggle("v12-has-draft",!!t);
+      root.querySelectorAll("[data-v12-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v12Tool===tool)));
+      panButton.setAttribute("aria-pressed",String(phase==="idle"||phase==="pan"));
+      actions.hidden=!t;
+      label.textContent=t?(t.label+(phase==="locked"?" · locked":phase==="pan"?" · ready to place":" · floating")):"pick something to leave behind.";
+      placeButton.textContent=phase==="locked"?"unlock / move":phase==="pan"?"resume placing":"lock at centre";
+      placeButton.disabled=posting;
+      publish.disabled=posting||!boardReady||phase!=="locked"||(isSticky()&&!text());
+      root.querySelector("[data-v12-cancel]").disabled=posting;
+      root.querySelector("[data-v12-edit]").disabled=posting;
+      messageField.required=isSticky();
+      messageField.placeholder=isSticky()?"a little note from you…":"A few words, if you feel like it.";
+      root.querySelector("#board-char-count").textContent=`${messageField.value.length} / ${LIMIT}`;
+      preview(true);
     }
-  }
-  function transform() {
-    if (!world) return;
-    const margin=Math.min(110,viewport.clientWidth*.3,viewport.clientHeight*.3);
-    tx=clamp(tx,margin-SIZE.width*scale,viewport.clientWidth-margin);
-    ty=clamp(ty,margin-SIZE.height*scale,viewport.clientHeight-margin);
-    world.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
-    world.style.setProperty('--pin-inverse',(1/scale).toFixed(4));
-    const out=document.querySelector('[data-board-zoom="out"]');if(out)out.disabled=scale<=minScale()+.001;
-    const inside=document.querySelector('[data-board-zoom="in"]');if(inside)inside.disabled=scale>=2.3-.001;
-    const value = document.getElementById('board-zoom-value');
-    if (value) value.textContent = `${Math.round(scale*100)}%`;
-  }
-  function minScale() {
-    if (!viewport) return .5;
-    return clamp(Math.min((viewport.clientWidth-24)/MAP.width,(viewport.clientHeight-24)/MAP.height),.14,1.05);
-  }
-  function recenter() {
-    if (!viewport) return;
-    const w=viewport.clientWidth, h=viewport.clientHeight;
-    scale=minScale();
-    tx=(w-SIZE.width*scale)/2;
-    ty=(h-SIZE.height*scale)/2;
-    transform();
-  }
-  function zoomTo(amount, screenX, screenY) {
-    const cx=Number.isFinite(screenX)?screenX:viewport.clientWidth/2;
-    const cy=Number.isFinite(screenY)?screenY:viewport.clientHeight/2;
-    const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
-    scale=clamp(amount,minScale(),2.3);
-    tx=cx-wx*scale;
-    ty=cy-wy*scale;
-    transform();
-  }
-
-  function point(event) {
-    const r=viewport.getBoundingClientRect();
-    return {x:clamp((event.clientX-r.left-tx)/scale,35,SIZE.width-35),y:clamp((event.clientY-r.top-ty)/scale,35,SIZE.height-35)};
-  }
-  function setStatus(s) {
-    const node=document.getElementById('board-message');
-    if (node) node.textContent=s;
-  }
-  function previewPosition(position) {
-    if (!marker) return;
-    marker.hidden = !position;
-    if (!position) return;
-    marker.style.left=position.x+'px';marker.style.top=position.y+'px';
-  }
-  function choosePosition() {
-    isChoosing=!isChoosing;
-    viewport.classList.toggle('choosing-position',isChoosing);
-    document.getElementById('board-pick-location')?.setAttribute('aria-pressed',String(isChoosing));
-    const label=document.getElementById('board-location-status');
-    if(isChoosing){const select=document.getElementById('board-place-select');if(select)select.value='';}
-    if (label) label.textContent=isChoosing?'Now tap a spot on the island or in the ocean to leave your note.':'Or just leave it to the stars.';
-    if (!isChoosing) {pendingPosition=null;previewPosition(null);}
-  }
-  function onPointerDown(e) {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if (e.target.closest('[data-board-remove]')) return;
-    const noteElement=e.target.closest('[data-board-id]');
-    if (isChoosing && !noteElement) {
-      e.preventDefault();
-      pendingPosition=point(e);previewPosition(pendingPosition);isChoosing=false;
-      viewport.classList.remove('choosing-position');
-      const label=document.getElementById('board-location-status');
-      if(label) label.textContent='Spot selected. Write your note and pin it!';
-      document.getElementById('board-pick-location')?.setAttribute('aria-pressed','false');
-      return;
+    function render(){
+      const focused=document.activeElement?.closest?.("[data-board-id]")?.dataset.boardId;
+      layer.innerHTML=notes.map(noteHTML).join("");
+      if(activeObject){const n=[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===activeObject);if(n)n.dataset.open="true";else activeObject=null;}
+      if(focused){[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===focused)?.focus({preventScroll:true});}
+      root.querySelector("#board-count")?.replaceChildren(notes.length?`${notes.length} little ${notes.length===1?"trace":"traces"}`:"a sky waiting for the first note");
     }
-    const note=!liveMode && noteElement && notes.find(n=>n.id===noteElement.dataset.boardId);
-    motion={pointer:e.pointerId,x:e.clientX,y:e.clientY,startX:tx,startY:ty,note,
-      noteX:note?.x||0,noteY:note?.y||0,el:noteElement,moved:false};
-    try {viewport.setPointerCapture(e.pointerId);} catch (_) {}
-    viewport.classList.add('is-panning');
-    if (noteElement) noteElement.classList.add('is-dragging');
-    e.preventDefault();
-  }
-  function onPointerMove(e) {
-    if (!motion || motion.pointer!==e.pointerId) return;
-    const dx=e.clientX-motion.x,dy=e.clientY-motion.y;
-    if (Math.abs(dx)+Math.abs(dy) > 4) motion.moved=true;
-    if (motion.note) {
-      motion.note.x=clamp(motion.noteX+dx/scale,35,SIZE.width-35);
-      motion.note.y=clamp(motion.noteY+dy/scale,35,SIZE.height-35);
-      motion.el.style.left=motion.note.x+'px';motion.el.style.top=motion.note.y+'px';
-    } else {tx=motion.startX+dx;ty=motion.startY+dy;transform();}
-  }
-  function onPointerEnd(e) {
-    if (!motion || e.pointerId!==motion.pointer) return;
-    if (motion.note && motion.moved) save();
-    if (!motion.moved && motion.el?.classList.contains('board-note-pin')) {
-      const wasOpen=motion.el.dataset.pinOpen==='true';
-      layer.querySelectorAll('[data-pin-open]').forEach(n=>delete n.dataset.pinOpen);
-      if(!wasOpen){motion.el.dataset.pinOpen='true';motion.el.focus({preventScroll:true});}else motion.el.blur();
-    } else if(!motion.el && !motion.moved){layer.querySelectorAll('[data-pin-open]').forEach(n=>delete n.dataset.pinOpen);}
-
-    motion.el?.classList.remove('is-dragging');
-    motion=null;
-    viewport.classList.remove('is-panning');
-    try {viewport.releasePointerCapture(e.pointerId);} catch (_) {}
-  }
-  function onBoardKeyboard(e) {
-    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    const noteNode=e.target.closest('[data-board-id]');
-    const note=noteNode && notes.find(n=>n.id===noteNode.dataset.boardId);
-    const delta=e.shiftKey?95:38;
-    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
-      e.preventDefault();
-      const dx=e.key==='ArrowRight'?delta:e.key==='ArrowLeft'?-delta:0;
-      const dy=e.key==='ArrowDown'?delta:e.key==='ArrowUp'?-delta:0;
-      if (note && !liveMode) {
-        note.x=clamp(note.x+dx/scale,35,SIZE.width-35);
-        note.y=clamp(note.y+dy/scale,35,SIZE.height-35);
-        noteNode.style.left=note.x+'px';noteNode.style.top=note.y+'px'; save();
-      } else { tx+=dx;ty+=dy;transform(); }
-    } else if (['+','='].includes(e.key)) { e.preventDefault();zoomTo(scale*1.14); }
-    else if (e.key==='-') { e.preventDefault();zoomTo(scale/1.14); }
-  }
-  async function onSubmit(e) {
-    e.preventDefault();
-    if (!form.reportValidity() || posting) return;
-    if (!liveMode && notes.length>=MAX_NOTES) {setStatus('This preview holds 60 notes. Remove an old one to add another.');return;}
-    const data=new FormData(form);
-    const name=String(data.get('name')||'').trim().slice(0,40);
-    const message=String(data.get('message')||'').trim().slice(0,320);
-    const kind=data.get('kind')==='pin'?'pin':'sticky';
-    if (!name || (!message && kind==='sticky')) {setStatus('A name, and a few words for your sticky note, please.');return;}
-    const worldCenter={x:(viewport.clientWidth/2-tx)/scale,y:(viewport.clientHeight/2-ty)/scale};
-    const initial=pendingPosition || {x:worldCenter.x+(Math.random()-.5)*140,y:worldCenter.y+(Math.random()-.5)*100};
-    const note={id:window.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      name,message,kind,stamp:glyphs[data.get('stamp')]?data.get('stamp'):'star',
-      x:clamp(initial.x,95,SIZE.width-95), y:clamp(initial.y,85,SIZE.height-85)};
-    if (liveMode) {
-      posting=true;
-      const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
-      setStatus('Pinning your note to the shared sky…');
-      try {
-        const response=await fetch(liveEndpoint, {method:'POST',headers:{...liveHeaders(),'Content-Type':'application/json','Prefer':'return=minimal'},
-          body:JSON.stringify({name:note.name,message:note.message,kind:note.kind,stamp:note.stamp,x:Math.round(note.x),y:Math.round(note.y)})});
-        if(!response.ok) throw new Error('Posting failed.');
-        form.reset();previewPosition(null);pendingPosition=null;
-        document.getElementById('board-char-count').textContent='0 / 320';
-        setStatus('✦ Your note is live! Visitors can now see it.');
-        await refreshLive();
-        zoomTo(Math.max(scale,.55));tx=viewport.clientWidth/2-note.x*scale;ty=viewport.clientHeight/2-note.y*scale;transform();
-      } catch (_) {setStatus('Could not publish that note. Nothing was posted — please check the connection and try again.');}
-      finally {posting=false;if(submit)submit.disabled=false;}
-      return;
+    async function refresh(){
+      if(!live||!alive||refreshing)return;refreshing=true;const version=++refreshVersion;
+      try{
+        const response=await fetch(endpoint+"?select=id,name,message,stamp,kind,x,y,created_at&order=created_at.desc&limit=250",{headers:headers(),cache:"no-store"});
+        if(!response.ok)throw Error("HTTP "+response.status);
+        const data=await response.json();if(!Array.isArray(data))throw Error("Unexpected data");
+        if(!alive||version!==refreshVersion)return;
+        notes=data.filter(safeRow).map(decode);boardReady=true;render();
+        setMode("✦ LIVE / PUBLIC BOARD");
+      }catch(e){if(alive&&version===refreshVersion){boardReady=false;setMode("CAN’T REACH THE SHARED BOARD");if(!posting)setStatus("Could not load the shared board. It will try again automatically.");}}
+      finally{if(alive&&version===refreshVersion){refreshing=false;sync();}}
     }
-    notes.push(note);
-    const stored=save();render();form.reset();previewPosition(null);pendingPosition=null;
-    const chosen=document.getElementById('board-location-status');if(chosen)chosen.textContent='Or just leave it to the stars.';
-    const count=document.getElementById('board-char-count');if(count)count.textContent='0 / 320';
-    zoomTo(Math.max(scale,.55));
-    tx=viewport.clientWidth/2-note.x*scale; ty=viewport.clientHeight/2-note.y*scale;
-    transform();
-    setStatus(stored?'✦ Your note is on this board, saved on this device.':'Your note is here for this visit; your browser blocked permanent storage.');
-  }
-  function mount() {
-    pendingPosition=null;isChoosing=false;motion=null;
-    viewport=document.getElementById('pinboard-viewport');
-    world=document.getElementById('pinboard-world');
-    layer=document.getElementById('pinboard-notes');
-    marker=document.getElementById('board-placement');
-    form=document.getElementById('reverie-note-form');
-    bubble=document.getElementById('board-prompt-toggle');
-    panel=document.getElementById('board-prompts');
-    if (!viewport || !world || !form) return;
-    load();render();recenter();
-    const placeSelect=document.getElementById('board-place-select');
-    if(placeSelect && Array.isArray(window.REVERIE_SG_PLACES)){
-      window.REVERIE_SG_PLACES.forEach((place,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=place.name;placeSelect.append(opt);});
-      placeSelect.addEventListener('change',()=>{
-        const place=placeSelect.value===''?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];
-        if(!place){pendingPosition=null;previewPosition(null);return;}
-        isChoosing=false;viewport.classList.remove('choosing-position');document.getElementById('board-pick-location')?.setAttribute('aria-pressed','false');
-        pendingPosition=toBoard(place.lon,place.lat);previewPosition(pendingPosition);
-        scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));
-        tx=viewport.clientWidth/2-pendingPosition.x*scale;ty=viewport.clientHeight/2-pendingPosition.y*scale;transform();
-        const label=document.getElementById('board-location-status');if(label)label.textContent='Selected '+place.name+'. You can also pick any spot on the map.';
-      });
+    function load(){
+      if(live){refresh();return;}
+      try{const a=JSON.parse(localStorage.getItem(storageKey)||"[]");notes=Array.isArray(a)?a.filter(safeRow).map(decode):[];}catch(_){notes=[];}
+      setMode("PREVIEW / THIS BROWSER ONLY");render();
     }
-    if(liveRefreshTimer){clearInterval(liveRefreshTimer);liveRefreshTimer=null;}
-    if(liveMode){
-      const el=document.getElementById('board-mode-label');if(el)el.textContent='CONNECTING TO THE SHARED BOARD…';
-      refreshLive();
-      liveRefreshTimer=window.setInterval(()=>{if(document.getElementById('pinboard-viewport')===viewport)refreshLive();else {clearInterval(liveRefreshTimer);liveRefreshTimer=null;}},25000);
-    } else {
-      const el=document.getElementById('board-mode-label');if(el)el.textContent='PREVIEW MODE — THIS BROWSER ONLY';
+    function closeEditor(){panel.hidden=true;toggle.setAttribute("aria-expanded","false");}
+    function openEditor(){panel.hidden=false;toggle.setAttribute("aria-expanded","true");messageField.focus({preventScroll:true});}
+    function choose(id,open=false){
+      if(posting||!byTool.has(id))return;
+      tool=id;phase="following";position=center();inside=false;sync();setStatus("Move across the map, then click or tap to lock your object.");
+      if(open||isSticky()&&!text())openEditor();else closeEditor();
     }
-    viewport.addEventListener('pointerdown',onPointerDown);
-    viewport.addEventListener('pointermove',onPointerMove);
-    viewport.addEventListener('pointerup',onPointerEnd);
-    viewport.addEventListener('pointercancel',onPointerEnd);
-    viewport.addEventListener('keydown',onBoardKeyboard);
-    viewport.addEventListener('wheel',e => {
-      // Let normal page scrolling work. Ctrl/trackpad pinch zooms only this board.
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();const r=viewport.getBoundingClientRect();
-      zoomTo(scale*(e.deltaY>0?.9:1.1),e.clientX-r.left,e.clientY-r.top);
-    },{passive:false});
-    document.querySelectorAll('[data-board-zoom]').forEach(button=>button.addEventListener('click',()=>{
-      const action=button.dataset.boardZoom;
-      action==='reset'?recenter():zoomTo(scale*(action==='in'?1.25:.8));
-    }));
-    document.getElementById('board-pick-location')?.addEventListener('click',choosePosition);
-    layer.addEventListener('click',e=>{
-      const btn=e.target.closest('[data-board-remove]'); if(!btn) return;
-      if(liveMode)return;notes=notes.filter(n=>n.id!==btn.dataset.boardRemove);save();render();setStatus('That note was removed from this browser.');
+    function lock(p){if(!tool||posting)return;position=p;phase="locked";inside=false;sync();setStatus(isSticky()&&!text()?"Locked here. Add a few words to your sticky note before publishing.":"Locked here. Click your object again to move it, or publish when ready.");}
+    function unlock(){if(!tool||posting)return;phase="following";inside=false;sync();setStatus("Unlocked. Move your object and click to lock it somewhere else.");}
+    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;form.reset();closeEditor();sync();setStatus("Choose a sticky note, shape or emoji. You can leave your name blank.");}
+    async function post(){
+      if(posting||!boardReady||!tool||phase!=="locked"||!position)return;
+      if(isSticky()&&!text()){openEditor();setStatus("Add a few words to your sticky note.");return;}
+      const encoded=encode(tool,text());const payload={name:name()||"anonymous",...encoded,x:Math.round(position.x),y:Math.round(position.y)};
+      posting=true;sync();setStatus("Sending your little trace into the universe…");
+      try{
+        if(live){
+          const response=await fetch(endpoint,{method:"POST",headers:{...headers(),"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(payload)});
+          if(!response.ok)throw Error("HTTP "+response.status);
+          if(!alive)return;
+          // Invalidate an older poll so it cannot overwrite the newly refreshed list.
+          refreshVersion++;refreshing=false;posting=false;cancel();setStatus("✦ Your object is live. Thank you for leaving a little trace.");await refresh();
+        }else{
+          const id=window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
+          const raw={id,...payload};notes.unshift(decode(raw));
+          localStorage.setItem(storageKey,JSON.stringify(notes.map(n=>({id:n.id,name:n.name,kind:n.kind,stamp:n.stamp,x:n.x,y:n.y,message:n.tool==="legacy-sticky"?n.message:encode(n.tool,n.message).message}))));
+          render();posting=false;cancel();setStatus("✦ Your object is saved on this browser.");
+        }
+      }catch(e){if(alive)setStatus("Could not publish that object. Your locked draft is still here. Please try again.");}
+      finally{if(alive){posting=false;sync();}}
+    }
+    function selectPublic(el){const id=el.dataset.boardId;activeObject=activeObject===id?null:id;layer.querySelectorAll("[data-board-id]").forEach(n=>{if(n.dataset.boardId===activeObject)n.dataset.open="true";else delete n.dataset.open;});}
+    function onDown(e){
+      if(posting||e.button!==0&&e.pointerType==="mouse")return;
+      if(e.target.closest("#board-placement")&&phase==="locked"){e.preventDefault();unlock();inside=true;position=point(e);preview(true);return;}
+      if(phase==="following"){
+        e.preventDefault();inside=true;position=point(e);preview(true);
+        gesture={id:e.pointerId,type:"place"};
+        try{viewport.setPointerCapture(e.pointerId);}catch(_){}
+        return;
+      }
+      const el=e.target.closest("[data-board-id]");
+      gesture={id:e.pointerId,type:"pan",sx:e.clientX,sy:e.clientY,tx,ty,el,moved:false};
+      try{viewport.setPointerCapture(e.pointerId);}catch(_){}
+      viewport.classList.add("is-panning");e.preventDefault();
+    }
+    function onMove(e){
+      if(phase==="following"){
+        inside=true;position=point(e);document.body.classList.add("v12-object-cursor");preview();return;
+      }
+      if(!gesture||gesture.id!==e.pointerId||gesture.type!=="pan")return;
+      const dx=e.clientX-gesture.sx,dy=e.clientY-gesture.sy;
+      if(Math.abs(dx)+Math.abs(dy)>4)gesture.moved=true;
+      if(gesture.moved){tx=gesture.tx+dx;ty=gesture.ty+dy;transform();}
+    }
+    function end(e){
+      if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;
+      viewport.classList.remove("is-panning");
+      try{if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);}catch(_){}
+      if(e.type==="pointercancel")return;
+      if(g.type==="place"&&phase==="following"){lock(point(e));return;}
+      if(g.type==="pan"&&!g.moved){if(g.el){selectPublic(g.el);g.el.focus({preventScroll:true});}else{activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);}}
+    }
+    function action(e){
+      const b=e.target.closest("button");if(!b||posting)return;
+      if(b.hasAttribute("data-v12-tool"))choose(b.dataset.v12Tool);
+      else if(b.hasAttribute("data-v12-pan")){if(tool&&phase==="following"){phase="pan";inside=false;sync();setStatus("Pan or zoom to a new spot, then resume placing.");}}
+      else if(b.hasAttribute("data-v12-place")){if(phase==="locked")unlock();else if(phase==="pan")unlock();else lock(center());}
+      else if(b.hasAttribute("data-v12-edit"))openEditor();
+      else if(b.hasAttribute("data-v12-cancel"))cancel();
+      else if(b.hasAttribute("data-v12-publish"))post();
+      else if(b.hasAttribute("data-board-zoom")){const a=b.dataset.boardZoom;if(a==="reset")recenter();else zoomTo(scale*(a==="in"?1.25:.8));}
+      else if(b===toggle){if(!tool){choose("sticky",true);}else if(panel.hidden)openEditor();else closeEditor();}
+      else if(b.id==="board-compose-close"){closeEditor();}
+      else if(b===bubble){prompts.hidden=!prompts.hidden;bubble.setAttribute("aria-expanded",String(!prompts.hidden));}
+      else if(b.hasAttribute("data-board-prompt")){if(!tool)choose("sticky");messageField.value=b.dataset.boardPrompt;prompts.hidden=true;bubble.setAttribute("aria-expanded","false");sync();openEditor();}
+    }
+    root.addEventListener("click",action);
+    form.addEventListener("input",sync);
+    form.addEventListener("submit",e=>{e.preventDefault();if(!tool)choose("sticky");closeEditor();sync();if(phase==="locked")setStatus("Your object is locked. Publish when ready.");else setStatus("Move onto the map and click or tap to lock your object.");});
+    if(placeSelect&&Array.isArray(window.REVERIE_SG_PLACES)){
+      window.REVERIE_SG_PLACES.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.name;placeSelect.append(o);});
+      placeSelect.addEventListener("change",()=>{const p=placeSelect.value===""?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];if(!p)return;if(!tool)choose("dot");const spot={x:MAP.left+(p.lon-MAP.west)*MAP.scale,y:MAP.top+(MAP.north-p.lat)*MAP.scale};scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));tx=viewport.clientWidth/2-spot.x*scale;ty=viewport.clientHeight/2-spot.y*scale;transform();closeEditor();lock(spot);});
+    }
+    viewport.addEventListener("pointerdown",onDown);
+    viewport.addEventListener("pointermove",onMove);
+    viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);viewport.addEventListener("lostpointercapture",end);
+    viewport.addEventListener("pointerenter",e=>{inside=true;if(phase==="following")position=point(e);preview();document.body.classList.toggle("v12-object-cursor",phase==="following");});
+    viewport.addEventListener("pointerleave",()=>{inside=false;if(!gesture)preview();document.body.classList.remove("v12-object-cursor");});
+    viewport.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=viewport.getBoundingClientRect();zoomTo(scale*(e.deltaY>0?.9:1.1),e.clientX-r.left,e.clientY-r.top);if(phase==="following"){position=point(e);preview();}},{passive:false});
+    viewport.addEventListener("keydown",e=>{
+      const el=e.target.closest("[data-board-id]");
+      if((e.key==="Enter"||e.key===" ")&&el){e.preventDefault();selectPublic(el);return;}
+      if((e.key==="Enter"||e.key===" ")&&e.target===marker){e.preventDefault();unlock();return;}
+      if(e.key==="Enter"&&phase==="following"){e.preventDefault();lock(position||center());return;}
+      if(e.key==="Escape"&&tool){e.preventDefault();cancel();return;}
+      const delta=e.shiftKey?95:38;
+      if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();const dx=e.key==="ArrowRight"?delta:e.key==="ArrowLeft"?-delta:0,dy=e.key==="ArrowDown"?delta:e.key==="ArrowUp"?-delta:0;tx+=dx;ty+=dy;transform();}
+      else if(e.key==="+"||e.key==="="){e.preventDefault();zoomTo(scale*1.14);}
+      else if(e.key==="-"){e.preventDefault();zoomTo(scale/1.14);}
     });
-    const compose=document.getElementById('board-compose-panel');
-    const composeButton=document.getElementById('board-compose-toggle');
-    const closeCompose=()=>{if(compose)compose.hidden=true;composeButton?.setAttribute('aria-expanded','false');};
-    const openCompose=()=>{if(compose)compose.hidden=false;composeButton?.setAttribute('aria-expanded','true');setTimeout(()=>document.getElementById('reverie-guest-name')?.focus({preventScroll:true}),30);};
-    composeButton?.addEventListener('click',()=>{if(compose?.hidden)openCompose();else closeCompose();});
-    document.getElementById('board-compose-close')?.addEventListener('click',closeCompose);
-    bubble?.addEventListener('click',()=>{
-      panel.hidden=!panel.hidden;
-      bubble.setAttribute('aria-expanded',String(!panel.hidden));
-    });
-    panel?.querySelectorAll('[data-board-prompt]').forEach(button=>button.addEventListener('click',()=>{
-      const input=document.getElementById('reverie-guest-message');
-      input.value=button.dataset.boardPrompt;
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      openCompose();input.focus();panel.hidden=true;bubble.setAttribute('aria-expanded','false');
-    }));
-    form.addEventListener('input',e=>{
-      if(e.target.name==='message') document.getElementById('board-char-count').textContent=`${e.target.value.length} / 320`;
-    });
-    const syncKind=()=>{const field=form.elements.message;field.required=form.elements.kind.value==='sticky';field.placeholder=field.required?'I was here, and…':'Leave a few words, or just a dot.';};
-    form.addEventListener('change',syncKind);form.addEventListener('reset',()=>requestAnimationFrame(syncKind));syncKind();
-    form.addEventListener('submit',onSubmit);
-    window.addEventListener('resize',()=>{if(document.getElementById('pinboard-viewport')===viewport)recenter();},{passive:true});
+    const onResize=()=>{if(alive&&root.isConnected)recenter();};
+    window.addEventListener("resize",onResize,{passive:true});
+    const route=()=>{if(!root.isConnected)dispose?.();};
+    window.addEventListener("hashchange",route);
+    dispose=()=>{alive=false;refreshVersion++;clearInterval(timer);window.removeEventListener("resize",onResize);window.removeEventListener("hashchange",route);document.body.classList.remove("v12-object-cursor");dispose=null;};
+    recenter();sync();load();if(live)timer=setInterval(refresh,25000);
+    root.querySelector("#board-data-notice").textContent=live?"Objects are public once published. You can move your own draft before sharing it. Please do not include private addresses or contact information.":"This preview saves objects in this browser only.";
   }
-  window.ReverieBoard=Object.freeze({mount});
+  window.ReverieBoard=Object.freeze({mount,palette,draftBar,encode,decode,tools,objectHTML});
 })();

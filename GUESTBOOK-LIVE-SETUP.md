@@ -1,8 +1,10 @@
 # Turn the constellation wall into a shared guestbook (optional)
 
-**Current website configuration (15 December 2026):** The public Supabase URL and publishable key are configured in GitHub. Shared posting requires the SQL setup below and a successful database connection. Until the table and policies are verified, the live database is unconfirmed. Earlier preview notes remain in each browser's local storage and are not uploaded automatically.
+**Current website configuration (15 December 2026):** The public Supabase URL and publishable key are configured in GitHub; Joel confirmed that the shared guestbook was working before the V12 interface update. No database migration is required for V12. Existing notes and pins retain their original coordinates and text.
 
-**What V5 supports:** You can connect the same board to a Supabase-hosted Postgres database. When configured, a submitted note is posted immediately and appears for other visitors after loading/reloading their page (or on its automatic ~25-second refresh). The author can leave messages with a nickname, choose a stamp, select a Singapore location or tap the map, and place a sticky note or a dot (with an optional message). **No code changes are required apart from adding your public project URL/key** after executing the included SQL.
+**V12 object placement:** Visitors can choose coloured sticky notes, geometric shapes and emojis, then move the preview around the map. A click locks the draft; clicking the locked draft again unlocks it. A separate Publish action inserts the object into the shared table. A blank name is stored as the conventional value `anonymous` to satisfy the existing name constraint, and omitted from the visible object. Published objects remain immutable for anonymous visitors. The new object type is encoded as a short allowlisted `[[rv12:object-name]]` prefix in the message column, so the existing table, API grants and RLS policies remain unchanged. The frontend removes this prefix when rendering; new entries allow up to 290 characters of message text. In Table Editor the raw prefix may appear. Older clients may temporarily display the prefix until refreshed.
+
+**Live behaviour:** When configured, a published object is posted immediately and appears for other visitors after loading/reloading their page or the automatic ~25-second refresh. No extra SQL or new API keys are needed for the current project.
 
 ## Setup
 
