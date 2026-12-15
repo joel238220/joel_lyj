@@ -34,7 +34,6 @@
   add('yep','flag-ph','a classroom in the Philippines');
   add('jjlin','saxophone','music with Mum');
   add('korea-2025','flag-kr','Seoul and Jeju');
-  add('japan-2025','flag-jp','Osaka after dark');
   add('khao-yai-2025','flag-th','a little waterfall');
   add('ob-hk','flag-hk','nine days outdoors');
   add('last-band','snare','one last performance');

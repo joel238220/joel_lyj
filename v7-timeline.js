@@ -93,17 +93,6 @@
     "cropReady": true
   },
   {
-    "id": "japan-2025",
-    "label": "Osaka, Japan",
-    "title": "somewhere after dark",
-    "date": "June 2025",
-    "body": "A photograph from Osaka in June 2025. The bright signs after dark.",
-    "image": "assets/photos/timeline/osaka-night.webp",
-    "caption": "Osaka after dark",
-    "storyIds": [],
-    "cropReady": true
-  },
-  {
     "id": "khao-yai-2025",
     "label": "Khao Yai & Bangkok",
     "title": "a little closer to nature",

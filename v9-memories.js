@@ -51,20 +51,9 @@
     body:'A view from the Philippines photo album.',
     photos:[photo('yep-green-view','a view worth keeping','Green fields, distant mountains and blue sky')]
   });
-  // An old label was incorrect. Osaka is the confirmed Japan memory.
-  const japan=byChapter('japan-2025');
-  if(japan){
-    japan.label='Osaka, Japan';
-    japan.body='A photograph from Osaka in June 2025. The bright signs after dark.';
-    japan.storyIds=japan.storyIds.filter(id=>id!=='archive-kobe');
-  }
-  c.stories=c.stories.filter(s=>s.id!=='archive-kobe');
-  const jp=byStory('v8-japan-2025-flag-jp');
-  if(jp){
-    jp.label='June 2025, Osaka';
-    jp.body=japan?.body||'A memory from Osaka.';
-    delete jp.image; // No new Osaka image supplied; don't duplicate the main card.
-  }
+  // Joel confirmed the June 2025 Japan trip was his sister's and mother's trip, not his own.
+  c.chapters=c.chapters.filter(ch=>ch.id!=='japan-2025');
+  c.stories=c.stories.filter(s=>!['archive-kobe','v8-japan-2025-flag-jp'].includes(s.id));
   // Drop unlinked automatic duplicates from the story collection. Keep genuine older stories.
   const linked=new Set(c.chapters.flatMap(ch=>ch.storyIds||[]));
   c.stories=c.stories.filter(s=>!s.id.startsWith('v8-')||linked.has(s.id));

@@ -1,6 +1,6 @@
 # Turn the constellation wall into a shared guestbook (optional)
 
-**Current website behaviour:** The constellation wall is interactive, but notes are stored only in the visitor's browser. The site explicitly identifies this as **PREVIEW MODE**. GitHub Pages cannot store everyone's submissions by itself.
+**Current website configuration (15 December 2026):** The public Supabase URL and publishable key are configured in GitHub. Shared posting requires the SQL setup below and a successful database connection. Until the table and policies are verified, the live database is unconfirmed. Earlier preview notes remain in each browser's local storage and are not uploaded automatically.
 
 **What V5 supports:** You can connect the same board to a Supabase-hosted Postgres database. When configured, a submitted note is posted immediately and appears for other visitors after loading/reloading their page (or on its automatic ~25-second refresh). The author can leave messages with a nickname, choose a stamp, select a Singapore location or tap the map, and place a sticky note or a dot (with an optional message). **No code changes are required apart from adding your public project URL/key** after executing the included SQL.
 

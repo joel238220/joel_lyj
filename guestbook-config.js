@@ -1,7 +1,7 @@
-/* Optional shared guestbook (Supabase). See GUESTBOOK-LIVE-SETUP.md.
-   Leave empty to keep the safe, browser-local prototype.
-   The anon/publishable key is meant to be public; NEVER paste a service_role or secret key here. */
+/* Shared constellation wall. Browser-safe publishable key only.
+   Database access is governed by row-level security and column grants.
+   Never add a secret key, service_role key or database password here. */
 window.REVERIE_GUESTBOOK = {
-  projectUrl: '',
-  anonKey: ''
+  projectUrl: 'https://zgmxkolixaskholkokfa.supabase.co',
+  anonKey: 'sb_publishable_UgYQbaClbJUboBqG-btB0g_wLjaP9xV'
 };
