@@ -34,3 +34,7 @@ New photographs and editorial crops are from Joel's supplied photo ZIP and previ
 ## V6 photographic selections
 
 `photos/joel-mirror.webp` and `photos/joel-dinner.webp` are photographs supplied by Joel in his original photo archive and previously uploaded to the repository. No generated face or scene replacement was used. The Global Studies classmates photograph is placed with the Bangkok travel memory, with the location explicitly tentative and the date unknown.
+
+## V7 timeline photographs
+
+Eighteen photographs from Joel's supplied family and travel archives, selected from the 2011, 2012, 2018, 2022, 2023 and 2025 albums. Web-sized crops preserve the original photographs and remove embedded camera and location metadata. Dates in captions are based on the album labels and available capture dates, not newly invented personal stories. Original full-resolution family archives are not included.

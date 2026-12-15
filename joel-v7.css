@@ -1,0 +1,19 @@
+/* V7: editorial photo crops keep their complete composition at every viewport. */
+.joel-full-timeline .life-photo-frame:has(img[src*="/photos/timeline/"]) {
+  background: #141b2a;
+}
+.joel-full-timeline .life-photo-frame img[src*="/photos/timeline/"] {
+  width: 100%; height: 100%; object-fit: contain; object-position: center;
+  filter: none; transform: none;
+}
+.joel-full-timeline .life-photo-card:hover .life-photo-frame img[src*="/photos/timeline/"] {
+  transform: none; filter: brightness(1.035);
+}
+[data-theme="light"] .joel-full-timeline .life-photo-frame:has(img[src*="/photos/timeline/"]) {
+  background: #d7dce8;
+}
+.v4-chapter-photo img[src*="/photos/timeline/"] { object-fit: contain; filter: none; }
+.life-story-detail .joel-story-image[src*="/photos/timeline/"] {
+  width: auto; max-width: 100%; max-height: 65vh; height: auto; object-fit: contain;
+  margin-inline: auto; display: block; border-radius: 2px;
+}
