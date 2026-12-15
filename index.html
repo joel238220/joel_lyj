@@ -15,12 +15,15 @@
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="reverie.css">
   <link rel="stylesheet" href="joel-v3.css">
+  <link rel="stylesheet" href="joel-v4.css">
   <script>try { const t=localStorage.getItem('joel-reverie-theme') || localStorage.getItem('after-hours-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t; } catch(e) {}</script>
   <script src="content.js" defer></script>
+  <script src="v4-data.js" defer></script>
   <script src="pages.js" defer></script>
   <script src="guestbook-config.js" defer></script>
   <script src="board.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="v4-runtime.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -174,7 +177,7 @@
     <section class="ambient-panel" id="ambient-panel" aria-labelledby="ambient-title" hidden>
       <div class="ambient-heading"><h2 id="ambient-title">A little atmosphere</h2><button class="icon-button" id="ambient-close" aria-label="Close ambient controls">×</button></div>
       <p class="ambient-description">Settle in. Sound is entirely optional.</p>
-      <label for="sound-choice">Pick a mood</label><select id="sound-choice"><option value="rain">Rain at the window</option><option value="piano">Piano in the next room</option><option value="coffee">The coffee machine</option><option value="joel">Joel at the piano · Bach</option></select>
+      <label for="sound-choice">A little piano from me</label><select id="sound-choice"><option value="joel">Joel playing Bach · Aria BWV 828</option></select>
       <div class="audio-controls"><button class="button primary-button" id="ambient-play">Play</button><label class="volume-label" for="sound-volume">Volume<input type="range" id="sound-volume" min="0" max="100" value="24"></label></div>
       <audio id="joel-personal-audio" src="assets/media/joel-piano-bach-aria.mp3" preload="none"></audio><p class="audio-disclosure">Rain, generic piano and coffee are generated sounds. “Joel at the piano” is from my actual recording of Bach.</p>
     </section>

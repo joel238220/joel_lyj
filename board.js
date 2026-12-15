@@ -54,12 +54,13 @@
   }
   function noteHTML(n, i) {
     const stamp = glyphs[n.stamp] || '✦';
-    return `<article class="board-note ${n.kind === 'pin' ? 'board-note-pin' : 'board-note-sticky'} tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Note from ${escape(n.name)}: ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px;--angle:${[-2,2,1,-1][i%4]}deg">
-       <span class="note-pinhead" aria-hidden="true">${stamp}</span>
-       <p>${escape(n.message)}</p>
-       <footer><span>— ${escape(n.name)}</span>${liveMode ? '' : `<button type="button" data-board-remove="${escape(n.id)}" aria-label="Remove note from ${escape(n.name)} on this device" title="Remove this note on your device">×</button>`}</footer>
-     </article>`;
+    const deleteButton = liveMode ? '' : `<button type="button" class="pin-remove" data-board-remove="${escape(n.id)}" aria-label="Remove message from ${escape(n.name)}">×</button>`;
+    if (n.kind === 'pin') {
+      return `<article class="board-note board-note-pin tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Map pin from ${escape(n.name)}. ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px"><span class="pin-dot" aria-hidden="true"></span><div class="pin-popup" role="note"><strong>${escape(n.name)}</strong><p>${escape(n.message)}</p>${deleteButton}</div></article>`;
+    }
+    return `<article class="board-note board-note-sticky tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Note from ${escape(n.name)}: ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px;--angle:${[-2,2,1,-1][i%4]}deg"><span class="note-pinhead" aria-hidden="true">${stamp}</span><p>${escape(n.message)}</p><footer><span>${escape(n.name)}</span>${deleteButton}</footer></article>`;
   }
+
   function render() {
     if (!layer) return;
     layer.innerHTML = notes.map(noteHTML).join('');
@@ -93,10 +94,14 @@
     const value = document.getElementById('board-zoom-value');
     if (value) value.textContent = `${Math.round(scale*100)}%`;
   }
+  function minScale() {
+    if (!viewport) return .5;
+    return Math.max(.45, Math.min(.82, viewport.clientWidth/SIZE.width*.92));
+  }
   function recenter() {
     if (!viewport) return;
     const w=viewport.clientWidth, h=viewport.clientHeight;
-    scale=clamp(Math.min(w/SIZE.width,h/SIZE.height)*1.48,.33,.79);
+    scale=clamp(Math.min(w/SIZE.width,h/SIZE.height)*1.3, minScale(),.98);
     tx=(w-SIZE.width*scale)/2;
     ty=(h-SIZE.height*scale)/2;
     transform();
@@ -105,11 +110,12 @@
     const cx=Number.isFinite(screenX)?screenX:viewport.clientWidth/2;
     const cy=Number.isFinite(screenY)?screenY:viewport.clientHeight/2;
     const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
-    scale=clamp(amount,.25,1.8);
+    scale=clamp(amount,minScale(),2.3);
     tx=cx-wx*scale;
     ty=cy-wy*scale;
     transform();
   }
+
   function point(event) {
     const r=viewport.getBoundingClientRect();
     return {x:clamp((event.clientX-r.left-tx)/scale,35,SIZE.width-35),y:clamp((event.clientY-r.top-ty)/scale,35,SIZE.height-35)};
@@ -129,7 +135,7 @@
     viewport.classList.toggle('choosing-position',isChoosing);
     document.getElementById('board-pick-location')?.setAttribute('aria-pressed',String(isChoosing));
     const label=document.getElementById('board-location-status');
-    if (label) label.textContent=isChoosing?'Now tap an open spot on the board to place your note.':'Or just leave it to the stars.';
+    if (label) label.textContent=isChoosing?'Now tap a spot on the island or in the ocean to leave your note.':'Or just leave it to the stars.';
     if (!isChoosing) {pendingPosition=null;previewPosition(null);}
   }
   function onPointerDown(e) {
@@ -141,7 +147,7 @@
       pendingPosition=point(e);previewPosition(pendingPosition);isChoosing=false;
       viewport.classList.remove('choosing-position');
       const label=document.getElementById('board-location-status');
-      if(label) label.textContent='✦ Spot selected. Write your note and pin it!';
+      if(label) label.textContent='Spot selected. Write your note and pin it!';
       document.getElementById('board-pick-location')?.setAttribute('aria-pressed','false');
       return;
     }

@@ -1,0 +1,169 @@
+/* v4, a quieter universe with more things to discover. All artwork is original SVG/CSS. */
+:root {--reverie-scroll:0;--reverie-drift-x:0px;--reverie-drift-y:0px}
+.room-light{will-change:transform;transition:opacity .6s}
+.room-light-red{transform:translate3d(var(--reverie-drift-x),var(--reverie-drift-y),0)}
+.room-light-blue{transform:translate3d(calc(var(--reverie-drift-x) * -0.75),calc(var(--reverie-drift-y) * -0.7),0)}
+#home-view,.inner-page{background-image:radial-gradient(ellipse at 82% 25%,rgba(77,99,160,.055),transparent 55%)}
+/* The camera moves through one object at a time. Text is never scaled off screen. */
+.depth-story{height:470svh;min-height:2200px;margin-top:3rem}
+.depth-sticky{min-height:0;top:91px;height:calc(100svh - 91px)}
+.depth-scene{transform:none!important;transform-origin:center;will-change:opacity}
+.depth-scene .depth-object{will-change:transform;transform-origin:50% 50%}
+.depth-copy{transition:opacity .15s linear}
+.depth-scene .depth-copy h3{line-height:.98}
+.depth-copy p{max-width:385px}
+.depth-ambient{background:radial-gradient(ellipse at 33% 55%,rgba(202,1,35,.07),transparent 55%)}
+/* Natural original photographs in the timeline, with care for different aspect ratios. */
+.joel-full-timeline .life-photo-frame{height:200px;background:linear-gradient(125deg,#263246,#141b2a)}
+.joel-full-timeline .life-photo-frame img{object-fit:cover;object-position:center center;transition:transform .65s ease,filter .65s ease}
+.joel-full-timeline .life-photo-card:hover img{transform:scale(1.055);filter:saturate(1.09)}
+.joel-full-timeline .life-event[data-life-event="last-band"] .life-photo-frame img{object-fit:contain;background:#121722}
+.joel-full-timeline .life-event[data-life-event="nyp"] .life-photo-frame img{object-fit:contain;background:#1a2030}
+.joel-full-timeline .life-event[data-life-event="backstage"] .life-photo-frame img{object-position:center 42%}
+.joel-full-timeline .life-event[data-life-event="jjlin"] .life-photo-frame img{object-position:center 62%}
+.joel-full-timeline .life-event[data-life-event="ob-hk"] .life-photo-frame img{object-position:center 42%}
+.joel-full-timeline .life-event[data-life-event="band-years"] .life-photo-frame img{object-position:center 48%}
+.joel-full-timeline .life-rail{height:clamp(650px,86svh,920px)}
+.joel-full-timeline .life-event{flex-basis:365px}
+.joel-full-timeline .life-photo-card{top:calc(50% - 319px)}
+.joel-full-timeline .life-event.under .life-photo-card{top:calc(50% + 45px)}
+.joel-full-timeline .life-thread{top:calc(50% - 104px);height:104px}
+.joel-full-timeline .life-event.under .life-thread{top:50%;height:45px}
+/* Objects are not emoji bubbles. Individual reels spin, planes float, foam changes and keys play. */
+.joel-full-timeline .v4-life-charm{flex:1 1 0;max-width:124px;min-width:0;z-index:5}
+.joel-full-timeline .life-charm-row{left:1px;right:1px;gap:6px;bottom:15px;justify-content:center}
+.joel-full-timeline .life-event.under .life-charm-row{top:22px;bottom:auto}
+.joel-full-timeline .v4-life-charm>.life-object-art{width:114px;height:76px;max-width:100%;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;transition:transform .4s ease,filter .4s ease;filter:drop-shadow(0 10px 11px #0005)}
+.joel-full-timeline .v4-life-charm:hover>.life-object-art{transform:translateY(-9px) rotate(0deg) scale(1.08);background:transparent;border:0;filter:drop-shadow(0 20px 14px #0007)}
+.v4-life-charm .life-object-art svg{width:100%;height:100%;overflow:visible}
+.joel-full-timeline .v4-life-charm small{max-width:110px;text-align:center;font:.99rem/1.03 var(--hand);color:var(--blue);text-wrap:balance;transition:color .3s}
+.joel-full-timeline .v4-life-charm:hover small{color:var(--accent)}
+.life-object-art .tape-reel,.life-object-art .vinyl-disc,.life-object-art .foam-heart,.life-object-art .foam-swan,.life-object-art .book-page,.life-object-art .plane-body,.life-object-art .camera-flash{transform-box:fill-box;transform-origin:center;transition:opacity .25s ease,transform .45s ease}
+.v4-life-charm:hover .tape-reel{animation:v4Reel .65s linear infinite}
+.v4-life-charm:hover .vinyl-disc{animation:v4Reel 1.1s linear infinite}
+.v4-life-charm:hover .plane-body{animation:v4Plane .8s ease-in-out infinite alternate}
+.v4-life-charm .foam-swan{opacity:0;transform:scale(.75)}
+.v4-life-charm:hover .foam-heart{opacity:0}
+.v4-life-charm:hover .foam-swan{opacity:1;transform:scale(1)}
+.v4-life-charm:hover .piano-key{animation:v4Key .49s ease-in-out infinite alternate;animation-delay:calc(var(--key) * .075s)}
+.v4-life-charm:hover .book-page{transform:perspective(220px) rotateY(-26deg);transform-origin:left center}
+.v4-life-charm:hover .camera-flash{animation:v4Flash .85s ease-in-out infinite}
+@keyframes v4Reel{to{transform:rotate(360deg)}}
+@keyframes v4Plane{from{transform:translateY(3px) rotate(-5deg)}to{transform:translateY(-5px) rotate(5deg)}}
+@keyframes v4Key{to{transform:translateY(5px)}}
+@keyframes v4Flash{50%{opacity:0;filter:drop-shadow(0 0 15px white)}}
+.timeline-story-pill .life-object-art{display:inline-flex!important;justify-content:center;align-items:center;width:53px;height:39px;min-width:53px;color:inherit}
+.timeline-story-pill .life-object-art svg{width:53px;height:39px;max-width:none}
+.v4-chapter-card{min-height:310px!important}
+.v4-chapter-layout{display:grid;grid-template-columns:minmax(125px,.75fr) 1.2fr;gap:23px;align-items:start}
+.v4-chapter-photo{display:block;position:relative;min-width:0;text-align:center}
+.v4-chapter-photo img{width:100%;max-height:290px;aspect-ratio:4/3;object-fit:contain;background:#111b2c;display:block;border:1px solid var(--line);filter:saturate(.9)}
+.v4-chapter-photo small{display:inline-block;font:1rem var(--hand);color:var(--blue);margin-top:5px}
+.v4-chapter-card .chapter-story{font-size:.96rem;line-height:1.75}
+/* Handwritten journal marks beside real cover images, no made-up averaged final score. */
+.book-cover-image{object-fit:contain;aspect-ratio:.69;background:linear-gradient(160deg,#2c2632,#17233a);border:1px solid var(--line)}
+.book-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 22px}
+.book-item-meta{text-transform:none;align-items:center}
+.book-item-meta span:first-child{text-transform:capitalize;letter-spacing:0;font-size:.81rem}
+.book-item-title{font-size:clamp(1.55rem,2.4vw,2.1rem)}
+.joel-book-scorecard{border:1px solid var(--line);margin:15px 0 26px;background:linear-gradient(135deg,rgba(168,185,217,.07),transparent),var(--surface-alt);padding:17px}
+.scorecard-label{font:.72rem/1.6 var(--utility);color:var(--accent);letter-spacing:.09em}
+.scorecard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin:13px 0}
+.scorecard-grid>div{background:var(--bg);padding:15px 12px;min-width:0}
+.scorecard-grid span{font:.77rem var(--utility);color:var(--muted);display:block}
+.scorecard-grid b{display:block;font:2rem var(--serif);margin-top:5px;color:var(--blue)}
+.scorecard-grid b small{font:.8rem var(--utility);color:var(--muted)}
+.scorecard-grid .book-mood b{font-size:2rem;color:var(--accent)}
+.joel-book-scorecard p{color:var(--muted);font:.75rem/1.75 var(--utility)}
+.book-cover-source{font:.8rem var(--utility);color:var(--muted)}
+.book-cover-source a{color:var(--blue);border-bottom:1px solid var(--line)}
+.inner-books .shelf-toolbar{flex-wrap:wrap;gap:20px}
+.inner-books .filter-list{flex-wrap:wrap;gap:6px}
+.inner-books .filter-chip{font-size:.72rem;line-height:1.25;min-height:36px;padding:8px 11px}
+/* Full-window guestbook, with an independent, infinitely repeating night sky. */
+.joel-full-board .pinboard-viewport{background-color:#0f1b30;background-image:radial-gradient(circle at 25% 35%,rgba(72,113,169,.19),transparent 50%),radial-gradient(circle at 79% 70%,rgba(202,1,35,.11),transparent 52%),radial-gradient(circle,rgba(218,231,255,.32) 1px,transparent 1.5px);background-size:100% 100%,100% 100%,42px 42px;}
+.joel-full-board .pinboard-world{background:radial-gradient(ellipse at 52% 56%,rgba(49,83,147,.14),transparent 58%);}
+.joel-full-board .board-underlay{overflow:visible}
+.board-map-island{position:absolute;left:380px;top:300px;width:1340px;opacity:.92;border:1px solid rgba(148,185,226,.21);box-shadow:0 40px 90px #070d1840,0 0 100px #648ac815;background:#10213a;transform:rotate(-1.5deg)}
+.board-map-island img{display:block;width:100%;height:auto;opacity:.95}
+.board-map-title{position:absolute;left:400px;top:240px;font:2.55rem var(--hand);color:#c3d6ff;z-index:1;transform:rotate(-4deg)}
+.board-ocean-label{position:absolute;left:850px;top:1180px;font:2rem var(--hand);color:#8eabc6;transform:rotate(5deg)}
+.joel-full-board .board-written,.joel-full-board .board-deco{opacity:.30}
+.joel-full-board .board-note-pin{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:50%!important;box-shadow:none!important;transform:translate(-50%,-50%);z-index:9;cursor:grab}
+.joel-full-board .board-note-pin:hover,.joel-full-board .board-note-pin:focus-visible{outline:none!important;filter:none!important;box-shadow:none!important;z-index:30}
+.board-note-pin>.pin-dot{display:block;width:16px;height:16px;border:3px solid #ffebf2;background:#ca0123;border-radius:50%;box-shadow:0 0 0 6px #ca012335,0 2px 15px #0008;transition:transform .23s,box-shadow .23s}
+.board-note-pin:hover>.pin-dot,.board-note-pin:focus-visible>.pin-dot{transform:scale(1.35);box-shadow:0 0 0 12px #ca012332,0 5px 16px #0009}
+.board-note-pin .pin-popup{position:absolute;left:22px;bottom:17px;width:260px;max-width:calc(100vw - 46px);background:#dce7f7;color:#1a2945;box-shadow:0 12px 40px #0008;border:1px solid #aebfe0;border-radius:7px;padding:13px 16px 12px;opacity:0;visibility:hidden;transform:translateY(8px) rotate(2deg);transition:opacity .18s,transform .18s,visibility .18s;pointer-events:none;z-index:15;overflow-wrap:anywhere;white-space:normal}
+.board-note-pin:hover .pin-popup,.board-note-pin:focus-visible .pin-popup,.board-note-pin:focus-within .pin-popup{opacity:1;visibility:visible;transform:translateY(0) rotate(0deg);pointer-events:auto}
+.board-note-pin .pin-popup strong{font:1.35rem var(--hand);color:#891a3d;display:block}
+.board-note-pin .pin-popup p{font:.8rem/1.55 var(--utility);color:#1a2945;margin:5px 0 1px;white-space:pre-wrap;max-height:220px;overflow:auto}
+.board-note-pin .pin-remove{position:absolute;top:4px;right:4px;width:26px;height:26px;font-size:1.2rem;color:#891a3d}
+.board-note-sticky{border-radius:1px;min-height:136px;padding-top:22px}
+.board-note-sticky footer{color:#253553}
+.joel-full-board .board-deco{pointer-events:none}
+/* Soundtrack as personal mood cards, no Spotify embeds or live profile links. */
+.v4-music-intro{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:65px;align-items:center;margin:35px 0 65px}
+.v4-music-intro .joel-song-sleeve{max-width:430px;min-height:340px}
+.v4-music-intro-copy h2{font-size:clamp(3rem,5vw,6rem);margin:18px 0 24px}
+.v4-music-intro-copy p:last-child{font-size:.96rem;color:var(--muted);line-height:1.85}
+.v4-mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.v4-mood-card{position:relative;border:1px solid var(--line);background:linear-gradient(125deg,rgba(90,115,176,.12),rgba(202,1,35,.035)),var(--surface);padding:30px 28px 32px;min-height:320px;transition:transform .35s,border-color .35s;overflow:hidden}
+.v4-mood-card:before{content:'✦';position:absolute;right:26px;top:16px;font:2.3rem var(--serif);color:rgba(167,191,255,.28)}
+.v4-mood-card:hover{transform:translateY(-7px);border-color:var(--accent)}
+.v4-mood-card .mood-number{font:.69rem var(--utility);letter-spacing:.15em;color:var(--accent)}
+.v4-mood-card h3{font-size:clamp(2rem,4vw,3.8rem);margin:18px 0}
+.v4-mood-card>p{font-size:.91rem;line-height:1.75;color:var(--muted);max-width:400px}
+.v4-mood-notes{display:flex;flex-direction:column;gap:7px;margin-top:26px;padding-top:19px;border-top:1px solid var(--line)}
+.v4-mood-notes small{font:.64rem var(--utility);letter-spacing:.1em;color:var(--accent)}
+.v4-mood-notes strong{font:1.8rem var(--serif);font-weight:400;color:var(--blue)}
+.v4-mood-notes span{font:.85rem/1.7 var(--utility);color:var(--muted)}
+.v4-mood-card audio{width:100%;margin-top:20px;max-width:420px;filter:saturate(.3)}
+.v4-music-honesty{border-left:2px solid var(--blue);padding:12px 20px;margin:40px 0;color:var(--muted);font:.84rem/1.75 var(--utility)}
+/* Mobile and polite-motion fallbacks */
+@media(max-width:1050px){.book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 18px}.v4-music-intro{gap:30px}.v4-chapter-layout{grid-template-columns:1fr}.v4-chapter-photo{max-width:390px}}
+@media(max-width:760px){
+ .depth-story{height:410svh;min-height:0;margin-top:0}
+ .depth-sticky{top:70px;height:calc(100svh - 70px);min-height:0;padding:0;display:block}
+ .depth-scene{display:flex;flex-direction:column;justify-content:center;padding:56px 18px 48px;gap:24px}
+ .depth-object{max-height:44svh}
+ .depth-copy{max-width:350px}
+ .depth-copy h3{font-size:clamp(2.35rem,8vw,4rem)}
+ .depth-topline{top:12px;left:16px;right:16px}
+ .depth-side-note{bottom:9px;left:12px;font-size:1.2rem}
+ .joel-full-timeline .life-rail{height:clamp(610px,calc(100svh - 150px),760px)}
+ .joel-full-timeline .life-event{flex-basis:280px}
+ .joel-full-timeline .life-photo-card{width:228px;left:calc(50% - 114px);top:calc(50% - 281px)}
+ .joel-full-timeline .life-event.under .life-photo-card{top:calc(50% + 36px)}
+ .joel-full-timeline .life-photo-frame{height:143px}
+ .joel-full-timeline .life-thread{top:calc(50% - 75px);height:75px}
+ .joel-full-timeline .life-event.under .life-thread{height:36px}
+ .joel-full-timeline .v4-life-charm>.life-object-art{width:83px;height:59px}
+ .joel-full-timeline .v4-life-charm small{font-size:.76rem;max-width:90px}
+ .joel-full-timeline .life-charm-row{gap:3px}
+ .timeline-story-pill .life-object-art{width:38px;min-width:38px}
+ .timeline-story-pill .life-object-art svg{width:38px}
+ .v4-music-intro{grid-template-columns:1fr;gap:28px;margin-top:18px}
+ .v4-music-intro .joel-song-sleeve{max-width:420px;aspect-ratio:1.3;min-height:240px}
+ .v4-mood-grid{grid-template-columns:1fr}
+ .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 16px}
+ .book-item{width:100%}
+ .book-item-title{font-size:1.65rem}
+ .book-dialog-body{grid-template-columns:1fr}
+ .scorecard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board-note-pin .pin-popup{width:235px;left:12px;bottom:22px}
+}
+@media(max-width:410px){.book-grid{grid-template-columns:1fr;max-width:300px;margin:0 auto}.book-item{width:100%}.joel-full-timeline .v4-life-charm>.life-object-art{width:77px;height:53px}.joel-full-timeline .v4-life-charm small{font-size:.69rem}}
+@media(prefers-reduced-motion:reduce){.depth-story{height:auto;min-height:0}.depth-sticky{position:relative;top:0;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:20px}.depth-scene{position:relative;opacity:1!important;transform:none!important;pointer-events:auto!important;padding:28px 15px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line)}.depth-object{transform:none!important;opacity:1!important}.v4-life-charm:hover .tape-reel,.v4-life-charm:hover .vinyl-disc,.v4-life-charm:hover .piano-key,.v4-life-charm:hover .plane-body{animation:none}}
+/* An x-axis hidden overflow creates a phantom scroll container and breaks sticky chapters. */
+html,body{overflow-x:clip;overflow-y:visible}
+body:has(dialog[open]){overflow:hidden}
+
+/* Real Open Library edition covers with a typographic fallback if an edition is missing. */
+.v4-book-cover-wrap{position:relative;width:100%;aspect-ratio:.69;border:1px solid var(--line);background:linear-gradient(125deg,#482334,#1d2b45);box-shadow:9px 15px 30px #0004;transition:transform .35s ease;overflow:hidden}
+.v4-book-cover-wrap .book-cover-image{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:2;border:0;background:#191c28}
+.v4-cover-behind{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:#e5e9f9}
+.v4-cover-behind small{font:.68rem var(--utility);color:#bac9ee;letter-spacing:.13em;text-transform:uppercase}
+.v4-cover-behind strong{font:clamp(1.7rem,2.7vw,2.9rem)/1.02 var(--serif);font-weight:400}
+.v4-cover-behind>span{font:.72rem var(--utility);opacity:.75}
+.book-open:hover .v4-book-cover-wrap{transform:translateY(-9px) rotate(-2deg)}
+.book-dialog-body .v4-book-cover-wrap{max-width:260px;max-height:380px}

@@ -349,24 +349,32 @@
   function clamp(n, min=0, max=1) { return Math.min(max, Math.max(min, n)); }
   function updateDepth() {
     depthFrame = 0;
-    if (!depthSection || !depthScenes.length || reducedMotion.matches || currentRoute !== "home") return;
+    if (!depthSection || !depthScenes.length || currentRoute !== "home") return;
     const rect = depthSection.getBoundingClientRect();
-    const total = Math.max(1, rect.height - window.innerHeight);
+    const total = Math.max(1, rect.height-window.innerHeight);
     const p = clamp(-rect.top/total);
-    depthScenes.forEach((scene, i) => {
-      const d = p * depthScenes.length - i;
-      const enter = clamp((d + .45) / .45);
-      const exit = clamp((1.12 - d) / .37);
-      const visible = enter * exit;
-      const scale = clamp(.68 + Math.max(0, d + .27) * 1.65, .68, 3.2);
-      const drift = clamp((d-.30) * -34, -42, 18);
-      scene.style.opacity = visible.toFixed(3);
-      scene.style.transform = `translate3d(0, ${drift.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-      scene.style.pointerEvents = (visible > .6 && d < .9) ? "auto" : "none";
-      scene.setAttribute("aria-hidden", String(visible < .45));
-      scene.querySelectorAll("a").forEach(a => { a.tabIndex = visible > .6 && d < .9 ? 0 : -1; });
+    const phase = p*depthScenes.length;
+    depthScenes.forEach((scene,i)=>{
+      const x=phase-i;
+      const fadeIn=clamp((x+.16)/.16);
+      const fadeOut=clamp((1.1-x)/.26);
+      const visible=reducedMotion.matches?1:fadeIn*fadeOut;
+      scene.style.opacity=visible.toFixed(3);
+      scene.style.transform='none'; // Do not magnify the text or push the whole section offscreen.
+      scene.style.zIndex=String(4+i);
+      scene.style.pointerEvents=visible>.5&&x<.95?'auto':'none';
+      scene.setAttribute('aria-hidden',String(visible<.5));
+      const object=scene.querySelector('.depth-object');
+      if(object){
+        const growth=.94+Math.max(0,Math.min(x,1))*.22+Math.max(0,x-.72)*1.25;
+        object.style.transform=`rotate(-6deg) scale(${Math.max(.85,growth).toFixed(3)})`;
+        object.style.opacity=String(Math.max(.45,Math.min(1,visible*1.6)));
+      }
+      const copy=scene.querySelector('.depth-copy');
+      if(copy)copy.style.transform=`translateY(${(1-visible)*25}px)`;
+      scene.querySelectorAll('a').forEach(a=>{a.tabIndex=visible>.6&&x<.95?0:-1;});
     });
-    if (depthBar) depthBar.style.transform = `scaleX(${p.toFixed(4)})`;
+    if(depthBar)depthBar.style.transform=`scaleX(${p.toFixed(4)})`;
   }
   function queueDepthUpdate() {
     if (!depthFrame) depthFrame = requestAnimationFrame(updateDepth);
@@ -494,7 +502,7 @@
   $("#ambient-close")?.addEventListener("click", () => closeAmbientPanel(true));
 
   function chosenMood() {
-    return Object.prototype.hasOwnProperty.call(moodNames, ambientChoice?.value) ? ambientChoice.value : "rain";
+    return "joel";
   }
 
   function volumeLevel() {
@@ -517,7 +525,7 @@
     const state = $("#sound-state");
     const label = $("#sound-toggle-label");
     if (state) state.textContent = playing ? "ON" : "OFF";
-    if (label) label.textContent = playing ? moodNames[mood].toLowerCase() : "a little atmosphere";
+    if (label) label.textContent = playing ? "Joel at the piano" : "a little piano from me";
   }
 
   function trackNode(session, node, source = false) {
