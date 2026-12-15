@@ -15,11 +15,34 @@
   addStory('nyp',{
     id:'photobooth-october-2023',title:'four frames at a time',label:'13 and 14 October 2023',
     body:'A couple of photo booth strips from October 2023. The little videos are here too.',
-    kind:'camera',photos:[
-      photo('photobooth-13-oct-2023','13 October 2023','Four photo booth frames of friends wearing playful hats and glasses against a red backdrop',{layout:'strip',clip:'assets/media/photobooth-13-oct-2023.mp4'}),
-      photo('photobooth-14-oct-2023','14 October 2023','Four photo booth frames of friends posing against a blue backdrop',{layout:'strip',clip:'assets/media/photobooth-14-oct-2023.mp4'})
+    kind:'camera',previewImage:'assets/photos/editorial/photobooth-blue-frame.webp',photos:[
+      photo('photobooth-13-oct-2023','13 October 2023','Four photo booth frames of friends wearing playful hats and glasses against a red backdrop',{layout:'strip',clip:'assets/media/photobooth-13-oct-2023.mp4',poster:'assets/photos/editorial/photobooth-red-frame.webp'}),
+      photo('photobooth-14-oct-2023','14 October 2023','Four photo booth frames of friends posing against a blue backdrop',{layout:'strip',clip:'assets/media/photobooth-14-oct-2023.mp4',poster:'assets/photos/editorial/photobooth-blue-frame.webp'})
     ]
   });
+  const forumPhoto = 'assets/photos/editorial/polytechnic-forum-2025.webp';
+  const forumChapter = {
+    id: 'polytechnic-forum', label: 'Polytechnic Forum', title: 'Polytechnic Forum 2025', date: '18 September 2025',
+    body: 'A group photo from Polytechnic Forum 2025.',
+    image: forumPhoto, imageAlt: 'A group posing beneath the Polytechnic Forum 2025 projection.',
+    cropReady: true, storyIds: []
+  };
+  if (!byChapter(forumChapter.id)) {
+    const next = c.chapters.findIndex(chapter => chapter.id === 'khao-yai-2025');
+    c.chapters.splice(next < 0 ? c.chapters.length : next, 0, forumChapter);
+  }
+  addStory('polytechnic-forum', {
+    id: 'forum-group-photo', title: 'Polytechnic Forum 2025', label: '18 September 2025', kind: 'camera',
+    body: forumChapter.body, photos: [{src: forumPhoto, alt: forumChapter.imageAlt}]
+  });
+  const photoPreviews = {
+    'changed-the-plot': 'assets/photos/obhk-hike-frame.webp',
+    'piano-moment': 'assets/photos/piano-video-still.webp'
+  };
+  for (const [id, previewImage] of Object.entries(photoPreviews)) {
+    const story = byStory(id);
+    if (story) story.previewImage = previewImage;
+  }
   const yep=byChapter('yep');
   if(yep){
     yep.date='15 to 27 September 2024';

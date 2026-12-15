@@ -18,7 +18,6 @@
   const searchInput = $("#site-search");
   const searchResults = $("#search-results");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const routeInfo = {
     home: { title: "Stay a little.", label: "The front door", description: "Home, an introduction, and all the little things.", keywords: "hello welcome home" },
     about: { title: "A little more me", label: "A little more me", description: "The person behind the playlists: an introduction.", keywords: "about biography hobbies personality photo" },
@@ -167,7 +166,6 @@
     syncNavigation(route);
     closeHobbies();
     topOfPage();
-    queueDepthUpdate();
     if (!initial) focusPageHeading();
   }
 
@@ -182,7 +180,7 @@
       button.setAttribute("aria-pressed", String(isLight));
     });
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isLight ? "#eef0f7" : "#121721");
+    if (meta) meta.setAttribute("content", isLight ? "#f4efe6" : "#172521");
   }
 
   function toggleTheme() {
@@ -341,136 +339,18 @@
   document.addEventListener("pointerdown", event => {
     if (!event.target.closest("#nav-hobbies")) closeHobbies();
   });
-  // Scroll-driven chapter portals; reduced-motion users see simple static cards.
-  const depthSection = $(".depth-story");
-  const depthScenes = $$("[data-depth-scene]");
-  const depthBar = $("#depth-progress-bar");
-  let depthFrame = 0;
-  function clamp(n, min=0, max=1) { return Math.min(max, Math.max(min, n)); }
-  function updateDepth() {
-    depthFrame = 0;
-    if (!depthSection || !depthScenes.length || currentRoute !== "home") return;
-    const rect = depthSection.getBoundingClientRect();
-    const total = Math.max(1, rect.height-window.innerHeight);
-    const p = clamp(-rect.top/total);
-    const phase = p*depthScenes.length;
-    depthScenes.forEach((scene,i)=>{
-      const x=phase-i;
-      const fadeIn=clamp((x+.16)/.16);
-      const fadeOut=clamp((1.1-x)/.26);
-      const visible=reducedMotion.matches?1:fadeIn*fadeOut;
-      scene.style.opacity=visible.toFixed(3);
-      scene.style.transform='none'; // Do not magnify the text or push the whole section offscreen.
-      scene.style.zIndex=String(4+i);
-      scene.style.pointerEvents=visible>.5&&x<.95?'auto':'none';
-      scene.setAttribute('aria-hidden',String(visible<.5));
-      const object=scene.querySelector('.depth-object');
-      if(object){
-        const growth=.94+Math.max(0,Math.min(x,1))*.22+Math.max(0,x-.72)*1.25;
-        object.style.transform=`rotate(-6deg) scale(${Math.max(.85,growth).toFixed(3)})`;
-        object.style.opacity=String(Math.max(.45,Math.min(1,visible*1.6)));
-      }
-      const copy=scene.querySelector('.depth-copy');
-      if(copy)copy.style.transform=`translateY(${(1-visible)*25}px)`;
-      scene.querySelectorAll('a').forEach(a=>{a.tabIndex=visible>.6&&x<.95?0:-1;});
-    });
-    if(depthBar)depthBar.style.transform=`scaleX(${p.toFixed(4)})`;
-  }
-  function queueDepthUpdate() {
-    if (!depthFrame) depthFrame = requestAnimationFrame(updateDepth);
-  }
-  // Secondary chapters rise quietly into place while the visitor scrolls.
+  // Give below-the-fold photographs a brief entrance without hiding their links.
   if ("IntersectionObserver" in window && !reducedMotion.matches) {
-    const revealTargets = $$("#home-view .editorial-item, #home-view .more-me, #home-view .coffee-interlude, #home-view .hello-inner, #home-view .little-things-strip");
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        target.classList.add("photo-arrived");
+        observer.unobserve(target);
       });
-    }, {threshold:.10,rootMargin:"0px 0px -35px 0px"});
-    revealTargets.forEach(target => { target.classList.add("reveal-on-scroll"); revealObserver.observe(target); });
-    document.documentElement.classList.add("motion-ready");
-  }
-  window.addEventListener("scroll", queueDepthUpdate, { passive: true });
-  window.addEventListener("resize", queueDepthUpdate, { passive: true });
-  reducedMotion.addEventListener?.("change", queueDepthUpdate);
-  queueDepthUpdate();
-
-  // A decorative companion to the native cursor. Touch, reduced motion, and
-  // normal keyboard focus remain entirely native.
-  const cursor = $("#cursor-halo");
-  const cursorText = cursor && $("span", cursor);
-  let cursorFrame = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  let tiltElement = null;
-
-  function pointerEffectsEnabled() {
-    return finePointer.matches && !reducedMotion.matches;
+    }, { threshold: 0.18 });
+    $$(".home-index-card, .home-memory-photo").forEach(target => observer.observe(target));
   }
 
-  function resetTilt() {
-    if (!tiltElement) return;
-    tiltElement.style.setProperty("--tilt-x", "0deg");
-    tiltElement.style.setProperty("--tilt-y", "0deg");
-    tiltElement = null;
-  }
-
-  function hideCursor() {
-    cursor?.classList.remove("cursor-visible", "cursor-hover", "cursor-label");
-    window.cancelAnimationFrame(cursorFrame);
-    cursorFrame = 0;
-    resetTilt();
-  }
-
-  document.addEventListener("pointermove", event => {
-    if (!pointerEffectsEnabled() || event.pointerType === "touch") { hideCursor(); return; }
-    pointerX = event.clientX;
-    pointerY = event.clientY;
-    const target = event.target instanceof Element ? event.target : null;
-    const nextTilt = target?.closest("[data-tilt]") || null;
-    if (nextTilt !== tiltElement) { resetTilt(); tiltElement = nextTilt; }
-    if (cursorFrame) return;
-    cursorFrame = window.requestAnimationFrame(() => {
-      cursorFrame = 0;
-      if (!pointerEffectsEnabled()) { hideCursor(); return; }
-      if (cursor) {
-        cursor.style.left = pointerX + "px";
-        cursor.style.top = pointerY + "px";
-        cursor.classList.add("cursor-visible");
-      }
-      if (tiltElement) {
-        const rect = tiltElement.getBoundingClientRect();
-        if (rect.width && rect.height) {
-          const x = Math.max(-0.5, Math.min(0.5, (pointerX - rect.left) / rect.width - 0.5));
-          const y = Math.max(-0.5, Math.min(0.5, (pointerY - rect.top) / rect.height - 0.5));
-          tiltElement.style.setProperty("--tilt-x", (-y * 6).toFixed(2) + "deg");
-          tiltElement.style.setProperty("--tilt-y", (x * 6).toFixed(2) + "deg");
-        }
-      }
-    });
-  }, { passive: true });
-
-  document.addEventListener("pointerover", event => {
-    if (!cursor || !pointerEffectsEnabled()) return;
-    const target = event.target instanceof Element ? event.target : null;
-    const label = target?.closest("[data-cursor]")?.dataset.cursor || "";
-    const interactive = !!target?.closest('a, button, input, textarea, select, summary, [role="button"]');
-    cursor.classList.toggle("cursor-hover", interactive);
-    cursor.classList.toggle("cursor-label", !!label);
-    if (cursorText) cursorText.textContent = label.slice(0, 24) || "✦";
-  }, { passive: true });
-
-  document.addEventListener("pointerleave", hideCursor);
-  window.addEventListener("blur", hideCursor);
-  [finePointer, reducedMotion].forEach(query => {
-    if (typeof query.addEventListener === "function") query.addEventListener("change", hideCursor);
-    else if (typeof query.addListener === "function") query.addListener(hideCursor);
-  });
-
-  // The sound panel never starts audio. Only the explicit Play button does.
   const ambientPanel = $("#ambient-panel");
   const ambientToggle = $("#sound-toggle");
   const ambientPlay = $("#ambient-play");
@@ -738,7 +618,6 @@
   recordedAudio?.addEventListener("ended", updateAudioUI);
   document.querySelectorAll("[data-live-age]").forEach(el => {el.textContent = String(window.SITE_CONTENT?.profile?.age ?? '');});
   window.addEventListener("pagehide", () => {
-    hideCursor();
     window.clearTimeout(toastTimer);
     window.clearTimeout(suspendTimer);
     stopAudio(true);

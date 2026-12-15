@@ -1,11 +1,3 @@
-/* V13: a single, full-bleed room light; no page-width background seam. */
-:root{--v13-glow-red:rgba(143,20,51,.105);--v13-glow-blue:rgba(64,93,167,.13)}
-:root[data-theme="light"]{--v13-glow-red:rgba(202,48,93,.035);--v13-glow-blue:rgba(98,132,205,.08)}
-body{isolation:isolate;background-color:var(--bg);background-image:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 9% 36%,var(--v13-glow-red),transparent 66%),radial-gradient(ellipse at 83% 27%,var(--v13-glow-blue),transparent 69%);filter:none;transform:none;will-change:auto}
-.room-light{display:none!important}
-#home-view,.inner-page{background-image:none}
-#page-view{background:transparent}
 /* Selected objects owned by this browser receive their own little tools. */
 .v13-ownerbar{position:absolute;left:4.5vw;bottom:80px;z-index:42;width:max-content;max-width:calc(100% - 32px);padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 10px 32px #0005;color:var(--text)}
 .v13-ownerbar[hidden]{display:none!important}

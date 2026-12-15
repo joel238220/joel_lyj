@@ -12,9 +12,10 @@ Photographs in `assets/photos` are optimized versions of the photographs Joel up
 
 ## Typography
 
-This website loads **Cormorant Garamond**, **Literata**, **Fraunces**, and **Caveat** via Google Fonts where online, with local serif/cursive fallbacks if offline. No font files are shared in the ZIP.
+The site serves Latin subsets of **Cormorant Garamond** and **DM Sans** from `assets/fonts/`, alongside their SIL Open Font Licenses. **Literata**, **Fraunces** and **Caveat** load via Google Fonts where online, with local fallbacks.
 
 - https://fonts.google.com/specimen/Cormorant+Garamond
+- https://fonts.google.com/specimen/DM+Sans
 - https://fonts.google.com/specimen/Literata
 - https://fonts.google.com/specimen/Fraunces
 - https://fonts.google.com/specimen/Caveat
@@ -58,3 +59,8 @@ The story river uses original vector water outlines, deterministic staggered pla
 ## V14 atlas detail
 
 Natural Earth 1:10m Admin 0 country polygons, public domain, are loaded on regional selection. The world overview retains the smaller 1:110m asset. Batam and Bintan's separate island polygons and approximate centre coordinates were checked by point-in-polygon testing. Regional geometry is not street-level navigation data.
+
+
+## Editorial redesign
+
+The homepage portrait is cropped from Joel’s existing photograph under flowering trees. The October 2023 photo-booth stills are single frames from the supplied strips and complement the existing film encodes. The Polytechnic Forum photograph is from Joel’s September 2025 archive. The new WebP exports omit embedded camera and location metadata.

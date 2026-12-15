@@ -1,0 +1,259 @@
+.reverie-journey {
+  --journey-bg: #172b26;
+  --journey-text: #f4efe6;
+  --journey-muted: #cad7cc;
+  --journey-accent: #ebb29b;
+  --journey-line: #f4efe64d;
+  --journey-gutter: max(6vw, calc((100% - 1300px) / 2));
+  margin-bottom: clamp(36px, 5vw, 72px);
+}
+
+.reverie-journey .journey-stage {
+  color: var(--journey-text);
+  background: var(--journey-bg);
+  border: 0;
+  padding: clamp(32px, 5vw, 74px) 0;
+}
+
+.reverie-journey :is(.journey-stars, .journey-hand),
+.reverie-journey .journey-stage::before {
+  display: none;
+}
+
+.reverie-journey .journey-chrome {
+  display: flex;
+  width: auto;
+  margin: 0 var(--journey-gutter);
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--journey-line);
+  color: var(--journey-muted);
+  font-family: var(--ui, sans-serif);
+  font-size: .7rem;
+  letter-spacing: .13em;
+}
+
+.reverie-journey .journey-chrome a {
+  color: var(--journey-text);
+  border: 0;
+  padding: 0;
+}
+
+.reverie-journey .journey-chrome a:hover {
+  color: var(--journey-accent);
+}
+
+.reverie-journey .journey-scene {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+  gap: clamp(28px, 6vw, 100px);
+  padding: clamp(28px, 4vw, 60px) var(--journey-gutter);
+  border-top: 0;
+}
+
+.reverie-journey:not(.v6-pinned) .journey-scene + .journey-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--journey-gutter) auto;
+  border-top: 1px solid var(--journey-line);
+}
+
+.reverie-journey .journey-photoframe {
+  max-width: none;
+  gap: 12px;
+}
+
+.reverie-journey .journey-photoframe .v6-image-mat {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  min-height: 0;
+  border-radius: 0;
+  background: #20352e;
+  box-shadow: none;
+}
+
+.reverie-journey .v6-image-mat::after {
+  content: none;
+}
+
+.reverie-journey .journey-photoframe .v6-image-mat img {
+  object-fit: cover;
+  object-position: var(--journey-focus, var(--focal, 50% 50%)) !important;
+  background: transparent;
+  filter: none;
+  transform: none;
+}
+
+.reverie-journey [data-chapter="the detours"] {
+  --journey-focus: 50% 38%;
+}
+
+.reverie-journey [data-chapter="the small joys"] {
+  --journey-focus: 50% 40%;
+}
+
+.reverie-journey .journey-photo-caption {
+  min-height: 1.4em;
+  padding: 0;
+  color: var(--journey-muted);
+  font-family: var(--ui, sans-serif);
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reverie-journey .journey-photo-caption em {
+  color: var(--journey-muted);
+  font-size: clamp(15px, 1.35vw, 21px);
+}
+
+.reverie-journey .journey-copy .eyebrow {
+  color: var(--journey-accent);
+  font-family: var(--ui, sans-serif);
+  margin: 0;
+}
+
+.reverie-journey .journey-copy h2 {
+  color: var(--journey-text);
+  font-size: clamp(42px, 5.55vw, 88px);
+  line-height: .96;
+  letter-spacing: -.045em;
+  margin: 14px 0 20px;
+}
+
+.reverie-journey .journey-copy h2 em {
+  color: var(--journey-muted);
+}
+
+.reverie-journey .journey-copy p:not(.eyebrow) {
+  color: var(--journey-text);
+  font-size: clamp(15px, 1.22vw, 18px);
+  line-height: 1.72;
+  margin-bottom: 22px;
+}
+
+.reverie-journey .journey-copy a {
+  color: var(--journey-text);
+  font-family: var(--ui, sans-serif);
+  border-color: var(--journey-line);
+}
+
+.reverie-journey .journey-copy a span,
+.reverie-journey .journey-copy a:is(:hover, :focus-visible) {
+  color: var(--journey-accent);
+}
+
+/* Keep both photograph bounds identical through each crossfade. */
+.reverie-journey.v6-pinned {
+  height: 340svh;
+  min-height: 2180px;
+}
+
+.reverie-journey.v6-pinned .journey-stage {
+  padding: 0;
+}
+
+.reverie-journey.v6-pinned .journey-chrome {
+  inset-inline: var(--journey-gutter);
+  margin: 0;
+}
+
+.reverie-journey.v6-pinned .journey-scene {
+  visibility: hidden;
+  padding-block: 74px 79px;
+}
+
+.reverie-journey.v6-pinned .journey-scene.is-journey-visible {
+  visibility: visible;
+  z-index: 1;
+}
+
+.reverie-journey.v6-pinned .journey-scene.is-journey-incoming {
+  z-index: 2;
+}
+
+.reverie-journey.v6-pinned .journey-photoframe {
+  opacity: 1;
+  will-change: auto;
+}
+
+.reverie-journey.v6-pinned .journey-photoframe .v6-image-mat {
+  aspect-ratio: auto;
+  height: min(52svh, calc(var(--v6-stage) * .63));
+}
+
+.reverie-journey.v6-pinned .is-journey-visible :is(.v6-image-mat, .journey-photo-caption) {
+  will-change: opacity;
+}
+
+.reverie-journey.v6-pinned .is-journey-visible .v6-image-mat img {
+  will-change: transform;
+}
+
+.reverie-journey.v6-pinned .journey-scene:not(.is-journey-visible) :is(.journey-copy, .v6-image-mat img) {
+  will-change: auto;
+}
+
+.reverie-journey.v6-pinned .journey-bottom {
+  left: var(--journey-gutter);
+  right: max(var(--journey-gutter), 310px);
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.reverie-journey .journey-dot {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  border-color: var(--journey-line);
+  color: var(--journey-muted);
+  font-family: var(--ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.reverie-journey .journey-dot:is(:hover, .is-current) {
+  border-color: var(--journey-accent);
+  color: var(--journey-text);
+}
+
+.reverie-journey .journey-count {
+  display: none;
+}
+
+.reverie-journey .journey-progress {
+  max-width: none;
+  background: var(--journey-line);
+}
+
+.reverie-journey .journey-progress-fill {
+  background: var(--journey-accent);
+}
+
+.reverie-journey .journey-skip {
+  min-height: 36px;
+  padding: 0;
+  color: var(--journey-text);
+  font-family: var(--ui, sans-serif);
+}
+
+.reverie-journey .journey-skip:hover {
+  color: var(--journey-accent);
+}
+
+@media (max-width: 760px) {
+  .reverie-journey {
+    --journey-gutter: max(22px, 6vw);
+  }
+
+  .reverie-journey .journey-scene {
+    grid-template-columns: 1fr;
+    row-gap: 22px;
+  }
+
+  .reverie-journey .journey-copy h2 {
+    font-size: clamp(42px, 11vw, 66px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reverie-journey :is(.journey-copy a, .journey-dot) {
+    transition: none;
+  }
+}
