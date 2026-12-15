@@ -198,21 +198,7 @@
     const photos = scrapbookPhotos();
     return `<article class="page-wrap inner-page inner-travel">
       ${heading("Places & little escapes", "elsewhere, <em>briefly.</em>", "Places, photographs, and the things that come home with you that aren’t souvenirs.")}
-      <p class="sample-note travel-demo-note">${content.places.some(place => place.isSample) ? "Try the example pins. These locations demonstrate the map; your actual travel history is still to come." : "Choose a place on the map or in the list below."}</p>
-      <div class="atlas-layout"><section class="atlas-map" aria-label="Interactive travel map">
-        <div class="world-map-surface">
-          <img class="world-map-image" src="./assets/world-map.svg" alt="" width="1000" height="500">
-          <span class="map-world-label">a few dots, a lot of stories</span>
-          ${content.places.map(place => {
-            const x = Math.max(0, Math.min(100, (Number(place.longitude) + 180) / 360 * 100));
-            const y = Math.max(0, Math.min(100, (90 - Number(place.latitude)) / 180 * 100));
-            const offset = place.pinOffset === "south" ? "south" : "north";
-            return `<button type="button" class="map-pin pin-${offset} ${state.placeId === place.id ? "is-selected" : ""}" style="left:${x.toFixed(4)}%;top:${y.toFixed(4)}%" data-place-id="${escape(place.id)}" aria-label="${place.isSample ? "Example location: " : ""}${escape(place.city)}, ${escape(place.name)}" aria-pressed="${state.placeId === place.id}"><span class="pin-label">${escape(place.code)}</span></button>`;
-          }).join("")}
-        </div>
-        <div class="map-place-tabs" role="group" aria-label="Choose a destination">${content.places.map(place => `<button type="button" class="map-place-tab ${state.placeId === place.id ? "is-active" : ""}" data-place-id="${escape(place.id)}" aria-pressed="${state.placeId === place.id}">${escape(place.name)}</button>`).join("")}</div>
-        <p class="map-footnote">Tap a pin, or pick a place from the list.</p>
-      </section><div id="ahp-place-detail" aria-live="polite">${placeDetail()}</div></div>
+      ${window.ReverieAtlas ? window.ReverieAtlas.render() : `<p class="muted">The travel atlas is temporarily unavailable.</p>`}
       <section class="scrapbook-section" aria-labelledby="scrapbook-title"><div class="section-heading"><div><p class="eyebrow">A digital scrapbook</p><h2 class="serif section-title" id="scrapbook-title">the camera roll <em>escaped.</em></h2></div><p class="handwritten">little moments,<br>kept on purpose.</p></div>
         <div class="scrapbook-grid">${photos.map((photo, index) => `<button class="scrap-frame frame-${index % 3}" type="button" data-photo-index="${index}" aria-label="Open ${escape(photo.caption || photo.place || "photograph")}" data-cursor="peek"><span class="scrap-tape" aria-hidden="true"></span>${photo.isSample ? photoPlaceholder("photo slot", `scene-${colour(photo.colour)}`) : `<img src="${escape(safeImage(photo.src))}" alt="${escape(photo.alt || photo.caption || photo.place)}" width="600" height="700" loading="lazy">`}<span class="scrap-caption">${escape(photo.caption || photo.place)}</span>${photo.isSample ? `<span class="scrap-sample">Your own photo goes here</span>` : ""}</button>`).join("")}</div>
       </section>
@@ -379,6 +365,7 @@
   }
 
   function mount(route) {
+    if (route === "travel") window.ReverieAtlas?.mount();
     if (route === "guestbook") window.ReverieBoard?.mount();
     if (route === "timeline") {
       window.ReverieStoryRail?.mount(document.querySelector(".v9-story-drawer"));
@@ -580,6 +567,7 @@
       {title: "On repeat, with feeling", description: "Playlists, C-pop, Christmas music and song recommendations.", route: "playlists"},
       {title: "The usual, please", description: "The coffee bar, mocha, Thai coffee beans and a little ritual with my sister.", route: "coffee"},
       {title: "Glad you dropped by", description: "The guestbook. Leave a note or a little hello.", route: "guestbook"},
+      ...(window.ReverieAtlas?.searchItems() || []),
       ...content.books.map(book => ({title: book.title, description: book.author, route: "books"})),
       ...content.chapters.map(chapter => ({title: chapter.label, description: chapter.title, route: "timeline"})),
       ...content.playlists.map(playlist => ({title: playlist.title, description: `${playlist.category} listening archive`, route: "playlists"})),
