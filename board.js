@@ -6,6 +6,33 @@
   const key=String(config.anonKey||"").trim();
   const live=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)&&key.length>10;
   const endpoint=url+"/rest/v1/guest_notes";
+  const rpcEndpoint=url+"/rest/v1/rpc/guestbook_owned_write";
+  const ownerPrefix="joel-reverie-owner-v13:"+url+":";
+  const validId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
+  const validToken=t=>typeof t==="string"&&/^[0-9a-f]{64}$/.test(t);
+  function ownerToken(id){
+    if(!validId(id))return null;
+    try{const t=localStorage.getItem(ownerPrefix+id);return validToken(t)?t:null;}catch(_){return null;}
+  }
+  function newOwner(){
+    if(!window.crypto?.getRandomValues||!window.crypto?.randomUUID)throw Error("This browser cannot create a secure edit key.");
+    const id=window.crypto.randomUUID();
+    const token=Array.from(window.crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
+    localStorage.setItem(ownerPrefix+id,token);
+    if(ownerToken(id)!==token)throw Error("Browser storage is not available.");
+    return {id,token};
+  }
+  async function ownedWrite(args){
+    const response=await fetch(rpcEndpoint,{method:"POST",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store"});
+    if(!response.ok){
+      let detail={};try{detail=await response.json();}catch(_){}
+      const err=Error("Ownership service unavailable ("+response.status+")");
+      err.missing=response.status===404&&detail.code==="PGRST202";throw err;
+    }
+    const result=await response.json();
+    if(result!==true&&result!==false)throw Error("Unexpected ownership response");
+    return result;
+  }
   const headers=()=>key.startsWith("eyJ")?{apikey:key,Authorization:"Bearer "+key}:{apikey:key};
   const SIZE={width:2100,height:1360};
   const MAP={left:230,top:160,width:1640,height:1040,west:103.52,north:1.525,scale:2500};
@@ -73,12 +100,12 @@
     const o=t||byTool.get("dot");
     return `<span class="v12-map-object v12-object-${esc(o.id)} ${o.type==="emoji"?"v12-object-emoji":"v12-object-shape"}" aria-hidden="true">${esc(o.glyph)}</span>`;
   }
-  function noteHTML(n,i){
+  function noteHTML(n,i,mine=false){
     const sticky=byTool.get(n.tool)?.type==="sticky"||n.tool==="legacy-sticky";
     const name=n.name&&n.name.toLowerCase()!=="anonymous"?n.name:"";
     const tooltip=(!sticky&&(name||n.message))?`<div class="v12-note-popover" role="note">${name?`<strong>${esc(name)}</strong>`:""}${n.message?`<p>${esc(n.message)}</p>`:""}</div>`:"";
-    const label=(sticky?"Sticky note":byTool.get(n.tool)?.label||"Map object")+(name?" from "+name:"")+(n.message?". "+n.message:"");
-    return `<article class="v12-public-object ${sticky?"v12-public-sticky":"v12-public-token"}" tabindex="0" data-board-id="${esc(n.id)}" aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;--v12-turn:${[-2,1.5,-1,2][i%4]}deg;--v12-oldtone:${["#d8e6f4","#efdae4","#c6cfe3","#efe5ed"][i%4]}">${objectHTML(n.tool,n.message,n.name,n.stamp)}${tooltip}</article>`;
+    const label=(sticky?"Sticky note":byTool.get(n.tool)?.label||"Map object")+(mine?" (your object)":"")+(name?" from "+name:"")+(n.message?". "+n.message:"");
+    return `<article class="v12-public-object ${sticky?"v12-public-sticky":"v12-public-token"}" tabindex="0" data-board-id="${esc(n.id)}" aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;--v12-turn:${[-2,1.5,-1,2][i%4]}deg;--v12-oldtone:${["#d8e6f4","#efdae4","#c6cfe3","#efe5ed"][i%4]}">${objectHTML(n.tool,n.message,n.name,n.stamp)}${tooltip}${mine?`<span class="v13-mine">yours</span>`:""}</article>`;
   }
   let dispose=null;
   function mount(){
@@ -90,6 +117,22 @@
     const nameField=form.elements.name,messageField=form.elements.message,placeSelect=root.querySelector("#board-place-select");
     const actions=root.querySelector("#v12-draft-actions"),label=root.querySelector("#v12-draft-label"),status=root.querySelector("#board-message"),publish=root.querySelector("[data-v12-publish]"),placeButton=root.querySelector("[data-v12-place]"),panButton=root.querySelector("[data-v12-pan]");
     let alive=true,notes=[],scale=.68,tx=0,ty=0,tool=null,phase="idle",position=null,inside=false,gesture=null,posting=false,refreshing=false,refreshVersion=0,boardReady=!live,activeObject=null,timer;
+    let ownership=live?"checking":"ready",ownerChecking=false,editId=null,pendingOwned=null;
+    const ownerBar=root.querySelector("#v13-ownerbar"),ownerHint=root.querySelector("#v13-owner-hint");
+    const owns=n=>!!n&&(!live||(ownership==="ready"&&!!ownerToken(n.id)));
+    function syncOwner(){
+      const selected=notes.find(n=>n.id===activeObject);
+      ownerBar.hidden=!!tool||!owns(selected);
+      ownerBar.querySelectorAll("button").forEach(el=>el.disabled=posting||!boardReady);
+      ownerHint.textContent=live?(ownership==="ready"?"New objects can be edited or deleted from the browser that posted them.":ownership==="missing"?"Editing setup pending. Objects posted before setup cannot be claimed later.":ownership==="unavailable"?"Checking edit access again shortly.":"Checking edit access…"):"You can edit or delete the objects saved in this browser.";
+    }
+    async function probeOwnership(){
+      if(!live||!alive||ownerChecking||ownership==="ready")return;
+      ownerChecking=true;
+      try{ownership=await ownedWrite({p_action:"ready"})?"ready":"unavailable";}
+      catch(e){ownership=e.missing?"missing":"unavailable";}
+      finally{ownerChecking=false;if(alive){render();sync();}}
+    }
     const setStatus=s=>{status.textContent=s;};
     const setMode=s=>{root.querySelector("#board-mode-label").textContent=s;};
     const text=()=>String(messageField.value||"").trim().slice(0,LIMIT);
@@ -132,26 +175,27 @@
       root.querySelectorAll("[data-v12-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v12Tool===tool)));
       panButton.setAttribute("aria-pressed",String(phase==="idle"||phase==="pan"));
       actions.hidden=!t;
-      label.textContent=t?(t.label+(phase==="locked"?" · locked":phase==="pan"?" · ready to place":" · floating")):"pick something to leave behind.";
+      label.textContent=t?((editId?"editing your ":"")+t.label+(phase==="locked"?" · locked":phase==="pan"?" · ready to place":" · floating")):"pick something to leave behind.";
       placeButton.textContent=phase==="locked"?"unlock / move":phase==="pan"?"resume placing":"lock at centre";
       placeButton.disabled=posting;
-      publish.disabled=posting||!boardReady||phase!=="locked"||(isSticky()&&!text());
+      publish.textContent=editId?"save changes ↗":"publish ↗";
+      publish.disabled=posting||!boardReady||(live&&["checking","unavailable"].includes(ownership))||phase!=="locked"||(isSticky()&&!text());
       root.querySelector("[data-v12-cancel]").disabled=posting;
       root.querySelector("[data-v12-edit]").disabled=posting;
       messageField.required=isSticky();
       messageField.placeholder=isSticky()?"a little note from you…":"A few words, if you feel like it.";
       root.querySelector("#board-char-count").textContent=`${messageField.value.length} / ${LIMIT}`;
-      preview(true);
+      preview(true);syncOwner();
     }
     function render(){
       const focused=document.activeElement?.closest?.("[data-board-id]")?.dataset.boardId;
-      layer.innerHTML=notes.map(noteHTML).join("");
-      if(activeObject){const n=[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===activeObject);if(n)n.dataset.open="true";else activeObject=null;}
+      layer.innerHTML=notes.filter(n=>n.id!==editId).map((n,i)=>noteHTML(n,i,owns(n))).join("");
+      if(activeObject){const n=[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===activeObject);if(n)n.dataset.open="true";else if(activeObject!==editId)activeObject=null;}
       if(focused){[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===focused)?.focus({preventScroll:true});}
-      root.querySelector("#board-count")?.replaceChildren(notes.length?`${notes.length} little ${notes.length===1?"trace":"traces"}`:"a sky waiting for the first note");
+      root.querySelector("#board-count")?.replaceChildren(notes.length?`${notes.length} little ${notes.length===1?"trace":"traces"}`:"a sky waiting for the first note");syncOwner();
     }
     async function refresh(){
-      if(!live||!alive||refreshing)return;refreshing=true;const version=++refreshVersion;
+      if(!live||!alive||refreshing)return;probeOwnership();refreshing=true;const version=++refreshVersion;
       try{
         const response=await fetch(endpoint+"?select=id,name,message,stamp,kind,x,y,created_at&order=created_at.desc&limit=250",{headers:headers(),cache:"no-store"});
         if(!response.ok)throw Error("HTTP "+response.status);
@@ -176,29 +220,76 @@
     }
     function lock(p){if(!tool||posting)return;position=p;phase="locked";inside=false;sync();setStatus(isSticky()&&!text()?"Locked here. Add a few words to your sticky note before publishing.":"Locked here. Click your object again to move it, or publish when ready.");}
     function unlock(){if(!tool||posting)return;phase="following";inside=false;sync();setStatus("Unlocked. Move your object and click to lock it somewhere else.");}
-    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;form.reset();closeEditor();sync();setStatus("Choose a sticky note, shape or emoji. You can leave your name blank.");}
-    async function post(){
-      if(posting||!boardReady||!tool||phase!=="locked"||!position)return;
-      if(isSticky()&&!text()){openEditor();setStatus("Add a few words to your sticky note.");return;}
-      const encoded=encode(tool,text());const payload={name:name()||"anonymous",...encoded,x:Math.round(position.x),y:Math.round(position.y)};
-      posting=true;sync();setStatus("Sending your little trace into the universe…");
+    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;editId=null;pendingOwned=null;activeObject=null;form.reset();closeEditor();render();sync();setStatus("Choose a sticky note, shape or emoji. You can leave your name blank.");}
+    function beginEdit(mode){
+      if(posting||tool||!boardReady)return;
+      const n=notes.find(n=>n.id===activeObject);if(!owns(n))return;
+      editId=n.id;pendingOwned=null;tool=byTool.has(n.tool)?n.tool:"sticky";
+      nameField.value=n.name?.toLowerCase()==="anonymous"?"":n.name||"";
+      messageField.value=n.message.slice(0,LIMIT);
+      position={x:n.x,y:n.y};phase=mode==="move"?"following":"locked";inside=false;
+      render();sync();
+      if(mode==="words"){openEditor();setStatus("Edit your name, words or object type. Save changes when ready.");}
+      else{closeEditor();setStatus("Move your object to a new spot, click to lock, then save changes.");}
+    }
+    function saveLocal(){
+      localStorage.setItem(storageKey,JSON.stringify(notes.map(n=>({id:n.id,name:n.name,kind:n.kind,stamp:n.stamp,x:n.x,y:n.y,message:n.tool==="legacy-sticky"?n.message:encode(n.tool,n.message).message}))));
+    }
+    async function removeOwned(){
+      const n=notes.find(n=>n.id===activeObject);
+      if(posting||tool||!boardReady||!owns(n))return;
+      if(!window.confirm("Remove your little trace from the board?"))return;
+      posting=true;sync();setStatus("Removing your object…");
       try{
         if(live){
-          const response=await fetch(endpoint,{method:"POST",headers:{...headers(),"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(payload)});
-          if(!response.ok)throw Error("HTTP "+response.status);
-          if(!alive)return;
-          // Invalidate an older poll so it cannot overwrite the newly refreshed list.
-          refreshVersion++;refreshing=false;posting=false;cancel();setStatus("✦ Your object is live. Thank you for leaving a little trace.");await refresh();
-        }else{
-          const id=window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
-          const raw={id,...payload};notes.unshift(decode(raw));
-          localStorage.setItem(storageKey,JSON.stringify(notes.map(n=>({id:n.id,name:n.name,kind:n.kind,stamp:n.stamp,x:n.x,y:n.y,message:n.tool==="legacy-sticky"?n.message:encode(n.tool,n.message).message}))));
-          render();posting=false;cancel();setStatus("✦ Your object is saved on this browser.");
+          const ok=await ownedWrite({p_action:"delete",p_id:n.id,p_token:ownerToken(n.id)});
+          if(!ok)throw Error("Edit key did not match");
+          try{localStorage.removeItem(ownerPrefix+n.id);}catch(_){}
         }
-      }catch(e){if(alive)setStatus("Could not publish that object. Your locked draft is still here. Please try again.");}
+        if(!alive)return;
+        notes=notes.filter(x=>x.id!==n.id);
+        if(!live)saveLocal();
+        activeObject=null;render();setStatus("Your object has been removed.");
+        if(live){refreshVersion++;refreshing=false;await refresh();}
+      }catch(e){if(alive)setStatus("Could not remove your object. It may have been removed already, or this browser no longer has its edit key.");}
       finally{if(alive){posting=false;sync();}}
     }
-    function selectPublic(el){const id=el.dataset.boardId;activeObject=activeObject===id?null:id;layer.querySelectorAll("[data-board-id]").forEach(n=>{if(n.dataset.boardId===activeObject)n.dataset.open="true";else delete n.dataset.open;});}
+    async function post(){
+      if(posting||!boardReady||!tool||phase!=="locked"||!position)return;
+      if(live&&["checking","unavailable"].includes(ownership)){setStatus("Edit access is still being checked. Please try again.");return;}
+      if(isSticky()&&!text()){openEditor();setStatus("Add a few words to your sticky note.");return;}
+      const encoded=encode(tool,text());const payload={name:name()||"anonymous",...encoded,x:Math.round(position.x),y:Math.round(position.y)};
+      const editing=editId!==null;
+      posting=true;sync();setStatus(editing?"Saving your changes…":"Sending your little trace into the universe…");
+      try{
+        if(live){
+          if(ownership==="ready"){
+            const owner=editing?{id:editId,token:ownerToken(editId)}:(pendingOwned||(pendingOwned=newOwner()));
+            if(!validToken(owner.token))throw Error("The edit key is missing.");
+            const params={p_action:editing?"edit":"create",p_id:owner.id,p_token:owner.token,p_name:payload.name,p_message:payload.message,p_kind:payload.kind,p_stamp:payload.stamp,p_x:payload.x,p_y:payload.y};
+            if(!await ownedWrite(params))throw Error("The server did not accept the ownership request.");
+          }else{
+            if(editing)throw Error("Ownership setup is required.");
+            if(!window.confirm("The edit setup is not installed yet. This object will be public but cannot be edited later. Publish anyway?")){posting=false;sync();setStatus("Your draft is still here.");return;}
+            const response=await fetch(endpoint,{method:"POST",headers:{...headers(),"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(payload)});
+            if(!response.ok)throw Error("HTTP "+response.status);
+          }
+          if(!alive)return;
+          refreshVersion++;refreshing=false;posting=false;cancel();setStatus(editing?"✦ Your changes are saved.":"✦ Your object is live. Thank you for leaving a little trace.");await refresh();
+        }else{
+          const id=editId||window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
+          const raw={id,...payload};notes=[decode(raw),...notes.filter(n=>n.id!==id)];
+          saveLocal();posting=false;cancel();setStatus(editing?"✦ Your changes are saved on this browser.":"✦ Your object is saved on this browser.");
+        }
+      }catch(e){if(alive)setStatus("Could not save your object. Your locked draft is still here. Check your connection and browser storage, then try again.");}
+      finally{if(alive){posting=false;sync();}}
+    }
+    function selectPublic(el){
+      const id=el.dataset.boardId;
+      if(activeObject===id&&!tool&&owns(notes.find(n=>n.id===id))){beginEdit("move");return;}
+      activeObject=activeObject===id?null:id;
+      layer.querySelectorAll("[data-board-id]").forEach(n=>{if(n.dataset.boardId===activeObject)n.dataset.open="true";else delete n.dataset.open;});syncOwner();
+    }
     function onDown(e){
       if(posting||e.button!==0&&e.pointerType==="mouse")return;
       if(e.target.closest("#board-placement")&&phase==="locked"){e.preventDefault();unlock();inside=true;position=point(e);preview(true);return;}
@@ -228,11 +319,15 @@
       try{if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);}catch(_){}
       if(e.type==="pointercancel")return;
       if(g.type==="place"&&phase==="following"){lock(point(e));return;}
-      if(g.type==="pan"&&!g.moved){if(g.el){selectPublic(g.el);g.el.focus({preventScroll:true});}else{activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);}}
+      if(g.type==="pan"&&!g.moved){if(g.el){selectPublic(g.el);g.el.focus({preventScroll:true});}else{activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);syncOwner();}}
     }
     function action(e){
       const b=e.target.closest("button");if(!b||posting)return;
-      if(b.hasAttribute("data-v12-tool"))choose(b.dataset.v12Tool);
+      if(b.hasAttribute("data-v13-own-edit"))beginEdit("words");
+      else if(b.hasAttribute("data-v13-own-move"))beginEdit("move");
+      else if(b.hasAttribute("data-v13-own-delete"))removeOwned();
+      else if(b.hasAttribute("data-v13-own-close")){activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);syncOwner();}
+      else if(b.hasAttribute("data-v12-tool"))choose(b.dataset.v12Tool);
       else if(b.hasAttribute("data-v12-pan")){if(tool&&phase==="following"){phase="pan";inside=false;sync();setStatus("Pan or zoom to a new spot, then resume placing.");}}
       else if(b.hasAttribute("data-v12-place")){if(phase==="locked")unlock();else if(phase==="pan")unlock();else lock(center());}
       else if(b.hasAttribute("data-v12-edit"))openEditor();
@@ -274,7 +369,7 @@
     window.addEventListener("hashchange",route);
     dispose=()=>{alive=false;refreshVersion++;clearInterval(timer);window.removeEventListener("resize",onResize);window.removeEventListener("hashchange",route);document.body.classList.remove("v12-object-cursor");dispose=null;};
     recenter();sync();load();if(live)timer=setInterval(refresh,25000);
-    root.querySelector("#board-data-notice").textContent=live?"Objects are public once published. You can move your own draft before sharing it. Please do not include private addresses or contact information.":"This preview saves objects in this browser only.";
+    root.querySelector("#board-data-notice").textContent=live?"Objects are public once published. After ownership setup, edit keys stay in the browser that posts a new object; clearing browser data loses that access. Older objects cannot be claimed. Please do not include private addresses or contact information.":"This preview saves objects in this browser only.";
   }
   window.ReverieBoard=Object.freeze({mount,palette,draftBar,encode,decode,tools,objectHTML});
 })();

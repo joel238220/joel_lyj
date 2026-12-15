@@ -1,0 +1,23 @@
+/* V13: a single, full-bleed room light; no page-width background seam. */
+:root{--v13-glow-red:rgba(143,20,51,.105);--v13-glow-blue:rgba(64,93,167,.13)}
+:root[data-theme="light"]{--v13-glow-red:rgba(202,48,93,.035);--v13-glow-blue:rgba(98,132,205,.08)}
+body{isolation:isolate;background-color:var(--bg);background-image:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 9% 36%,var(--v13-glow-red),transparent 66%),radial-gradient(ellipse at 83% 27%,var(--v13-glow-blue),transparent 69%);filter:none;transform:none;will-change:auto}
+.room-light{display:none!important}
+#home-view,.inner-page{background-image:none}
+#page-view{background:transparent}
+/* Selected objects owned by this browser receive their own little tools. */
+.v13-ownerbar{position:absolute;left:4.5vw;bottom:80px;z-index:42;width:max-content;max-width:calc(100% - 32px);padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 10px 32px #0005;color:var(--text)}
+.v13-ownerbar[hidden]{display:none!important}
+.v13-owner-title{display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 1.17rem/1.1 var(--serif);color:var(--blue)}
+.v13-owner-title button{width:26px;height:26px;display:grid;place-items:center;font-size:1.35rem}
+.v13-owner-actions{display:flex;align-items:center;gap:5px;margin:6px 0}
+.v13-owner-actions button{min-height:36px;border:1px solid var(--line);padding:7px 12px;background:var(--surface-alt);font:.72rem/1.2 var(--utility);color:var(--text);border-radius:3px}
+.v13-owner-actions button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.v13-owner-actions [data-v13-own-delete]{color:var(--accent)}
+.v13-owner-actions button:disabled{opacity:.42;cursor:not-allowed}
+.v13-ownerbar small,.v13-owner-hint{font:.67rem/1.45 var(--utility);color:var(--muted)}
+.v13-owner-hint{padding:0 4.5vw 11px;margin:0}
+.v13-mine{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:.59rem/1.1 var(--utility);background:#19263c;color:#cddcff;border:1px solid #a7bfff65;padding:3px 6px;border-radius:4px;opacity:0}
+.v12-public-object:is(:hover,:focus-visible,[data-open="true"]) .v13-mine{opacity:1}
+@media(max-width:760px){.v13-ownerbar{left:12px;bottom:91px;padding:9px 10px}.v13-owner-hint{padding:0 12px 10px}.v13-owner-actions button{padding:7px 9px}}
