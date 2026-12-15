@@ -38,3 +38,7 @@ New photographs and editorial crops are from Joel's supplied photo ZIP and previ
 ## V7 timeline photographs
 
 Eighteen photographs from Joel's supplied family and travel archives, selected from the 2011, 2012, 2018, 2022, 2023 and 2025 albums. Web-sized crops preserve the original photographs and remove embedded camera and location metadata. Dates in captions are based on the album labels and available capture dates, not newly invented personal stories. Original full-resolution family archives are not included.
+
+## V8 timeline illustrations
+
+Original vector illustrations created for the website. National and regional flag artwork represents the destinations mentioned in existing travel memories. Instrument and animal stickers are decorative associations, not claims of additional instruments played or pets owned. Chapter positions are deterministic so visitors see a consistent chronological layout.

@@ -1,0 +1,80 @@
+/* V8: a wandering scrapbook. Stickers stay inside their own chapter and off the photo. */
+.joel-full-timeline .life-rail{
+ height:clamp(740px,89svh,960px);scroll-snap-type:none;scrollbar-color:#ad4464 var(--surface-alt);
+ background-image:radial-gradient(circle,#9eb7e229 1px,transparent 1.5px),radial-gradient(ellipse at 18% 82%,#7d26421a,transparent 65%),radial-gradient(ellipse at 77% 17%,#40598522,transparent 65%);background-size:61px 67px,100% 100%,100% 100%;
+}
+.joel-full-timeline .life-rail-track{padding-top:0;padding-bottom:0}
+.joel-full-timeline .life-event{flex-basis:var(--v8-wide,420px);scroll-snap-align:none;isolation:isolate}
+.joel-full-timeline .life-photo-card{
+ top:auto;bottom:calc(50% + 50px);left:calc(50% - 140px + var(--v8-photo-shift,0px));width:280px;
+ transform:rotate(var(--v8-photo-tilt,-3deg));padding:12px 12px 15px;
+}
+.joel-full-timeline .life-event.under .life-photo-card{top:calc(50% + 50px);bottom:auto;transform:rotate(var(--v8-photo-tilt,3deg))}
+.joel-full-timeline .life-photo-card:is(:hover,.is-active),.joel-full-timeline .life-event.under .life-photo-card:is(:hover,.is-active){transform:rotate(0) translateY(-4px)}
+.joel-full-timeline .life-thread{top:calc(50% - 50px);height:50px;opacity:.5;background:repeating-linear-gradient(to bottom,var(--blue) 0 3px,transparent 3px 7px)}
+.joel-full-timeline .life-event.under .life-thread{top:50%;height:50px;background:repeating-linear-gradient(to bottom,var(--accent) 0 3px,transparent 3px 7px)}
+.joel-full-timeline .life-node small{font-size:.65rem;top:39px}
+.joel-full-timeline .life-event .life-charm-row{
+ position:absolute;display:block;left:8px;right:8px;top:calc(50% + 70px);bottom:14px;pointer-events:none;
+}
+.joel-full-timeline .life-event.under .life-charm-row{top:14px;bottom:calc(50% + 28px)}
+.joel-full-timeline .life-event .v4-life-charm.v8-sticker{
+ position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ width:30%;max-width:123px;min-width:0;transform:translate(-50%,-50%);pointer-events:auto;
+ padding:4px;outline-offset:3px;z-index:5;overflow:visible;
+}
+.joel-full-timeline .v8-sticker>.life-object-art{
+ width:calc(106px * var(--v8-size,1));height:calc(75px * var(--v8-size,1));max-width:100%;
+ transform:rotate(var(--v8-tilt,0deg));filter:drop-shadow(0 6px 6px #03071335);
+ transition:transform .35s cubic-bezier(.22,.75,.32,1),filter .3s ease;
+}
+.joel-full-timeline .v8-sticker:hover>.life-object-art,.joel-full-timeline .v8-sticker:focus-visible>.life-object-art{
+ transform:rotate(0) translateY(-5px) scale(1.09);filter:drop-shadow(0 9px 10px #03071360);
+}
+.joel-full-timeline .v8-sticker small{font:400 1rem/1.03 var(--hand);max-width:118px;color:var(--blue);text-wrap:balance;overflow-wrap:anywhere}
+.joel-full-timeline .v8-sticker:is(:hover,:focus-visible) small{color:var(--accent)}
+.v8-flourish{position:absolute;width:55px;height:95px;top:calc(50% - 190px);color:var(--blue);opacity:.46;pointer-events:none;z-index:1}
+.v8-flourish-left{left:10px;transform:rotate(-12deg)}.v8-flourish-right{right:10px;transform:scaleX(-1) rotate(-12deg)}
+.life-event.under .v8-flourish{top:calc(50% + 115px);color:var(--accent)}
+.v8-flourish svg{width:100%;height:100%;overflow:visible}
+.v8-flag-cloth,.v8-animal,.v8-tail,.v8-instrument,.v8-valve,.v8-drumstick,.v8-balloon,.v8-needle,.v8-train,.v8-bowling-holes,.v8-tree-lights,.v8-spark{transform-box:fill-box;transform-origin:center;transition:transform .35s ease}
+.v8-flag-cloth{transform-origin:0 50%;transform-box:view-box}
+.v8-sticker:is(:hover,:focus-visible) .v8-flag-cloth{animation:v8Flag 1.15s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-animal{animation:v8Hop .8s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-tail{animation:v8Wag .4s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-instrument{animation:v8Rock .8s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-valve{animation:v8Valve .5s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-drumstick{animation:v8Tap .45s ease-in-out infinite alternate;transform-origin:10% 10%}
+.v8-sticker:is(:hover,:focus-visible) .v8-drumstick.second{animation-delay:-.22s;transform-origin:90% 10%}
+.v8-sticker:is(:hover,:focus-visible) .v8-balloon{animation:v8Hop 1.4s ease-in-out infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-needle{transform:rotate(35deg)}
+.v8-sticker:is(:hover,:focus-visible) .v8-train{transform:translateX(7px)}
+.v8-sticker:is(:hover,:focus-visible) .v8-tree-lights,.v8-sticker:is(:hover,:focus-visible) .v8-spark{animation:v8Twinkle .65s ease infinite alternate}
+.v8-sticker:is(:hover,:focus-visible) .v8-bowling-holes{transform:rotate(35deg)}
+@keyframes v8Flag{from{transform:translate(24px,17px) skewY(-2deg)}to{transform:translate(24px,17px) skewY(4deg)}}
+@keyframes v8Hop{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes v8Wag{from{transform:rotate(-9deg)}to{transform:rotate(8deg)}}
+@keyframes v8Rock{from{rotate:-3deg}to{rotate:3deg}}
+@keyframes v8Valve{to{translate:0 3px}}
+@keyframes v8Tap{from{rotate:-9deg}to{rotate:6deg}}
+@keyframes v8Twinkle{to{opacity:.42;filter:brightness(1.4)}}
+@media(max-width:760px){
+ .joel-full-timeline .life-rail{height:clamp(665px,calc(100svh - 110px),790px)}
+ .joel-full-timeline .life-event{flex-basis:var(--v8-narrow,308px)}
+ .joel-full-timeline .life-photo-card{width:228px;left:calc(50% - 114px + var(--v8-photo-shift,0px) * .55);bottom:calc(50% + 40px);padding:9px}
+ .joel-full-timeline .life-event.under .life-photo-card{top:calc(50% + 42px);bottom:auto}
+ .joel-full-timeline .life-thread{top:calc(50% - 40px);height:40px}
+ .joel-full-timeline .life-event.under .life-thread{top:50%;height:42px}
+ .joel-full-timeline .life-event .life-charm-row{top:calc(50% + 61px);bottom:12px;left:5px;right:5px}
+ .joel-full-timeline .life-event.under .life-charm-row{top:12px;bottom:calc(50% + 27px)}
+ .joel-full-timeline .life-event .v4-life-charm.v8-sticker{width:29%;max-width:91px}
+ .joel-full-timeline .v8-sticker>.life-object-art{width:calc(81px * var(--v8-size,1));height:calc(58px * var(--v8-size,1))}
+ .joel-full-timeline .v8-sticker small{font-size:.83rem;max-width:86px}
+ .v8-flourish{width:35px;height:70px;top:calc(50% - 155px);opacity:.32}
+ .v8-flourish-left{left:3px}.v8-flourish-right{right:3px}
+ .life-event.under .v8-flourish{top:calc(50% + 95px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .joel-full-timeline .v8-sticker *, .joel-full-timeline .v8-sticker *::before,.joel-full-timeline .v8-sticker *::after{animation:none!important;transition:none!important}
+ .joel-full-timeline .v8-sticker:is(:hover,:focus-visible)>.life-object-art{transform:rotate(var(--v8-tilt,0deg))}
+}

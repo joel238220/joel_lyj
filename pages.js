@@ -245,6 +245,8 @@
 
   function storyObject(storyId) {
     const kind = content.stories.find(item => item.id === storyId)?.kind || ({'changed-the-plot':'plane','tp-global-studies':'plane','small-hill':'plane','song-backstory':'vinyl','miss-this':'camera','sister-coffee':'coffee','pawprints':'dog','bookshelf-confession':'book','piano-moment':'piano','cassette-memory':'cassette','places-that-stayed':'plane','jjlin-mum':'vinyl','school-last-note':'cassette','backstage-awards':'piano','nyp-change':'book','pomeranian-dream':'dog','yep-2024':'plane','germany-growth':'plane'})[storyId] || 'star';
+    const customArt = window.ReverieStickers?.art(kind);
+    if (customArt) return `<span class="life-object-art art-${escape(kind)}">${customArt}</span>`;
     const base='viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"';
     const art={
       cassette:`<svg ${base}><rect x="12" y="18" width="136" height="80" rx="8" fill="#b9c9ed" stroke="#e9edff" stroke-width="3"/><rect x="22" y="31" width="116" height="45" rx="4" fill="#25314b"/><path d="M22 30h116" stroke="#ca0123" stroke-width="5"/><g class="tape-reel"><circle cx="53" cy="55" r="17" fill="#cad5ef"/><circle cx="53" cy="55" r="8" fill="#273550"/><path d="M53 39v31M37 55h32" stroke="#4e607d" stroke-width="3"/></g><g class="tape-reel"><circle cx="107" cy="55" r="17" fill="#cad5ef"/><circle cx="107" cy="55" r="8" fill="#273550"/><path d="M107 39v31M91 55h32" stroke="#4e607d" stroke-width="3"/></g><path d="M31 85h98l-8 12H39z" fill="#7e1838"/><rect x="60" y="38" width="40" height="5" fill="#e2d5d8"/></svg>`,
@@ -259,16 +261,16 @@
     };
     return `<span class="life-object-art art-${kind}">${art[kind]}</span>`;
   }
-  function storyButton(storyId, i) {
+  function storyButton(storyId, i, placement = '') {
     const story = content.stories.find(item => item.id === storyId);
     if (!story) return "";
-    return `<button type="button" class="life-charm life-charm-${i%4} v4-life-charm" data-story-id="${escape(storyId)}" title="Read: ${escape(story.title)}" aria-label="Open story: ${escape(story.title)}">${storyObject(storyId)}<small>${escape(story.title)}</small></button>`;
+    return `<button type="button" class="life-charm life-charm-${i%4} v4-life-charm${placement ? " v8-sticker" : ""}"${placement ? ` style="${placement}"` : ""} data-story-id="${escape(storyId)}" title="Read: ${escape(story.title)}" aria-label="Open story: ${escape(story.title)}">${storyObject(storyId)}<small>${escape(story.title)}</small></button>`;
   }
 
   function timeline() {
     const dates = content.chapters;
     return `<article class="inner-page inner-timeline reverie-timeline joel-full-timeline">
-      ${heading("A constellation of almosts, always, and once-upon-a-times", "the plot <em>so far.</em>", "Drag sideways. Pick a star. Every little object has a story hidden inside it.")}
+      ${heading("A constellation of almosts, always, and once-upon-a-times", "the plot <em>so far.</em>", "Drag sideways and see what you find. Little souvenirs, photographs and things that remind me of each chapter.")}
       <div class="timeline-intro-line"><span class="handwritten">not necessarily in a straight line.</span><span>REAL CHAPTERS / NO FINAL ENDING</span></div>
       <div class="life-rail-controls"><p>SWIPE, DRAG OR USE THE ARROWS <span aria-hidden="true">↔</span></p><div><button type="button" data-life-direction="-1" aria-label="Scroll timeline to the left">←</button><button type="button" data-life-direction="1" aria-label="Scroll timeline to the right">→</button></div></div>
       <div class="life-rail" id="life-rail" tabindex="0" aria-label="Horizontal life timeline; use arrows or shift plus scroll">
@@ -276,22 +278,22 @@
           ${dates.map((chapter, i) => {
             const photo = safeImage(chapter.image);
             const storyIds = Array.isArray(chapter.storyIds) ? chapter.storyIds : [];
-            return `<div class="life-event ${i%2 ? "under" : "over"}" style="--i:${i}" data-life-event="${escape(chapter.id)}">
+            return `<div class="life-event ${i%2 ? "under" : "over"}" style="--i:${i};${window.ReverieStickers?.chapterStyle(chapter.id,i) || ""}" data-life-event="${escape(chapter.id)}">
               <div class="life-thread" aria-hidden="true"></div>
               <button type="button" class="life-photo-card ${state.chapterId === chapter.id ? "is-active" : ""}" data-chapter-id="${escape(chapter.id)}" aria-label="Explore chapter ${escape(chapter.label)}" aria-pressed="${state.chapterId === chapter.id}">
                 <span class="life-photo-frame">${photo ? `<img src="${escape(photo)}" alt="${escape(chapter.caption || chapter.label)}" loading="lazy">` : `<span class="life-empty-art art-${i%4}"><i>${["✦","✈","♫","☕"][i%4]}</i><small>YOUR PHOTO HERE</small></span>`}</span>
                 <span class="life-photo-caption"><b>${escape(chapter.label)}</b><em>${escape(chapter.caption || "another chapter, soon")}</em></span>
               </button>
               <button type="button" class="life-node ${state.chapterId === chapter.id ? "is-active" : ""}" data-chapter-id="${escape(chapter.id)}" aria-label="Select chapter ${escape(chapter.label)}" aria-pressed="${state.chapterId === chapter.id}"><span aria-hidden="true">·</span><small>${escape(chapter.date || "date to come")}</small></button>
-              <div class="life-charm-row">${storyIds.map((id,j) => storyButton(id,i+j)).join("")}</div>
+              ${window.ReverieStickers?.flourishes(chapter.id) || ""}<div class="life-charm-row">${storyIds.map((id,j) => storyButton(id,i+j,window.ReverieStickers?.positions(chapter.id,j,storyIds.length) || "")).join("")}</div>
             </div>`;
           }).join("")}
           <div class="life-endcap"><span>✦</span><h3>and whatever<br><em>comes next.</em></h3><span class="handwritten">to be continued... obviously.</span></div>
         </div>
       </div>
-      <p class="timeline-preview-note joel-real-timeline-note">little stars for the moments that mattered. click a photo or charm to open its story. ♡</p>
+      <p class="timeline-preview-note joel-real-timeline-note">a few little things scattered through my life. click a photo or an object to find its story. ♡</p>
       <section class="timeline-chapter-panel" aria-labelledby="story-panel-title"><div class="timeline-panel-head"><p class="eyebrow">YOU SELECTED A CHAPTER</p><h2 class="serif" id="story-panel-title">behind the <em>little star.</em></h2></div><div id="ahp-chapter-detail" aria-live="polite">${chapterDetail()}</div></section>
-      <section class="timeline-story-drawer" aria-labelledby="story-index-heading"><div><p class="eyebrow">THE OBJECTS HAVE STORIES</p><h2 id="story-index-heading">Click a <em>curiosity.</em></h2><p>Every charm on the line opens one of these story starters. Little stories from the photographs, alongside a few ideas I haven’t written yet.</p></div><div class="timeline-story-pills">${content.stories.map((story,i)=>`<button type="button" class="timeline-story-pill" data-story-id="${escape(story.id)}"><span aria-hidden="true">${storyObject(story.id)}</span>${escape(story.title)}</button>`).join("")}</div></section>
+      <section class="timeline-story-drawer" aria-labelledby="story-index-heading"><div><p class="eyebrow">THE OBJECTS HAVE STORIES</p><h2 id="story-index-heading">Click a <em>curiosity.</em></h2><p>Every illustrated object opens a photograph, a memory or a little story. Some are still waiting for a few words.</p></div><div class="timeline-story-pills">${content.stories.map((story,i)=>`<button type="button" class="timeline-story-pill" data-story-id="${escape(story.id)}"><span aria-hidden="true">${storyObject(story.id)}</span>${escape(story.title)}</button>`).join("")}</div></section>
     </article>`;
   }
 
