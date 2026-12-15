@@ -1,0 +1,86 @@
+/* V5: photographs as rooms, a scroll-driven camera, a real geographic board. */
+.hero .lounge-window{overflow:hidden;isolation:isolate;border-color:rgba(193,205,238,.3)}
+.hero .lounge-window>img{width:100%;height:100%;object-fit:cover;object-position:55% 49%;filter:saturate(.89) contrast(1.02)}
+.hero .lounge-window::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,#070a16b0);z-index:1;pointer-events:none}
+.hero .lounge-window figcaption{z-index:2}
+.hero-scene .scene-orbit{border-color:rgba(167,191,255,.4)}
+/* A persistent viewport, not a series of independently scrolling giant sections. */
+.reverie-journey{position:relative;height:510svh;min-height:2350px;margin:2.5rem 0 2rem;isolation:isolate;overflow:clip;}
+.journey-stage{position:sticky;top:91px;height:calc(100svh - 91px);min-height:0;overflow:hidden;isolation:isolate;background:#0b0f1b;color:#f8f2f6;border-top:1px solid #d5def42b;border-bottom:1px solid #d5def42b;--scene-light-x:50%;--scene-light-y:46%;}
+.journey-stage::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at var(--scene-light-x) var(--scene-light-y),#45578935,transparent 46%),radial-gradient(ellipse at 2% 72%,#ca01233c,transparent 42%),radial-gradient(ellipse at 96% 8%,#4058a34d,transparent 42%),#0b0f1b;pointer-events:none}
+.journey-stars{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;opacity:.76}
+.journey-chrome{position:absolute;z-index:12;top:clamp(20px,4.6vh,52px);left:clamp(18px,5vw,90px);right:clamp(18px,5vw,90px);display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none;color:#e3e7fb;font:10px/1.6 var(--utility);letter-spacing:.16em;text-transform:uppercase}
+.journey-chrome a{pointer-events:auto;color:#dbe4ff;text-decoration:none;border-bottom:1px solid #a7bfff70;padding-bottom:3px}
+.journey-chrome .journey-hand{font:clamp(16px,2vw,25px) var(--hand);text-transform:none;letter-spacing:0;color:#e99bb0}
+.journey-space{position:absolute;inset:0;perspective:1300px;overflow:hidden;}
+.journey-scene{position:absolute;inset:0;display:grid;grid-template-columns:1fr .85fr;align-items:center;gap:clamp(25px,7vw,125px);padding:clamp(75px,12vh,120px) 7vw clamp(60px,10vh,95px);opacity:var(--scene-opacity,0);pointer-events:none;transform-style:preserve-3d;will-change:opacity}
+.journey-scene:first-child{--scene-opacity:1;--copy-opacity:1}
+.journey-scene:not([inert]){pointer-events:auto}
+.journey-photoframe{position:relative;width:min(100%,560px);height:min(64vh,640px);min-height:230px;margin:0 auto;border-radius:var(--scene-radius,36px);border:1px solid #b9c9ed75;overflow:hidden;transform:translate3d(calc(var(--scene-drift-x,0px) + var(--scene-towards,0px)),calc(var(--scene-drift-y,0px) + var(--scene-up,0px)),0) scale(var(--scene-scale,.78));transform-origin:54% 50%;background:#151b2a;box-shadow:0 40px 90px #000b,0 0 90px #6b83b51c;isolation:isolate;will-change:transform;}
+.journey-photoframe::before{content:'';position:absolute;z-index:2;inset:9px;border-radius:calc(var(--scene-radius,36px) * .8);border:1px solid #f4edff55;pointer-events:none}
+.journey-photoframe::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,transparent 25%,#0710210c 48%,#070c19aa 100%);pointer-events:none}
+.journey-photoframe img{height:100%;width:100%;object-fit:cover;object-position:var(--focal,50% 50%);display:block;filter:saturate(.86) contrast(1.05);}
+.journey-photo-caption{position:absolute;bottom:22px;left:25px;right:24px;z-index:3;font:clamp(10px,1vw,12px) var(--utility);text-transform:uppercase;letter-spacing:.15em;color:#fff4f8;}
+.journey-copy{position:relative;z-index:5;opacity:var(--copy-opacity,0);transform:translateY(var(--copy-shift,0));will-change:opacity,transform;max-width:660px;text-shadow:0 2px 22px #080c18a8}
+.journey-copy .eyebrow{color:#f18ca5;letter-spacing:.17em;font-size:clamp(10px,1vw,13px)}
+.journey-copy h2{color:#f9f2f6;font:400 clamp(46px,6.1vw,100px)/.93 var(--serif);margin:18px 0 21px;letter-spacing:-.04em}
+.journey-copy h2 em{color:#b4c6ff;font-weight:400}
+.journey-copy p{color:#ddd9e8;font-size:clamp(14px,1.25vw,19px);line-height:1.75;max-width:31ch;margin:0 0 26px}
+.journey-copy a{display:inline-flex;gap:22px;align-items:center;color:#fff2f7;border-bottom:1px solid #e77e9b;padding:0 0 8px;font-size:14px;letter-spacing:.02em}
+.journey-copy a:hover,.journey-copy a:focus-visible{color:#b4c6ff}
+.journey-copy a span{color:#ee90aa}
+.journey-orbit{position:absolute;left:10%;top:12%;width:58%;height:70%;border:1px solid #a7bfff27;border-radius:50%;transform:rotate(-25deg);pointer-events:none;z-index:0}
+.journey-orbit::after{content:'✦';position:absolute;top:12%;right:12%;font:35px var(--serif);color:#e35d83}
+.journey-bottom{position:absolute;z-index:12;bottom:clamp(18px,3.8vh,42px);left:clamp(18px,5vw,90px);right:clamp(18px,5vw,90px);display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.journey-controls{display:flex;gap:9px;align-items:center}
+.journey-dot{display:grid;place-items:center;min-width:34px;width:34px;height:34px;border:1px solid #b5c6e75c;border-radius:50%;background:#111826bf;color:#e5e9f9;font:11px var(--utility);transition:background .25s,border .25s;cursor:pointer}
+.journey-dot.is-current{background:#ca0123;border-color:#ef91aa;color:white}
+.journey-count{color:#c3d3f1;font:11px var(--utility);letter-spacing:.14em;white-space:nowrap;}
+.journey-progress{height:1px;background:#a9badc3d;flex:1;max-width:280px;overflow:hidden}.journey-progress-fill{display:block;width:0;height:100%;background:#ec6c91}
+.journey-skip{white-space:nowrap;font:12px var(--utility);color:#e1e9ff;text-decoration:none;}
+/* Every image remains a full original on its detail page. Focal points only affect its display crop. */
+img[src$='/joel-main.webp']{object-position:52% 43%} img[src$='/joel-piano.webp'],img[src$='/joel-piano-keys.webp']{object-position:52% 45%}
+img[src$='/nyp-class.webp']{object-position:50% 54%} img[src$='/jj-lin-concert.webp']{object-position:53% 62%}
+img[src$='/marching-last.webp']{object-position:50% 60%} img[src$='/backstage-awards.webp']{object-position:52% 42%}
+img[src$='/night-with-friends.webp'],img[src$='/joel-friends.webp']{object-position:50% 68%} img[src$='/joel-hike.webp']{object-position:54% 52%}
+img[src$='/joel-little-adventure.webp']{object-position:42% 55%} img[src$='/joel-coffee.webp']{object-position:64% 48%}
+img[src$='/joel-mirror.webp'],img[src$='/joel-dreamy.webp']{object-position:50% 44%} img[src$='/joel-selfie.webp']{object-position:65% 52%}
+img[src$='/joel-train.webp']{object-position:53% 61%} img[src$='/joel-workshop.webp']{object-position:52% 50%}
+.joel-photo-portrait img{object-position:52% 43%!important}
+.joel-full-timeline .life-photo-frame img[src$='/backstage-awards.webp']{object-position:50% 54%}
+.joel-full-timeline .life-photo-frame img[src$='/obhk-still.webp']{object-position:50% 15%}
+.joel-full-timeline .life-photo-frame img[src$='/marching-last.webp']{object-position:50% 68%}
+.joel-full-timeline .life-photo-frame img[src$='/joel-hike.webp']{object-position:55% 56%}
+/* Real WGS84 geometry. The map is not tilted or boxed into a poster. */
+.joel-full-board .pinboard-world{background:none}
+.joel-full-board .board-map-island{position:absolute;left:230px;top:160px;width:1640px;height:1040px;transform:none;opacity:1;border:0;background:none;box-shadow:none;pointer-events:none}
+.joel-full-board .board-map-island img{width:100%;height:100%;object-fit:fill;opacity:1;display:block}
+.joel-full-board .board-map-title{left:265px;top:95px;transform:none;font-size:2.5rem;color:#c3d6ff}
+.joel-full-board .board-ocean-label{left:1150px;top:1180px;transform:none;font-size:1.9rem;color:#9eb2d3}
+.joel-full-board .board-written,.joel-full-board .board-deco{opacity:.13}
+.joel-full-board .board-note-pin{transform:translate(-50%,-50%) scale(var(--pin-inverse,1));transform-origin:center;}
+.board-note-pin:focus .pin-popup,.board-note-pin[data-pin-open='true'] .pin-popup{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.board-place-label{display:block;margin:15px 0 6px;font-size:.8rem;color:var(--muted)}
+#board-place-select{display:block;width:100%;font:inherit;font-size:.81rem;padding:10px 12px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:0;margin-bottom:12px}
+.board-map-credit{font-size:.67rem;color:var(--muted);max-width:80ch;line-height:1.4;padding-right:10px}.board-map-credit a{color:inherit;text-decoration:underline}
+.pinboard-tools button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:760px){
+ .journey-stage{top:70px;height:calc(100svh - 70px)}
+ .reverie-journey{height:470svh;min-height:2100px;margin-top:1rem}
+ .journey-scene{grid-template-columns:1fr;grid-template-rows:minmax(0,1.05fr) minmax(0,.95fr);align-content:center;align-items:center;gap:12px;padding:70px 7vw 74px}
+ .journey-photoframe{width:min(74vw,360px);height:100%;max-height:43svh;min-height:0;transform-origin:50% 50%;}
+ .journey-copy{max-width:380px;margin:0 auto;width:100%}.journey-copy h2{font-size:clamp(36px,8.5vw,62px);margin:9px 0 12px}.journey-copy p{font-size:13px;line-height:1.55;margin-bottom:14px;max-width:37ch}.journey-copy .eyebrow{font-size:10px}.journey-copy a{font-size:12px;gap:12px}.journey-chrome{top:18px;left:18px;right:18px;letter-spacing:.1em}.journey-chrome .journey-hand{display:none}.journey-bottom{bottom:20px;left:17px;right:17px;gap:8px}.journey-dot{width:30px;min-width:30px;height:30px;font-size:10px}.journey-controls{gap:5px}.journey-count{font-size:10px}.journey-skip{font-size:10px}.journey-progress{display:none}
+ .joel-full-board .board-note-pin .pin-popup{width:205px;max-width:70vw;left:15px;bottom:16px}
+}
+@media(max-height:520px) and (orientation:landscape){.journey-scene{padding:48px 7vw;gap:25px}.journey-copy h2{font-size:40px}.journey-copy p{font-size:13px;margin:10px 0}.journey-photoframe{min-height:0;height:65vh}.journey-bottom{bottom:8px}.journey-chrome{top:8px}}
+@media(prefers-reduced-motion:reduce){.reverie-journey{height:auto;min-height:0;overflow:visible}.journey-stage{height:auto;position:relative;top:0;overflow:visible;padding:50px 0}.journey-space{position:relative;inset:auto;perspective:none;overflow:visible}.journey-scene{position:relative;opacity:1!important;pointer-events:auto!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:28px 6vw;gap:22px;min-height:0}.journey-photoframe{height:250px;min-height:0;transform:none!important;border-radius:8px}.journey-copy{opacity:1!important;transform:none!important}.journey-copy h2{font-size:clamp(30px,5vw,64px)}.journey-stars,.journey-orbit,.journey-bottom,.journey-chrome{display:none}.journey-stage::before{display:none}}
+@media(prefers-reduced-motion:reduce) and (max-width:760px){.journey-scene{grid-template-columns:1fr;grid-template-rows:auto auto}.journey-photoframe{width:100%;height:260px;max-height:none}.journey-stage{padding:12px 0}.journey-copy p{max-width:none}}
+
+/* The hero stays a real photograph with a frame, not a reference image. */
+.hero .lounge-window>img{object-position:53% 48%!important}
+.journey-stage:focus-within .journey-chrome{opacity:1}
+
+img[src$="/joel-mountain-view.webp"]{object-position:50% 58%}img[src$="/joel-bloom-walk.webp"]{object-position:50% 60%}img[src$="/joel-dogs.webp"]{object-position:50% 54%}
+.journey-photoframe img[src*="/editorial/"]{object-position:var(--focal,50% 50%)}
+
+@media(min-width:761px){.journey-scene:nth-child(n+3) .journey-photoframe{height:min(49vh,510px)}}

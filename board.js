@@ -6,6 +6,8 @@
   const KEY = 'joel-reverie-board-v1';
   const PREVIOUS_KEY = 'after-hours-guestbook-v1';
   const SIZE = {width: 2100, height: 1360};
+  const MAP = {left:230,top:160,width:1640,height:1040,west:103.52,north:1.525,scale:2500};
+  const toBoard=(lon,lat)=>({x:MAP.left+(lon-MAP.west)*MAP.scale,y:MAP.top+(MAP.north-lat)*MAP.scale});
   const MAX_NOTES = 60;
   const liveConfig = window.REVERIE_GUESTBOOK || {};
   const dbUrl = String(liveConfig.projectUrl || '').replace(/\/+$/, '');
@@ -56,7 +58,7 @@
     const stamp = glyphs[n.stamp] || '✦';
     const deleteButton = liveMode ? '' : `<button type="button" class="pin-remove" data-board-remove="${escape(n.id)}" aria-label="Remove message from ${escape(n.name)}">×</button>`;
     if (n.kind === 'pin') {
-      return `<article class="board-note board-note-pin tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Map pin from ${escape(n.name)}. ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px"><span class="pin-dot" aria-hidden="true"></span><div class="pin-popup" role="note"><strong>${escape(n.name)}</strong><p>${escape(n.message)}</p>${deleteButton}</div></article>`;
+      return `<article class="board-note board-note-pin tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Map pin from ${escape(n.name)}. ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px"><span class="pin-dot" aria-hidden="true"></span><div class="pin-popup" role="note"><strong>${escape(n.name)}</strong>${n.message?`<p>${escape(n.message)}</p>`:''}${deleteButton}</div></article>`;
     }
     return `<article class="board-note board-note-sticky tone-${i%4}" tabindex="0" data-board-id="${escape(n.id)}" aria-label="Note from ${escape(n.name)}: ${escape(n.message)}" style="left:${n.x}px;top:${n.y}px;--angle:${[-2,2,1,-1][i%4]}deg"><span class="note-pinhead" aria-hidden="true">${stamp}</span><p>${escape(n.message)}</p><footer><span>${escape(n.name)}</span>${deleteButton}</footer></article>`;
   }
@@ -90,18 +92,24 @@
   }
   function transform() {
     if (!world) return;
+    const margin=Math.min(110,viewport.clientWidth*.3,viewport.clientHeight*.3);
+    tx=clamp(tx,margin-SIZE.width*scale,viewport.clientWidth-margin);
+    ty=clamp(ty,margin-SIZE.height*scale,viewport.clientHeight-margin);
     world.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+    world.style.setProperty('--pin-inverse',(1/scale).toFixed(4));
+    const out=document.querySelector('[data-board-zoom="out"]');if(out)out.disabled=scale<=minScale()+.001;
+    const inside=document.querySelector('[data-board-zoom="in"]');if(inside)inside.disabled=scale>=2.3-.001;
     const value = document.getElementById('board-zoom-value');
     if (value) value.textContent = `${Math.round(scale*100)}%`;
   }
   function minScale() {
     if (!viewport) return .5;
-    return Math.max(.45, Math.min(.82, viewport.clientWidth/SIZE.width*.92));
+    return clamp(Math.min((viewport.clientWidth-24)/MAP.width,(viewport.clientHeight-24)/MAP.height),.14,1.05);
   }
   function recenter() {
     if (!viewport) return;
     const w=viewport.clientWidth, h=viewport.clientHeight;
-    scale=clamp(Math.min(w/SIZE.width,h/SIZE.height)*1.3, minScale(),.98);
+    scale=minScale();
     tx=(w-SIZE.width*scale)/2;
     ty=(h-SIZE.height*scale)/2;
     transform();
@@ -135,6 +143,7 @@
     viewport.classList.toggle('choosing-position',isChoosing);
     document.getElementById('board-pick-location')?.setAttribute('aria-pressed',String(isChoosing));
     const label=document.getElementById('board-location-status');
+    if(isChoosing){const select=document.getElementById('board-place-select');if(select)select.value='';}
     if (label) label.textContent=isChoosing?'Now tap a spot on the island or in the ocean to leave your note.':'Or just leave it to the stars.';
     if (!isChoosing) {pendingPosition=null;previewPosition(null);}
   }
@@ -172,6 +181,12 @@
   function onPointerEnd(e) {
     if (!motion || e.pointerId!==motion.pointer) return;
     if (motion.note && motion.moved) save();
+    if (!motion.moved && motion.el?.classList.contains('board-note-pin')) {
+      const wasOpen=motion.el.dataset.pinOpen==='true';
+      layer.querySelectorAll('[data-pin-open]').forEach(n=>delete n.dataset.pinOpen);
+      if(!wasOpen){motion.el.dataset.pinOpen='true';motion.el.focus({preventScroll:true});}else motion.el.blur();
+    } else if(!motion.el && !motion.moved){layer.querySelectorAll('[data-pin-open]').forEach(n=>delete n.dataset.pinOpen);}
+
     motion.el?.classList.remove('is-dragging');
     motion=null;
     viewport.classList.remove('is-panning');
@@ -201,11 +216,12 @@
     const data=new FormData(form);
     const name=String(data.get('name')||'').trim().slice(0,40);
     const message=String(data.get('message')||'').trim().slice(0,320);
-    if (!name || !message) {setStatus('A name and a few words, please.');return;}
+    const kind=data.get('kind')==='pin'?'pin':'sticky';
+    if (!name || (!message && kind==='sticky')) {setStatus('A name, and a few words for your sticky note, please.');return;}
     const worldCenter={x:(viewport.clientWidth/2-tx)/scale,y:(viewport.clientHeight/2-ty)/scale};
     const initial=pendingPosition || {x:worldCenter.x+(Math.random()-.5)*140,y:worldCenter.y+(Math.random()-.5)*100};
     const note={id:window.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      name,message,kind:data.get('kind')==='pin'?'pin':'sticky',stamp:glyphs[data.get('stamp')]?data.get('stamp'):'star',
+      name,message,kind,stamp:glyphs[data.get('stamp')]?data.get('stamp'):'star',
       x:clamp(initial.x,95,SIZE.width-95), y:clamp(initial.y,85,SIZE.height-85)};
     if (liveMode) {
       posting=true;
@@ -234,6 +250,7 @@
     setStatus(stored?'✦ Your note is on this board, saved on this device.':'Your note is here for this visit; your browser blocked permanent storage.');
   }
   function mount() {
+    pendingPosition=null;isChoosing=false;motion=null;
     viewport=document.getElementById('pinboard-viewport');
     world=document.getElementById('pinboard-world');
     layer=document.getElementById('pinboard-notes');
@@ -243,6 +260,19 @@
     panel=document.getElementById('board-prompts');
     if (!viewport || !world || !form) return;
     load();render();recenter();
+    const placeSelect=document.getElementById('board-place-select');
+    if(placeSelect && Array.isArray(window.REVERIE_SG_PLACES)){
+      window.REVERIE_SG_PLACES.forEach((place,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=place.name;placeSelect.append(opt);});
+      placeSelect.addEventListener('change',()=>{
+        const place=placeSelect.value===''?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];
+        if(!place){pendingPosition=null;previewPosition(null);return;}
+        isChoosing=false;viewport.classList.remove('choosing-position');document.getElementById('board-pick-location')?.setAttribute('aria-pressed','false');
+        pendingPosition=toBoard(place.lon,place.lat);previewPosition(pendingPosition);
+        scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));
+        tx=viewport.clientWidth/2-pendingPosition.x*scale;ty=viewport.clientHeight/2-pendingPosition.y*scale;transform();
+        const label=document.getElementById('board-location-status');if(label)label.textContent='Selected '+place.name+'. You can also pick any spot on the map.';
+      });
+    }
     if(liveRefreshTimer){clearInterval(liveRefreshTimer);liveRefreshTimer=null;}
     if(liveMode){
       const el=document.getElementById('board-mode-label');if(el)el.textContent='CONNECTING TO THE SHARED BOARD…';
@@ -290,6 +320,8 @@
     form.addEventListener('input',e=>{
       if(e.target.name==='message') document.getElementById('board-char-count').textContent=`${e.target.value.length} / 320`;
     });
+    const syncKind=()=>{const field=form.elements.message;field.required=form.elements.kind.value==='sticky';field.placeholder=field.required?'I was here, and…':'Leave a few words, or just a dot.';};
+    form.addEventListener('change',syncKind);form.addEventListener('reset',()=>requestAnimationFrame(syncKind));syncKind();
     form.addEventListener('submit',onSubmit);
     window.addEventListener('resize',()=>{if(document.getElementById('pinboard-viewport')===viewport)recenter();},{passive:true});
   }

@@ -26,3 +26,7 @@ This website loads **Cormorant Garamond**, **Literata**, **Fraunces**, and **Cav
 ## Music and illustrations
 
 Stars, vinyl records, constellations, buttons and illustrative book covers were made with HTML, CSS and SVG. Joel's piano recording is his supplied performance of **Bach, Aria from Partita No. 4 in D major, BWV 828**, a public-domain composition. Ambient rain and coffee effects are synthesised demo sounds. Spotify links are to Joel's supplied playlists and have not been independently transcribed into track lists.
+
+## V5 photo journey and map
+
+New photographs and editorial crops are from Joel's supplied photo ZIP and previously supplied media. Photo metadata is not carried into the new WebP exports. The Singapore guestbook geography uses URA Master Plan 2019 No Sea planning-area and region boundaries, simplified by https://github.com/yapweijun1996/Singapore-3D-Map-Demo (see source credits and dataset metadata). Source: https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view ; Singapore Open Data Licence. Planning outlines are indicative and not a navigation map.

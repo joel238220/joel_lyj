@@ -8,7 +8,7 @@ create extension if not exists pgcrypto;
 create table if not exists public.guest_notes (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(btrim(name)) between 1 and 40),
-  message text not null check (char_length(btrim(message)) between 1 and 320),
+  message text not null default '',
   kind text not null default 'sticky' check (kind in ('sticky','pin')),
   stamp text not null default 'star' check (stamp in ('star','heart','music','coffee')),
   x numeric not null default 500 check (x between 35 and 2065),
@@ -16,6 +16,12 @@ create table if not exists public.guest_notes (
   is_hidden boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- Dots may have no message; sticky notes still require text.
+alter table public.guest_notes drop constraint if exists guest_notes_message_check;
+alter table public.guest_notes drop constraint if exists guest_notes_message_or_pin_check;
+alter table public.guest_notes add constraint guest_notes_message_or_pin_check
+  check (char_length(btrim(message)) <= 320 and (kind = 'pin' or char_length(btrim(message)) >= 1));
 
 create index if not exists guest_notes_created_at_idx
   on public.guest_notes (created_at desc);
