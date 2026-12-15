@@ -30,3 +30,7 @@ Stars, vinyl records, constellations, buttons and illustrative book covers were 
 ## V5 photo journey and map
 
 New photographs and editorial crops are from Joel's supplied photo ZIP and previously supplied media. Photo metadata is not carried into the new WebP exports. The Singapore guestbook geography uses URA Master Plan 2019 No Sea planning-area and region boundaries, simplified by https://github.com/yapweijun1996/Singapore-3D-Map-Demo (see source credits and dataset metadata). Source: https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view ; Singapore Open Data Licence. Planning outlines are indicative and not a navigation map.
+
+## V6 photographic selections
+
+`photos/joel-mirror.webp` and `photos/joel-dinner.webp` are photographs supplied by Joel in his original photo archive and previously uploaded to the repository. No generated face or scene replacement was used. The Global Studies classmates photograph is placed with the Bangkok travel memory, with the location explicitly tentative and the date unknown.

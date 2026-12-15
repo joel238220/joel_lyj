@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121721">
-  <meta name="description" content="joel's rêverie. — Looks like our stars aligned. A little world of stories, music, books, coffee and detours.">
+  <meta name="description" content="joel's rêverie. · Looks like our stars aligned. A little world of stories, music, books, coffee and detours.">
   <meta name="robots" content="noindex, nofollow">
-  <title>joel's rêverie. — looks like our stars aligned.</title>
+  <title>joel's rêverie. · looks like our stars aligned.</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,17 +17,18 @@
   <link rel="stylesheet" href="joel-v3.css">
   <link rel="stylesheet" href="joel-v4.css">
   <link rel="stylesheet" href="joel-v5.css?v=5">
+  <link rel="stylesheet" href="joel-v6.css?v=6">
   <script>try { const t=localStorage.getItem('joel-reverie-theme') || localStorage.getItem('after-hours-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t; } catch(e) {}</script>
   <script src="content.js" defer></script>
   <script src="v4-data.js" defer></script>
   <script src="v5-places.js?v=5" defer></script>
-  <script src="v5-personal.js?v=5" defer></script>
-  <script src="pages.js" defer></script>
+  <script src="v5-personal.js?v=6" defer></script>
+  <script src="pages.js?v=6" defer></script>
   <script src="guestbook-config.js" defer></script>
   <script src="board.js" defer></script>
   <script src="app.js" defer></script>
   <script src="v4-runtime.js" defer></script>
-  <script src="v5-journey.js?v=5" defer></script>
+  <script src="v6-motion.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -37,22 +38,16 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="wordmark" href="#/" aria-label="joel's rêverie — homepage">joel's rêverie<span class="wordmark-dot">.</span><span class="brand-star" aria-hidden="true">✦</span></a>
-      <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="wordmark" href="#/" aria-label="joel's rêverie homepage">joel's rêverie<span class="wordmark-dot">.</span><span class="brand-star" aria-hidden="true">✦</span></a>
+      <nav class="desktop-nav v6-nav" aria-label="Main navigation">
         <a href="#/" data-nav="home">my biography</a>
-        <a href="#/about" data-nav="about">a little about me</a>
-        <div class="nav-hobbies" id="nav-hobbies">
-          <button type="button" class="nav-hobbies-button" id="hobbies-trigger" aria-expanded="false" aria-controls="hobbies-dropdown">little pleasures <span aria-hidden="true">⌄</span></button>
-          <div class="hobbies-dropdown" id="hobbies-dropdown" aria-label="Hobbies">
-            <span class="dropdown-aside">pick your poison, very gently</span>
-            <a href="#/travel"><span>✈</span> elsewhere, briefly <small>travel & photos</small></a>
-            <a href="#/books"><span>✧</span> emotionally bookmarked <small>books & quotes</small></a>
-            <a href="#/playlists"><span>♫</span> on repeat, with feeling <small>music</small></a>
-            <a href="#/coffee"><span>☕</span> the usual, please <small>coffee</small></a>
-          </div>
-        </div>
-        <a href="#/timeline" data-nav="timeline">the plot so far</a>
-        <a href="#/guestbook" data-nav="guestbook">leave a trace</a>
+        <a href="#/about" data-nav="about">about me</a>
+        <a href="#/travel" data-nav="travel">travel</a>
+        <a href="#/books" data-nav="books">books</a>
+        <a href="#/playlists" data-nav="playlists">music</a>
+        <a href="#/coffee" data-nav="coffee">coffee</a>
+        <a href="#/timeline" data-nav="timeline">timeline</a>
+        <a href="#/guestbook" data-nav="guestbook">guestbook</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button" id="search-open" aria-label="Search the site" title="Search (Ctrl or Command + K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
@@ -68,27 +63,20 @@
         <div class="hero-copy">
           <div class="eyebrow hero-eyebrow"><span class="small-star" aria-hidden="true">✦</span> A LITTLE UNIVERSE, SOMEHOW YOURS TO FIND</div>
           <h1 id="hero-title" tabindex="-1">Oh, hello.<br><em>Looks like our<br><span class="aligned-title">stars aligned<span aria-hidden="true" class="aligned-spark">✦</span></span>.</em></h1>
-          <p class="hero-description">I'm Joel. More comfortable with a good mocha than a grand entrance, but always looking for the next adventure. Think of this as the longer version of hello. The stories, the songs, the little detours.</p>
+          <p class="hero-description">I'm Joel. Pretty quiet, just going with the flow. Living life one coffee at a time, always looking for the next thing to do.</p>
           <span class="hero-personal-signature">JOEL LEE YI JIE · <span data-live-age>20</span> · VERY MUCH STILL FIGURING IT OUT</span>
-          <div class="hero-links"><button class="button primary-button" data-scroll="down-the-rabbit-hole">Come a little closer <span aria-hidden="true">✦</span></button><a class="text-link" href="#/about">Meet the person</a></div>
+          <div class="hero-links"><button class="button primary-button" data-scroll="down-the-rabbit-hole">come a little closer <span aria-hidden="true">✦</span></button><a class="text-link" href="#/about">a little about me</a></div>
           <div class="hero-aside handwritten">fate has excellent taste.</div>
         </div>
-        <div class="hero-scene" aria-label="A photograph of Joel playing piano on stage">
+        <div class="hero-scene v6-opening-image" aria-label="A photograph of Joel playing piano on stage">
           <div class="scene-orbit" aria-hidden="true"></div>
           <span class="scene-star scene-star-one" aria-hidden="true">✦</span>
           <span class="scene-star scene-star-two" aria-hidden="true">✦</span>
-          <figure class="lounge-window" data-tilt>
+          <figure class="lounge-window">
             <img src="assets/photos/joel-piano.webp" alt="Joel playing piano on a stage lit in red" width="1454" height="883" fetchpriority="high">
             <figcaption><span>A LITTLE PIANO FROM ME</span><span class="photo-credit">somewhere on a stage</span></figcaption>
           </figure>
-          <div class="entry-ticket" data-tilt>
-            <span class="ticket-top">YOU’RE ON THE LIST</span>
-            <span class="ticket-title">admit<br><em>yourself.</em></span>
-            <div class="ticket-perf" aria-hidden="true"></div>
-            <span class="ticket-bottom">COME AS YOU ARE<br>STAY AS LONG AS YOU LIKE</span>
-            <span class="ticket-stamp" aria-hidden="true">✦</span>
-          </div>
-          <span class="scene-scribble handwritten">a little world,<br>with the lights low.</span>
+          <span class="scene-scribble handwritten">piano, but no requests please.</span>
         </div>
       </section>
 
@@ -97,16 +85,31 @@
             <section class="reverie-journey" id="down-the-rabbit-hole" aria-labelledby="journey-title">
         <div class="journey-stage">
           <h2 class="visually-hidden" id="journey-title">A journey through my little universe</h2>
-          <canvas class="journey-stars" aria-hidden="true"></canvas><div class="journey-orbit" aria-hidden="true"></div>
-          <div class="journey-chrome"><span>JOEL'S RÊVERIE / A LITTLE DEEPER</span><span class="journey-hand">keep going, there's more.</span><a href="#/about">the human ↗</a></div>
+          <div class="journey-stars" aria-hidden="true"></div>
+          <div class="journey-chrome"><span>THE LITTLE THINGS / 01–05</span><span class="journey-hand">take the scenic route.</span><a class="v6-current-chapter" href="#/about">about me ↗</a></div>
           <div class="journey-space">
-          <article class="journey-scene" ><figure class="journey-photoframe" style="--focal:50% 62%"><img src="assets/photos/joel-bloom-walk.webp" alt="Joel among flowering trees" loading="lazy" decoding="async"><figcaption class="journey-photo-caption">I love taking little detours</figcaption></figure><div class="journey-copy"><p class="eyebrow">01 / THE HUMAN</p><h2>Quiet at first.<br><em>Curious forever.</em></h2><p>I guess I’m pretty quiet, just going with the flow. Always looking for the next thing to do.</p><a href="#/about">a little about me <span aria-hidden="true">↗</span></a></div></article>
-          <article class="journey-scene" inert aria-hidden="true"><figure class="journey-photoframe" style="--focal:54% 54%"><img src="assets/photos/joel-mountain-view.webp" alt="Joel on a mountain viewpoint walkway" loading="lazy" decoding="async"><figcaption class="journey-photo-caption">somewhere outdoors</figcaption></figure><div class="journey-copy"><p class="eyebrow">02 / THE DETOURS</p><h2>Good time.<br><em>Not a long time.</em></h2><p>I’d rather live life seeing the world than stay in one spot. Always moving, unless I’m sleeping.</p><a href="#/travel">follow the detours <span aria-hidden="true">↗</span></a></div></article>
-          <article class="journey-scene" inert aria-hidden="true"><figure class="journey-photoframe" style="--focal:62% 48%"><img src="assets/photos/editorial/joel-coffee.webp" alt="Joel sitting with coffee and food" loading="lazy" decoding="async"><figcaption class="journey-photo-caption">a very good coffee stop</figcaption></figure><div class="journey-copy"><p class="eyebrow">03 / THE LITTLE PLEASURES</p><h2>One coffee<br><em>at a time.</em></h2><p>A good cup of coffee, music, and a book on a ride that leads to nowhere.</p><a href="#/coffee">the usual, please <span aria-hidden="true">↗</span></a></div></article>
-          <article class="journey-scene" inert aria-hidden="true"><figure class="journey-photoframe" style="--focal:54% 58%"><img src="assets/photos/editorial/jj-lin-concert.webp" alt="Lights and the stage at the JJ Lin concert" loading="lazy" decoding="async"><figcaption class="journey-photo-caption">a concert with Mum</figcaption></figure><div class="journey-copy"><p class="eyebrow">04 / THE SOUNDTRACK</p><h2>One more<br><em>song.</em></h2><p>Chinese music, piano, and all the different versions of me that come out when I listen.</p><a href="#/playlists">on repeat, with feeling <span aria-hidden="true">↗</span></a></div></article>
-          <article class="journey-scene" inert aria-hidden="true"><figure class="journey-photoframe" style="--focal:52% 64%"><img src="assets/photos/editorial/night-with-friends.webp" alt="Joel and friends around a table" loading="lazy" decoding="async"><figcaption class="journey-photo-caption">good people, good memories</figcaption></figure><div class="journey-copy"><p class="eyebrow">05 / THE PEOPLE</p><h2>You had<br><em>to be there.</em></h2><p>I’m really proud of the friends and mentors I can turn to. So much of my growth has come from them.</p><a href="#/timeline">the plot so far <span aria-hidden="true">↗</span></a></div></article>
+          <article class="journey-scene" data-chapter="the human">
+            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-selfie.webp" alt="Joel smiling in blue lighting" loading="eager" decoding="async"></div><figcaption class="journey-photo-caption"><span>01 / 05</span><em>a little moment in blue</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">01 / THE HUMAN</p><h2>Quiet at first.<br><em>Curious forever.</em></h2><p>I guess I&#x27;m pretty quiet, just going with the flow. Always looking for the next thing to do.</p><a href="#/about">a little about me <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="journey-scene" data-chapter="the detours">
+            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-hike.webp" alt="Joel outdoors overlooking a landscape" loading="eager" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><span>02 / 05</span><em>somewhere outdoors</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">02 / THE DETOURS</p><h2>Good time.<br><em>Not a long time.</em></h2><p>I&#x27;d rather live life seeing the world than stay in one spot. Always moving unless I&#x27;m sleeping.</p><a href="#/travel">follow the detours <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="journey-scene" data-chapter="the little things">
+            <figure class="journey-photoframe" style="--focal:50% 43%"><div class="v6-image-mat"><img src="assets/photos/joel-dinner.webp" alt="Joel sitting at an outdoor café" loading="eager" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><span>03 / 05</span><em>a little pause</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">03 / THE LITTLE THINGS</p><h2>One coffee<br><em>at a time.</em></h2><p>I love drinking coffee, listening to music, reading my book on a ride that leads to nowhere.</p><a href="#/coffee">the usual, please <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="journey-scene" data-chapter="the soundtrack">
+            <figure class="journey-photoframe" style="--focal:50% 60%"><div class="v6-image-mat"><img src="assets/photos/editorial/jj-lin-concert.webp" alt="Stage and lights at the JJ Lin concert" loading="eager" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><span>04 / 05</span><em>a concert with Mum</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">04 / THE SOUNDTRACK</p><h2>One more<br><em>song.</em></h2><p>I play the piano, not that good though, so don&#x27;t ask me to play something for ya.</p><a href="#/playlists">on repeat, with feeling <span aria-hidden="true">↗</span></a></div>
+          </article>
+          <article class="journey-scene" data-chapter="the small joys">
+            <figure class="journey-photoframe" style="--focal:50% 46%"><div class="v6-image-mat"><img src="assets/photos/joel-dogs.webp" alt="Joel sitting with dogs" loading="eager" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><span>05 / 05</span><em>the very good company</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">05 / THE SMALL JOYS</p><h2>Anything<br><em>cute, really.</em></h2><p>Cute pets, dogs especially. My dream is lowk to get a Pomeranian, if I ever have the time to look after it.</p><a href="#/about">the little things about me <span aria-hidden="true">↗</span></a></div>
+          </article>
           </div>
-          <div class="journey-bottom"><div class="journey-controls" aria-label="Journey chapters"><button class="journey-dot is-current" type="button" data-journey-go="0" aria-label="Go to the human" aria-current="step">01</button><button class="journey-dot" type="button" data-journey-go="1" aria-label="Go to the detours" aria-current="false">02</button><button class="journey-dot" type="button" data-journey-go="2" aria-label="Go to the little pleasures" aria-current="false">03</button><button class="journey-dot" type="button" data-journey-go="3" aria-label="Go to the soundtrack" aria-current="false">04</button><button class="journey-dot" type="button" data-journey-go="4" aria-label="Go to the people" aria-current="false">05</button></div><span class="journey-count" aria-live="off">01 / 05</span><span class="journey-progress" aria-hidden="true"><i class="journey-progress-fill"></i></span><button type="button" class="journey-skip" data-scroll="wander">skip the journey ↓</button></div>
+          <div class="journey-bottom"><div class="journey-controls" aria-label="Journey chapters"><button class="journey-dot is-current" type="button" data-journey-go="0" aria-label="Go to the human" aria-current="step">01</button><button class="journey-dot" type="button" data-journey-go="1" aria-label="Go to the detours" aria-current="false">02</button><button class="journey-dot" type="button" data-journey-go="2" aria-label="Go to the little things" aria-current="false">03</button><button class="journey-dot" type="button" data-journey-go="3" aria-label="Go to the soundtrack" aria-current="false">04</button><button class="journey-dot" type="button" data-journey-go="4" aria-label="Go to the small joys" aria-current="false">05</button></div><span class="journey-count" aria-live="off">01 / 05</span><span class="journey-progress" aria-hidden="true"><i class="journey-progress-fill"></i></span><button type="button" class="journey-skip" data-scroll="wander">skip the journey ↓</button></div>
         </div>
       </section>
 
@@ -148,7 +151,7 @@
 
       <section class="more-me page-width" aria-labelledby="more-me-title">
         <div class="about-composition">
-          <div class="portrait-placeholder joel-photo-portrait"><img src="assets/photos/editorial/joel-main.webp" alt="Joel smiling outdoors, wearing glasses" loading="lazy"><span class="portrait-caption handwritten">the person<br>behind the playlists</span><span class="portrait-note">JOEL · JUST PASSING THROUGH</span></div>
+          <div class="portrait-placeholder joel-photo-portrait"><img src="assets/photos/joel-mirror.webp" alt="Joel taking a mirror portrait in a dark outfit" loading="lazy"><span class="portrait-caption handwritten">the person<br>behind the playlists</span><span class="portrait-note">JOEL / A LITTLE MORE HUMAN</span></div>
           <div class="tiny-note"><span class="handwritten">a work in progress.<br>aren’t we all?</span></div>
         </div>
         <div class="more-me-copy"><p class="eyebrow">A LITTLE CONTEXT, A LITTLE CHARACTER</p><h2 id="more-me-title">More than<br><em>a little bio.</em></h2><p>I'm Joel. Usually quiet, always curious, and probably thinking about my next coffee.</p><p class="muted">I plan carefully and still find myself saying yes to the unexpected. There's piano, music, a camera roll, a few very good people and at least one questionable hiking decision.</p><div class="chapter-links"><a href="#/about"><span>a little more me</span><span class="chapter-link-description">the introduction</span></a><a href="#/timeline"><span>the plot so far</span><span class="chapter-link-description">the life timeline</span></a><a href="#/timeline"><span>you had to be there</span><span class="chapter-link-description">the stories tucked inside</span></a></div></div>

@@ -81,7 +81,7 @@
       <div class="about-editorial">
         <figure class="portrait-figure">
           ${portrait ? `<img class="personal-portrait" src="${escape(portrait)}" alt="${escape(profile.portraitAlt || "A photograph of me")}" width="720" height="900">` : `<div class="portrait-placeholder"><span class="portrait-aura"></span><div class="portrait-outline"><span></span></div><p class="handwritten portrait-note">you, in your element</p><span class="portrait-label">A photograph goes here</span></div>`}
-          <figcaption>${portrait ? "A little face to go with the words." : "This frame is waiting for your own photograph."}</figcaption>
+          <figcaption>${portrait ? "the human behind the playlists." : "This frame is waiting for your own photograph."}</figcaption>
         </figure>
         <div class="about-copy">
           <p class="eyebrow">Nice to meet you. Properly.</p>
@@ -107,7 +107,7 @@
           <article><span>03 / THE PLAN</span><h3>spontaneous, <em>but scheduled.</em></h3><p>I prefer to plan and see the big picture before deciding. I also signed up for nine days outdoors, alone.</p></article>
           <article><span>04 / THE DREAM</span><h3>one very small <em>dog.</em></h3><p>Soft toys, cute animals, and a future Pomeranian if I can give it the attention it deserves.</p></article>
         </div>
-        <div class="joel-photo-essay"><figure><img src="assets/photos/joel-bloom-walk.webp" loading="lazy" alt="Joel among flowering trees"><figcaption>probably on my way somewhere.</figcaption></figure><figure><img src="assets/photos/joel-mountain-view.webp" loading="lazy" alt="Joel at a mountain viewpoint"><figcaption>the next interesting thing.</figcaption></figure><figure><img src="assets/photos/joel-dogs.webp" loading="lazy" alt="Joel spending time with dogs"><figcaption>anything cute, especially dogs.</figcaption></figure></div>
+        <div class="joel-photo-essay"><figure><img src="assets/photos/joel-mirror.webp" loading="lazy" alt="Joel taking a full length mirror portrait"><figcaption>probably on my way somewhere.</figcaption></figure><figure><img src="assets/photos/joel-hike.webp" loading="lazy" alt="Joel outdoors overlooking a mountain landscape"><figcaption>the next interesting thing.</figcaption></figure><figure><img src="assets/photos/joel-dogs.webp" loading="lazy" alt="Joel spending time with dogs"><figcaption>anything cute, especially dogs.</figcaption></figure></div>
         <blockquote class="joel-credo">If I'm ever too <em>comfortable,</em><br>maybe it's time to <em>get out.</em><small>not from fear. towards something new.</small></blockquote>
       </section>
       <section class="little-things-section" aria-labelledby="little-things-title">
@@ -244,7 +244,7 @@
 
 
   function storyObject(storyId) {
-    const kind = ({'changed-the-plot':'plane','small-hill':'plane','song-backstory':'vinyl','miss-this':'camera','sister-coffee':'coffee','pawprints':'dog','bookshelf-confession':'book','piano-moment':'piano','cassette-memory':'cassette','places-that-stayed':'plane','jjlin-mum':'vinyl','school-last-note':'cassette','backstage-awards':'piano','nyp-change':'book','pomeranian-dream':'dog','yep-2024':'plane','germany-growth':'plane'})[storyId] || 'star';
+    const kind = ({'changed-the-plot':'plane','tp-global-studies':'plane','small-hill':'plane','song-backstory':'vinyl','miss-this':'camera','sister-coffee':'coffee','pawprints':'dog','bookshelf-confession':'book','piano-moment':'piano','cassette-memory':'cassette','places-that-stayed':'plane','jjlin-mum':'vinyl','school-last-note':'cassette','backstage-awards':'piano','nyp-change':'book','pomeranian-dream':'dog','yep-2024':'plane','germany-growth':'plane'})[storyId] || 'star';
     const base='viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"';
     const art={
       cassette:`<svg ${base}><rect x="12" y="18" width="136" height="80" rx="8" fill="#b9c9ed" stroke="#e9edff" stroke-width="3"/><rect x="22" y="31" width="116" height="45" rx="4" fill="#25314b"/><path d="M22 30h116" stroke="#ca0123" stroke-width="5"/><g class="tape-reel"><circle cx="53" cy="55" r="17" fill="#cad5ef"/><circle cx="53" cy="55" r="8" fill="#273550"/><path d="M53 39v31M37 55h32" stroke="#4e607d" stroke-width="3"/></g><g class="tape-reel"><circle cx="107" cy="55" r="17" fill="#cad5ef"/><circle cx="107" cy="55" r="8" fill="#273550"/><path d="M107 39v31M91 55h32" stroke="#4e607d" stroke-width="3"/></g><path d="M31 85h98l-8 12H39z" fill="#7e1838"/><rect x="60" y="38" width="40" height="5" fill="#e2d5d8"/></svg>`,
