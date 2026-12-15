@@ -43,6 +43,7 @@
   }
 
   let unmount;
+  let playPreference;
 
   function mount(root) {
     if (!root || root.dataset.riverMounted) return;
@@ -58,6 +59,7 @@
     const controller = new AbortController();
     const {signal} = controller;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const desktopPointer = matchMedia("(hover: hover) and (pointer: fine)");
     const canAnimate = typeof track.animate === "function";
     // Clone only for the loop. The original remains the only keyboard stop for each story.
     const copy = original.cloneNode(true);
@@ -67,7 +69,7 @@
       if (event.pointerType === "mouse") event.preventDefault();
     });
 
-    let running = canAnimate && !motion.matches;
+    let running;
     let visible = !("IntersectionObserver" in window);
     let hovering = false;
     let touching = false;
@@ -137,12 +139,21 @@
       });
     }
 
-    pause.addEventListener("click", () => {
-      running = !running;
+    function updatePlayState() {
+      running = canAnimate && !motion.matches && (playPreference ?? desktopPointer.matches);
       clearTimeout(resumeTimer);
       resumeTimer = 0;
       syncPause();
       sync();
+      if (!running && copy.isConnected) {
+        if (period && viewport.scrollLeft >= period) viewport.scrollLeft %= period;
+        copy.remove();
+      }
+    }
+
+    pause.addEventListener("click", () => {
+      playPreference = !running;
+      updatePlayState();
     }, {signal});
     root.querySelectorAll("[data-v9-direction]").forEach(button => {
       button.addEventListener("click", () => step(Number(button.dataset.v9Direction)), {signal});
@@ -187,12 +198,8 @@
       if (!signal.aborted) sync();
     }), {signal});
     document.addEventListener("visibilitychange", sync, {signal});
-    motion.addEventListener("change", () => {
-      running = canAnimate && !motion.matches;
-      syncPause();
-      sync();
-      if (motion.matches) copy.remove();
-    }, {signal});
+    motion.addEventListener("change", updatePlayState, {signal});
+    desktopPointer.addEventListener("change", updatePlayState, {signal});
 
     bindDrag(viewport, signal);
 
@@ -221,8 +228,7 @@
       unmount = null;
     };
 
-    syncPause();
-    sync();
+    updatePlayState();
   }
 
   window.ReverieStoryRail = {mount, bindDrag};

@@ -1,6 +1,4 @@
-/* Joel's Reverie — navigation, little interactions, and optional generated sound.
- * No build step, network request, or external JavaScript dependency is needed.
- */
+/* Site navigation, dialogs and piano playback for Joel’s Reverie. */
 (() => {
   "use strict";
 
@@ -65,6 +63,7 @@
     if (!dialog) return;
     if (dialog.open) return;
     closeAllDialogs();
+    closeAmbientPanel(false);
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     syncModalState();
@@ -282,6 +281,7 @@
     const scroll = target.closest("[data-scroll]");
     if (scroll) {
       const destination = document.getElementById(scroll.dataset.scroll);
+      if (event.detail === 0) destination?.querySelector("h2[tabindex]")?.focus({ preventScroll: true });
       destination?.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
       return;
     }
@@ -338,6 +338,7 @@
   hobbiesMenu?.addEventListener("focusin", () => hobbiesMenu.classList.remove("suppress-hover"));
   document.addEventListener("pointerdown", event => {
     if (!event.target.closest("#nav-hobbies")) closeHobbies();
+    if (!event.target.closest(".ambient-widget")) closeAmbientPanel(false);
   });
   // Give below-the-fold photographs a brief entrance without hiding their links.
   if ("IntersectionObserver" in window && !reducedMotion.matches) {
@@ -348,23 +349,16 @@
         observer.unobserve(target);
       });
     }, { threshold: 0.18 });
-    $$(".home-index-card, .home-memory-photo").forEach(target => observer.observe(target));
+    $$(".home-index-card, .home-roll-card").forEach(target => observer.observe(target));
   }
 
   const ambientPanel = $("#ambient-panel");
   const ambientToggle = $("#sound-toggle");
   const ambientPlay = $("#ambient-play");
-  const ambientChoice = $("#sound-choice");
   const ambientVolume = $("#sound-volume");
   const ambientWidget = $(".ambient-widget");
-  const moodNames = { rain: "Rain at the window", piano: "Piano in the next room", coffee: "The coffee machine", joel: "Joel at the piano" };
   const recordedAudio = $("#joel-personal-audio");
-  let audioContext = null;
-  let masterGain = null;
-  let audioSession = null;
-  let audioGeneration = 0;
-  let isStartingAudio = false;
-  let suspendTimer = 0;
+  let startingAudio = false;
 
   function closeAmbientPanel(restoreFocus) {
     if (!ambientPanel || ambientPanel.hidden) return;
@@ -375,255 +369,74 @@
 
   ambientToggle?.addEventListener("click", () => {
     if (!ambientPanel) return;
-    ambientPanel.hidden = !ambientPanel.hidden;
-    ambientToggle.setAttribute("aria-expanded", String(!ambientPanel.hidden));
-    if (!ambientPanel.hidden) ambientChoice?.focus({ preventScroll: true });
+    if (!ambientPanel.hidden) {
+      closeAmbientPanel(true);
+      return;
+    }
+    ambientPanel.hidden = false;
+    ambientToggle.setAttribute("aria-expanded", "true");
+    ambientPlay?.focus({ preventScroll: true });
   });
   $("#ambient-close")?.addEventListener("click", () => closeAmbientPanel(true));
 
-  function chosenMood() {
-    return "joel";
-  }
-
-  function volumeLevel() {
-    const value = Number(ambientVolume?.value ?? 24);
-    return Math.max(0, Math.min(100, Number.isFinite(value) ? value : 24)) / 100 * 0.45;
-  }
-
   function updateAudioUI() {
-    const recordedPlaying = !!recordedAudio && !recordedAudio.paused && !recordedAudio.ended;
-    const playing = !!audioSession || recordedPlaying;
-    const mood = recordedPlaying ? "joel" : (audioSession?.mood || chosenMood());
+    const playing = Boolean(recordedAudio && !recordedAudio.paused && !recordedAudio.ended);
     ambientWidget?.classList.toggle("is-playing", playing);
+    ambientToggle?.setAttribute("aria-label", playing ? "Piano player, playing" : "Piano player");
     if (ambientPlay) {
-      ambientPlay.textContent = isStartingAudio ? "Starting…" : playing ? "Pause" : "Play";
-      ambientPlay.disabled = isStartingAudio;
-      ambientPlay.setAttribute("aria-pressed", String(playing));
-      ambientPlay.setAttribute("aria-busy", String(isStartingAudio));
-      ambientPlay.setAttribute("aria-label", (playing ? "Pause " : "Play ") + moodNames[mood].toLowerCase());
+      ambientPlay.textContent = startingAudio ? "Starting…" : playing ? "Pause" : "Play";
+      ambientPlay.setAttribute("aria-busy", String(startingAudio));
+      ambientPlay.setAttribute("aria-label", playing ? "Pause piano recording" : "Play piano recording");
     }
-    const state = $("#sound-state");
-    const label = $("#sound-toggle-label");
-    if (state) state.textContent = playing ? "ON" : "OFF";
-    if (label) label.textContent = playing ? "Joel at the piano" : "a little piano from me";
   }
 
-  function trackNode(session, node, source = false) {
-    session.nodes.add(node);
-    if (source) session.sources.add(node);
-    return node;
+  function updateVolume() {
+    if (recordedAudio) recordedAudio.volume = Number(ambientVolume?.value ?? 24) / 100 * .81;
   }
 
-  function disconnectNode(node) {
-    try { node.disconnect(); } catch (_) { /* Already-disconnected nodes need no action. */ }
-  }
-
-  function noiseBuffer(context, brown) {
-    const length = Math.floor(context.sampleRate * 6);
-    const buffer = context.createBuffer(1, length, context.sampleRate);
-    const samples = buffer.getChannelData(0);
-    let previous = 0;
-    const edge = Math.floor(context.sampleRate * 0.008);
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      previous = (previous + 0.02 * white) / 1.02;
-      const noise = brown ? previous * 3.2 + white * 0.06 : white;
-      const fade = Math.min(1, i / edge, (length - 1 - i) / edge);
-      samples[i] = noise * fade;
+  ambientPlay?.addEventListener("click", async () => {
+    if (!recordedAudio || startingAudio) return;
+    if (!recordedAudio.paused) {
+      recordedAudio.pause();
+      return;
     }
-    return buffer;
-  }
-
-  function createNoise(session) {
-    const context = session.context;
-    const source = trackNode(session, context.createBufferSource(), true);
-    const filter = trackNode(session, context.createBiquadFilter());
-    const gain = trackNode(session, context.createGain());
-    const coffee = session.mood === "coffee";
-    source.buffer = noiseBuffer(context, !coffee);
-    source.loop = true;
-    filter.type = coffee ? "bandpass" : "lowpass";
-    filter.frequency.value = coffee ? 1400 : 1600;
-    filter.Q.value = coffee ? 0.55 : 0.35;
-    gain.gain.value = coffee ? 0.32 : 0.7;
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(session.bus);
-    if (coffee) {
-      const breath = trackNode(session, context.createOscillator(), true);
-      const depth = trackNode(session, context.createGain());
-      breath.type = "sine";
-      breath.frequency.value = 0.13;
-      depth.gain.value = 0.075;
-      breath.connect(depth);
-      depth.connect(gain.gain);
-      breath.start();
-    }
-    source.start();
-  }
-
-  function pianoNote(session, frequency, start, duration, pan) {
-    const context = session.context;
-    const oscillator = trackNode(session, context.createOscillator(), true);
-    const envelope = trackNode(session, context.createGain());
-    const filter = trackNode(session, context.createBiquadFilter());
-    const panner = typeof context.createStereoPanner === "function" ? trackNode(session, context.createStereoPanner()) : null;
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(frequency, start);
-    filter.type = "lowpass";
-    filter.frequency.value = 1150;
-    filter.Q.value = 0.3;
-    envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(0.21, start + 0.025);
-    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    oscillator.connect(envelope);
-    envelope.connect(filter);
-    if (panner) {
-      panner.pan.value = pan;
-      filter.connect(panner);
-      panner.connect(session.bus);
-    } else filter.connect(session.bus);
-    oscillator.onended = () => {
-      session.sources.delete(oscillator);
-      [oscillator, envelope, filter, panner].filter(Boolean).forEach(node => {
-        disconnectNode(node);
-        session.nodes.delete(node);
-      });
-    };
-    oscillator.start(start);
-    oscillator.stop(start + duration + 0.05);
-  }
-
-  function createPiano(session) {
-    // A small original sequence of generic chords; no recording or song sample.
-    const chords = [
-      [130.81, 164.81, 196.00, 246.94],
-      [110.00, 130.81, 164.81, 196.00],
-      [87.31, 130.81, 174.61, 220.00],
-      [98.00, 146.83, 196.00, 246.94]
-    ];
-    let chord = 0;
-    const playChord = () => {
-      if (session.cancelled) return;
-      const start = session.context.currentTime + 0.04;
-      chords[chord % chords.length].forEach((frequency, index) => {
-        pianoNote(session, frequency, start + index * 0.32, 5.5, (index - 1.5) * 0.13);
-      });
-      chord += 1;
-    };
-    playChord();
-    session.interval = window.setInterval(playChord, 7200);
-  }
-
-  function stopAudio(immediate = false) {
-    audioGeneration += 1;
-    if (recordedAudio) {recordedAudio.pause();recordedAudio.currentTime = 0;}
-    const session = audioSession;
-    audioSession = null;
-    isStartingAudio = false;
-    window.clearTimeout(suspendTimer);
-    if (session) {
-      session.cancelled = true;
-      window.clearInterval(session.interval);
-      const time = session.context.currentTime;
-      try {
-        session.bus.gain.cancelScheduledValues(time);
-        session.bus.gain.setTargetAtTime(0, time, immediate ? 0.001 : 0.035);
-      } catch (_) { /* A closed AudioContext is already silent. */ }
-      session.sources.forEach(source => {
-        try { source.stop(immediate ? time : time + 0.16); } catch (_) { /* A note may have ended naturally. */ }
-      });
-      const dispose = () => {
-        session.nodes.forEach(disconnectNode);
-        session.nodes.clear();
-        session.sources.clear();
-      };
-      if (immediate) dispose();
-      else window.setTimeout(dispose, 190);
-    }
-    if (!immediate && audioContext && audioContext.state === "running") {
-      suspendTimer = window.setTimeout(() => {
-        if (!audioSession && !isStartingAudio && audioContext?.state === "running") audioContext.suspend().catch(() => {});
-      }, 240);
-    }
+    updateVolume();
+    startingAudio = true;
     updateAudioUI();
-  }
-
-  async function startAudio() {
-    if (audioSession || isStartingAudio) return;
-    if (chosenMood() === "joel") {
-      if (!recordedAudio) { toast("The piano recording isn’t available in this copy.");return; }
-      recordedAudio.volume = Math.min(1, volumeLevel() * 1.8);
-      try { await recordedAudio.play(); }
-      catch (_) { toast("This browser couldn't play the recording. Try again after clicking Play."); }
-      updateAudioUI();return;
-    }
-    const generation = ++audioGeneration;
-    isStartingAudio = true;
-    window.clearTimeout(suspendTimer);
-    updateAudioUI();
-    let pendingSession = null;
     try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) throw new Error("Audio is not supported in this browser");
-      if (!audioContext || audioContext.state === "closed") {
-        audioContext = new AudioContextClass();
-        masterGain = audioContext.createGain();
-        masterGain.gain.value = volumeLevel();
-        masterGain.connect(audioContext.destination);
-      }
-      const context = audioContext;
-      if (context.state !== "running") await context.resume();
-      if (generation !== audioGeneration) return;
-      if (context.state !== "running") throw new Error("Audio could not start");
-      masterGain.gain.setTargetAtTime(volumeLevel(), context.currentTime, 0.04);
-      const bus = context.createGain();
-      bus.gain.setValueAtTime(0, context.currentTime);
-      bus.gain.linearRampToValueAtTime(1, context.currentTime + 0.35);
-      bus.connect(masterGain);
-      pendingSession = { context, bus, mood: chosenMood(), nodes: new Set([bus]), sources: new Set(), interval: 0, cancelled: false };
-      if (pendingSession.mood === "piano") createPiano(pendingSession);
-      else createNoise(pendingSession);
-      audioSession = pendingSession;
-    } catch (_) {
-      if (pendingSession) {
-        pendingSession.cancelled = true;
-        window.clearInterval(pendingSession.interval);
-        pendingSession.sources.forEach(source => { try { source.stop(); } catch (_) {} });
-        pendingSession.nodes.forEach(disconnectNode);
-      }
-      audioSession = null;
-      toast("The sound couldn’t start. Try Play again, or use another browser.");
+      await recordedAudio.play();
+    } catch (error) {
+      if (error.name !== "AbortError") toast("The piano recording couldn’t play. Try pressing Play again.");
     } finally {
-      if (generation === audioGeneration) isStartingAudio = false;
+      startingAudio = false;
       updateAudioUI();
     }
-  }
-
-  ambientPlay?.addEventListener("click", () => {
-    if (audioSession || (recordedAudio && !recordedAudio.paused)) stopAudio();
-    else startAudio();
-  });
-  ambientChoice?.addEventListener("change", () => {
-    const wasPlaying = !!audioSession || (recordedAudio && !recordedAudio.paused);
-    if (audioSession || isStartingAudio || (recordedAudio && !recordedAudio.paused)) stopAudio();
-    updateAudioUI();
-    if (wasPlaying) toast("A new mood. Press Play when you’re ready.");
-  });
-  ambientVolume?.addEventListener("input", () => {
-    if (masterGain && audioContext?.state !== "closed") masterGain.gain.setTargetAtTime(volumeLevel(), audioContext.currentTime, 0.035);
-    if (recordedAudio) recordedAudio.volume = Math.min(1, volumeLevel() * 1.8);
   });
 
-  recordedAudio?.addEventListener("ended", updateAudioUI);
-  document.querySelectorAll("[data-live-age]").forEach(el => {el.textContent = String(window.SITE_CONTENT?.profile?.age ?? '');});
+  ambientVolume?.addEventListener("input", updateVolume);
+  for (const event of ["play", "pause", "ended"]) recordedAudio?.addEventListener(event, updateAudioUI);
+
+  detailDialog?.addEventListener("play", event => {
+    recordedAudio?.pause();
+    $$("video, audio", detailDialog).forEach(media => {
+      if (media !== event.target) media.pause();
+    });
+  }, { capture: true });
+  detailDialog?.addEventListener("close", () => {
+    if (!detailDialog.open) $$("video, audio", detailDialog).forEach(media => media.pause());
+  });
+  detailDialog?.addEventListener("toggle", ({ target }) => {
+    if (target instanceof HTMLDetailsElement && !target.open) {
+      $$("video, audio", target).forEach(media => media.pause());
+    }
+  }, { capture: true });
+
+  $$("[data-live-age]").forEach(element => {
+    element.textContent = String(content.profile?.age ?? "");
+  });
   window.addEventListener("pagehide", () => {
     window.clearTimeout(toastTimer);
-    window.clearTimeout(suspendTimer);
-    stopAudio(true);
-    if (audioContext && audioContext.state !== "closed") audioContext.close().catch(() => {});
-    audioContext = null;
-    masterGain = null;
+    recordedAudio?.pause();
   });
 
   syncTheme();

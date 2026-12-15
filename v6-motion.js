@@ -12,16 +12,12 @@
     mat: article.querySelector(".v6-image-mat"),
     image: article.querySelector(".v6-image-mat img"),
     caption: article.querySelector(".journey-photo-caption"),
-    copy: article.querySelector(".journey-copy"),
-    link: article.querySelector(".journey-copy a")
+    copy: article.querySelector(".journey-copy")
   }));
   if (!scenes.length) return;
 
   const dots = [...section.querySelectorAll("[data-journey-go]")];
-  const count = section.querySelector(".journey-count");
   const progress = section.querySelector(".journey-progress-fill");
-  const currentLink = section.querySelector(".v6-current-chapter");
-  const currentLabel = currentLink?.firstElementChild;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const wideViewport = matchMedia("(min-width: 900px) and (min-height: 680px)");
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -66,12 +62,6 @@
       if (i === index) dot.setAttribute("aria-current", "step");
       else dot.removeAttribute("aria-current");
     });
-    if (count) count.textContent = String(index + 1).padStart(2, "0") + " / " + String(scenes.length).padStart(2, "0");
-    const { article, link } = scenes[index];
-    if (currentLink && link) {
-      currentLink.href = link.getAttribute("href");
-      if (currentLabel) currentLabel.textContent = article.dataset.chapter;
-    }
     active = index;
   }
 
@@ -94,7 +84,7 @@
     const base = clamp(Math.floor(phase), 0, scenes.length - 1);
     const next = base + 1;
     const local = phase - base;
-    const mix = next < scenes.length ? ease((local - 0.18) / 0.64) : 0;
+    const mix = next < scenes.length ? ease((local - 0.25) / 0.5) : 0;
     const layers = mix > 0 ? [base, next] : [base];
 
     for (const index of visible) {
@@ -171,6 +161,19 @@
     });
   });
   window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Prepare the layered photos before the fold reaches the pinned stage.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || !pinned) return;
+      for (const { image } of scenes) {
+        image.loading = "eager";
+        image.decode?.().catch(() => {});
+      }
+      observer.disconnect();
+    }, { rootMargin: "420px 0px" });
+    observer.observe(section);
+  }
 
   const nav = document.querySelector(".v6-nav");
   function centerActiveNav() {

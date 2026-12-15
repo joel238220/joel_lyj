@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=DM+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pages.css">
   <link rel="stylesheet" href="reverie.css">
@@ -26,9 +26,9 @@
   <link rel="stylesheet" href="joel-v13.css?v=15">
   <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="editorial.css?v=15">
-  <link rel="stylesheet" href="journey-motion.css?v=15">
-  <link rel="stylesheet" href="timeline-editorial.css?v=15">
+  <link rel="stylesheet" href="editorial.css?v=16">
+  <link rel="stylesheet" href="journey-motion.css?v=16">
+  <link rel="stylesheet" href="timeline-editorial.css?v=16">
   <script>try { const t=localStorage.getItem('joel-reverie-theme') || localStorage.getItem('after-hours-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t; } catch(e) {}</script>
   <script src="content.js" defer></script>
   <script src="v4-data.js" defer></script>
@@ -37,13 +37,13 @@
   <script src="v7-timeline.js?v=10" defer></script>
   <script src="v8-stickers.js?v=10" defer></script>
   <script src="v9-memories.js?v=15" defer></script>
-  <script src="v12-story-river.js?v=15" defer></script>
+  <script src="v12-story-river.js?v=16" defer></script>
   <script src="v11-atlas.js?v=14" defer></script>
-  <script src="pages.js?v=15" defer></script>
+  <script src="pages.js?v=16" defer></script>
   <script src="guestbook-config.js?v=10" defer></script>
   <script src="board.js?v=13" defer></script>
-  <script src="app.js?v=15" defer></script>
-  <script src="v6-motion.js?v=15" defer></script>
+  <script src="app.js?v=16" defer></script>
+  <script src="v6-motion.js?v=16" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -64,6 +64,18 @@
       <div class="header-actions">
         <button class="icon-button" id="search-open" aria-label="Search the site" title="Search (Ctrl or Command + K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         <button class="icon-button theme-toggle" data-theme-button aria-label="Switch to light mode" title="Lights up"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.7 8.7 0 0 1 9.5 3.5a8.7 8.7 0 1 0 11 11Z"/></svg></button>
+        <div class="ambient-widget">
+          <button type="button" class="icon-button ambient-toggle" id="sound-toggle" aria-label="Piano player" aria-expanded="false" aria-controls="ambient-panel" title="Piano player">
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="ambient-toggle-label">Piano</span>
+          </button>
+          <section class="ambient-panel" id="ambient-panel" aria-labelledby="ambient-title" hidden>
+            <div class="ambient-heading"><h2 id="ambient-title">A little piano</h2><button type="button" class="icon-button" id="ambient-close" aria-label="Close piano player">×</button></div>
+            <p class="ambient-description">My recording of Bach’s Aria, BWV 828.</p>
+            <div class="audio-controls"><button type="button" class="button primary-button" id="ambient-play">Play</button><label class="volume-label" for="sound-volume">Volume<input type="range" id="sound-volume" min="0" max="100" value="24"></label></div>
+            <audio id="joel-personal-audio" src="assets/media/joel-piano-bach-aria.mp3" preload="none"></audio>
+          </section>
+        </div>
         <button class="icon-button mobile-menu-button" data-open-menu aria-label="Open navigation" aria-controls="explore-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
       </div>
     </div>
@@ -77,59 +89,91 @@
           <h1 id="hero-title" tabindex="-1">Oh, hello.<br><em>Looks like our<br class="welcome-break"> stars aligned.</em></h1>
           <p class="welcome-intro">I’m Joel. Usually quiet, always curious, and probably thinking about my next coffee.</p>
           <div class="welcome-links">
-            <button type="button" class="button primary-button" data-scroll="down-the-rabbit-hole">Come a little closer <span aria-hidden="true">↓</span></button>
+            <button type="button" class="button primary-button" data-scroll="camera-roll">My camera roll <span aria-hidden="true">↓</span></button>
             <a class="text-link" href="#/about">A little about me <span class="editorial-arrow" aria-hidden="true"></span></a>
           </div>
         </div>
         <div class="welcome-photos">
-          <figure class="welcome-portrait">
-            <div class="welcome-image">
-              <img src="assets/photos/editorial/joel-in-bloom.webp" srcset="assets/photos/editorial/joel-in-bloom-small.webp 448w, assets/photos/editorial/joel-in-bloom.webp 896w" sizes="(max-width: 700px) calc(100vw - 50px), (max-width: 1080px) 45vw, (max-width: 1400px) 42vw, 590px" alt="Joel smiling beneath flowering trees" width="896" height="1120" fetchpriority="high" decoding="async">
-            </div>
-            <figcaption class="editorial-label">From my camera roll</figcaption>
-          </figure>
+          <div class="welcome-image">
+            <img src="assets/photos/editorial/joel-in-bloom.webp" srcset="assets/photos/editorial/joel-in-bloom-small.webp 448w, assets/photos/editorial/joel-in-bloom.webp 896w" sizes="(max-width: 700px) calc(100vw - 50px), (max-width: 1080px) 45vw, (max-width: 1400px) 42vw, 590px" alt="Joel smiling beneath flowering trees" width="896" height="1120" fetchpriority="high" decoding="async">
+          </div>
           <button type="button" class="welcome-snapshot" data-story-id="photobooth-october-2023" aria-label="View the October 2023 photo booth strips and clips">
             <img src="assets/photos/editorial/photobooth-blue-frame.webp" alt="Friends posing in a blue photo booth, one wearing a pink hat" width="492" height="328" decoding="async">
-            <span class="welcome-snapshot-caption">October ’23 <span class="editorial-arrow" aria-hidden="true"></span></span>
+            <span class="welcome-snapshot-caption">Photo booth, ’23 <span class="editorial-arrow" aria-hidden="true"></span></span>
           </button>
+        </div>
+      </section>
+
+      <section class="home-camera-roll" id="camera-roll" aria-labelledby="camera-roll-title">
+        <div class="home-roll-inner page-width">
+          <div class="home-roll-heading">
+            <div>
+              <p class="editorial-label">The camera roll</p>
+              <h2 id="camera-roll-title" tabindex="-1">You had to <em>be there.</em></h2>
+            </div>
+            <a class="text-link home-roll-link" href="#/timeline">See my timeline <span class="editorial-arrow" aria-hidden="true"></span></a>
+          </div>
+          <div class="home-roll-grid">
+            <button type="button" class="home-roll-card home-roll-feature" data-story-id="tp-global-studies">
+              <span class="home-card-image"><img src="assets/photos/editorial/night-with-friends.webp" alt="" width="1000" height="625" loading="lazy" decoding="async"></span>
+              <span class="home-roll-caption"><span><span class="editorial-label">Global Studies</span><strong>Out with classmates</strong></span><span class="editorial-arrow" aria-hidden="true"></span></span>
+            </button>
+            <button type="button" class="home-roll-card" data-story-id="archive-venice">
+              <span class="home-card-image"><img src="assets/photos/timeline/venice-evening.webp" alt="" width="780" height="520" loading="lazy" decoding="async"></span>
+              <span class="home-roll-caption"><span><span class="editorial-label">December 2022</span><strong>Venice after sunset</strong></span><span class="editorial-arrow" aria-hidden="true"></span></span>
+            </button>
+            <button type="button" class="home-roll-card" data-story-id="piano-moment">
+              <span class="home-card-image"><img src="assets/photos/piano-video-still.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span>
+              <span class="home-roll-caption"><span><span class="editorial-label">Film</span><strong>A little piano</strong></span><span class="editorial-arrow" aria-hidden="true"></span></span>
+            </button>
+          </div>
         </div>
       </section>
 
       <section class="reverie-journey" id="down-the-rabbit-hole" aria-labelledby="journey-title">
         <div class="journey-stage">
-          <h2 class="visually-hidden" id="journey-title">A journey through my little universe</h2>
-          <div class="journey-stars" aria-hidden="true"></div>
-          <div class="journey-chrome"><span>TAKE THE SCENIC ROUTE</span><a class="v6-current-chapter" href="#/about"><span>about me</span> <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+          <div class="journey-chrome">
+            <h2 class="journey-heading" id="journey-title" tabindex="-1">Take the scenic route</h2>
+            <button type="button" class="journey-skip" data-scroll="wander">Skip to more things <span aria-hidden="true">↓</span></button>
+          </div>
           <div class="journey-space">
           <article class="journey-scene" data-chapter="the human">
-            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-dinner.webp" alt="Joel smiling and flashing a peace sign at an outdoor café" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><span>01 / 05</span><em>a little pause outdoors</em></figcaption></figure>
-            <div class="journey-copy"><p class="eyebrow">01 / THE HUMAN</p><h2>Quiet at first.<br><em>Curious forever.</em></h2><p>I guess I&#x27;m pretty quiet, just going with the flow. Always looking for the next thing to do.</p><a href="#/about">a little about me <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-dinner.webp" alt="Joel smiling and flashing a peace sign at an outdoor café" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><em>a little pause outdoors</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">An introduction</p><h3>Quiet at first.<br><em>Curious forever.</em></h3><p>I guess I&#x27;m pretty quiet, just going with the flow. Always looking for the next thing to do.</p><a href="#/about">a little about me <span class="editorial-arrow" aria-hidden="true"></span></a></div>
           </article>
           <article class="journey-scene" data-chapter="the detours">
-            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-hike.webp" alt="Joel outdoors overlooking a landscape" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><span>02 / 05</span><em>somewhere outdoors</em></figcaption></figure>
-            <div class="journey-copy"><p class="eyebrow">02 / THE DETOURS</p><h2>Good time.<br><em>Not a long time.</em></h2><p>I&#x27;d rather live life seeing the world than stay in one spot. Always moving unless I&#x27;m sleeping.</p><a href="#/travel">follow the detours <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+            <figure class="journey-photoframe" style="--focal:50% 50%"><div class="v6-image-mat"><img src="assets/photos/joel-hike.webp" alt="Joel outdoors overlooking a landscape" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><em>somewhere outdoors</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">Travel</p><h3>Good time.<br><em>Not a long time.</em></h3><p>I&#x27;d rather live life seeing the world than stay in one spot. Always moving unless I&#x27;m sleeping.</p><a href="#/travel">follow the detours <span class="editorial-arrow" aria-hidden="true"></span></a></div>
           </article>
           <article class="journey-scene" data-chapter="the little things">
-            <figure class="journey-photoframe" style="--focal:50% 43%"><div class="v6-image-mat"><img src="assets/photos/joel-coffee.webp" alt="Joel at a café" loading="lazy" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><span>03 / 05</span><em>a little pause</em></figcaption></figure>
-            <div class="journey-copy"><p class="eyebrow">03 / THE LITTLE THINGS</p><h2>One coffee<br><em>at a time.</em></h2><p>I love drinking coffee, listening to music, reading my book on a ride that leads to nowhere.</p><a href="#/coffee">the usual, please <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+            <figure class="journey-photoframe" style="--focal:50% 43%"><div class="v6-image-mat"><img src="assets/photos/joel-coffee.webp" alt="Joel at a café" loading="lazy" fetchpriority="low" decoding="async"></div><figcaption class="journey-photo-caption"><em>a little pause</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">Coffee</p><h3>One coffee<br><em>at a time.</em></h3><p>I love drinking coffee, listening to music, reading my book on a ride that leads to nowhere.</p><a href="#/coffee">the usual, please <span class="editorial-arrow" aria-hidden="true"></span></a></div>
           </article>
           <article class="journey-scene" data-chapter="the soundtrack">
-            <figure class="journey-photoframe" style="--focal:50% 60%"><div class="v6-image-mat"><img src="assets/photos/joel-piano.webp" alt="Joel playing piano on a stage lit in red" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><span>04 / 05</span><em>somewhere on a stage</em></figcaption></figure>
-            <div class="journey-copy"><p class="eyebrow">04 / THE SOUNDTRACK</p><h2>One more<br><em>song.</em></h2><p>I play the piano, not that good though, so don&#x27;t ask me to play something for ya.</p><a href="#/playlists">on repeat, with feeling <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+            <figure class="journey-photoframe" style="--focal:50% 60%"><div class="v6-image-mat"><img src="assets/photos/joel-piano.webp" alt="Joel playing piano on a stage lit in red" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><em>somewhere on a stage</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">Music</p><h3>One more<br><em>song.</em></h3><p>I play the piano, not that good though, so don&#x27;t ask me to play something for ya.</p><a href="#/playlists">on repeat, with feeling <span class="editorial-arrow" aria-hidden="true"></span></a></div>
           </article>
           <article class="journey-scene" data-chapter="the small joys">
-            <figure class="journey-photoframe" style="--focal:50% 46%"><div class="v6-image-mat"><img src="assets/photos/joel-dogs.webp" alt="Joel sitting with dogs" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><span>05 / 05</span><em>the very good company</em></figcaption></figure>
-            <div class="journey-copy"><p class="eyebrow">05 / THE SMALL JOYS</p><h2>Anything<br><em>cute, really.</em></h2><p>Cute pets, dogs especially. My dream is lowk to get a Pomeranian, if I ever have the time to look after it.</p><a href="#/about">the little things about me <span class="editorial-arrow" aria-hidden="true"></span></a></div>
+            <figure class="journey-photoframe" style="--focal:50% 46%"><div class="v6-image-mat"><img src="assets/photos/joel-dogs.webp" alt="Joel sitting with dogs" loading="lazy" decoding="async"></div><figcaption class="journey-photo-caption"><em>the very good company</em></figcaption></figure>
+            <div class="journey-copy"><p class="eyebrow">The small joys</p><h3>Anything<br><em>cute, really.</em></h3><p>Cute pets, dogs especially. My dream is lowk to get a Pomeranian, if I ever have the time to look after it.</p><a href="#/about">the little things about me <span class="editorial-arrow" aria-hidden="true"></span></a></div>
           </article>
           </div>
-          <div class="journey-bottom"><div class="journey-controls" aria-label="Journey chapters"><button class="journey-dot is-current" type="button" data-journey-go="0" aria-label="Go to the human" aria-current="step">01</button><button class="journey-dot" type="button" data-journey-go="1" aria-label="Go to the detours" aria-current="false">02</button><button class="journey-dot" type="button" data-journey-go="2" aria-label="Go to the little things" aria-current="false">03</button><button class="journey-dot" type="button" data-journey-go="3" aria-label="Go to the soundtrack" aria-current="false">04</button><button class="journey-dot" type="button" data-journey-go="4" aria-label="Go to the small joys" aria-current="false">05</button></div><span class="journey-count" aria-live="off">01 / 05</span><span class="journey-progress" aria-hidden="true"><i class="journey-progress-fill"></i></span><button type="button" class="journey-skip" data-scroll="wander">skip the journey ↓</button></div>
+          <div class="journey-bottom">
+            <div class="journey-controls" role="group" aria-label="Journey chapters">
+              <button class="journey-dot is-current" type="button" data-journey-go="0" aria-current="step">About me</button>
+              <button class="journey-dot" type="button" data-journey-go="1">Travel</button>
+              <button class="journey-dot" type="button" data-journey-go="2">Coffee</button>
+              <button class="journey-dot" type="button" data-journey-go="3">Music</button>
+              <button class="journey-dot" type="button" data-journey-go="4">Small joys</button>
+            </div>
+            <span class="journey-progress" aria-hidden="true"><i class="journey-progress-fill"></i></span>
+          </div>
         </div>
       </section>
 
       <section class="home-index page-width" id="wander" aria-labelledby="wander-title">
         <div class="home-section-heading">
-          <h2 id="wander-title">Pick a little <em>rabbit hole.</em></h2>
-          <p>Three places to start, depending on your mood.</p>
+          <h2 id="wander-title" tabindex="-1">Pick a little <em>rabbit hole.</em></h2>
         </div>
         <div class="home-index-grid">
           <a class="home-index-card" href="#/books">
@@ -144,19 +188,6 @@
             <div class="home-card-image"><img src="assets/photos/joel-piano-keys.webp" alt="" width="1600" height="959" loading="lazy" decoding="async"></div>
             <div class="home-card-copy"><div><p class="editorial-label">Music</p><h3>On repeat, with feeling</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
           </a>
-        </div>
-      </section>
-
-      <section class="home-memories page-width" aria-labelledby="home-memories-title">
-        <figure class="home-memory-photo">
-          <img src="assets/photos/editorial/night-with-friends.webp" alt="A group of friends posing for a photo at night" loading="lazy" decoding="async">
-          <figcaption class="editorial-label">A night with friends</figcaption>
-        </figure>
-        <div class="home-memory-copy">
-          <p class="editorial-label">The timeline</p>
-          <h2 id="home-memories-title">You had to <em>be there.</em></h2>
-          <p>School, travels, late nights and the photos I keep coming back to.</p>
-          <a class="text-link" href="#/timeline">See the plot so far <span class="editorial-arrow" aria-hidden="true"></span></a>
         </div>
       </section>
 
@@ -175,17 +206,6 @@
 
     <div class="footer-bottom"><span>A small place on a very big internet.</span><button class="text-link" data-top>Back to hello</button></div>
   </footer>
-
-  <div class="ambient-widget">
-    <section class="ambient-panel" id="ambient-panel" aria-labelledby="ambient-title" hidden>
-      <div class="ambient-heading"><h2 id="ambient-title">A little atmosphere</h2><button class="icon-button" id="ambient-close" aria-label="Close ambient controls">×</button></div>
-      <p class="ambient-description">Settle in. Sound is entirely optional.</p>
-      <label for="sound-choice">A little piano from me</label><select id="sound-choice"><option value="joel">Joel playing Bach · Aria BWV 828</option></select>
-      <div class="audio-controls"><button class="button primary-button" id="ambient-play">Play</button><label class="volume-label" for="sound-volume">Volume<input type="range" id="sound-volume" min="0" max="100" value="24"></label></div>
-      <audio id="joel-personal-audio" src="assets/media/joel-piano-bach-aria.mp3" preload="none"></audio><p class="audio-disclosure">This is my own recording of Bach. Sound is entirely optional.</p>
-    </section>
-    <button class="ambient-toggle" id="sound-toggle" aria-label="Open ambient sound controls" aria-expanded="false" aria-controls="ambient-panel"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-toggle-label">a little atmosphere</span><span class="sound-state" id="sound-state">OFF</span></button>
-  </div>
 
   <dialog id="explore-dialog" class="explore-dialog" aria-labelledby="explore-title"><div class="dialog-top"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button class="icon-button" data-close-dialog aria-label="Close navigation">×</button></div><h2 id="explore-title">Follow a <em>little thread.</em></h2><nav class="explore-links" aria-label="All pages"><a href="#/">my biography<span>Home</span></a><a href="#/about">a little about me<span>About</span></a><a href="#/books">emotionally bookmarked<span>Books</span></a><a href="#/travel">elsewhere, briefly<span>Travel & scrapbook</span></a><a href="#/timeline">a plot in progress<span>Timeline</span></a><a href="#/playlists">on repeat, with feeling<span>Music</span></a><a href="#/coffee">the usual, please<span>Coffee</span></a><a href="#/guestbook">leave a trace<span>The constellation wall</span></a></nav><p class="handwritten menu-aside">take the scenic route.</p></dialog>
   <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span class="eyebrow">A CLOSER LOOK</span><button class="icon-button" data-close-dialog aria-label="Close details">×</button></div><h2 id="detail-title"></h2><div id="detail-content"></div></dialog>

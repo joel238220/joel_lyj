@@ -223,52 +223,45 @@
   function chapterDetail() {
     const chapter = byId(content.chapters, state.chapterId);
     if (!chapter) return "";
-    const original = safeImage(chapter.imageFull || chapter.image);
-    const thumbnail = safeImage(chapter.image);
+    const fullPhoto = safeImage(chapter.imageFull || chapter.image);
+    const photo = safeImage(chapter.image);
     const stories = (chapter.storyIds || []).map(id => content.stories.find(story => story.id === id)).filter(Boolean);
     return `<div class="timeline-entry">
-      ${thumbnail ? `<figure class="timeline-entry-photo">
-        <a href="${escape(original)}" target="_blank" rel="noopener" aria-label="Open photograph for ${escape(chapter.label)}">
-          <img src="${escape(thumbnail)}" alt="${escape(chapter.imageAlt || chapter.caption || chapter.label)}" loading="lazy" decoding="async">
-        </a>
-        ${chapter.caption ? `<figcaption>${escape(chapter.caption)}</figcaption>` : ""}
-      </figure>` : ""}
       <div class="timeline-entry-copy">
         <p class="eyebrow">${escape(chapter.date || "")}</p>
-        <h3>${escape(chapter.title)}</h3>
+        <h2 id="story-panel-title" tabindex="-1">${escape(chapter.title)}</h2>
         ${chapter.body ? `<div class="chapter-story">${paragraphs(chapter.body)}</div>` : `<p>${escape(chapter.prompt || "")}</p>`}
         ${stories.length ? `<ul class="timeline-entry-stories">${stories.map(story => `<li><button type="button" data-story-id="${escape(story.id)}">${escape(story.title)} <span class="editorial-arrow" aria-hidden="true"></span></button></li>`).join("")}</ul>` : ""}
       </div>
+      ${photo ? `<figure class="timeline-entry-photo">
+        <a href="${escape(fullPhoto)}" target="_blank" rel="noopener" aria-label="Open photograph for ${escape(chapter.label)}">
+          <img src="${escape(photo)}" alt="${escape(chapter.imageAlt || chapter.caption || chapter.label)}" loading="lazy" decoding="async">
+        </a>
+        ${chapter.caption ? `<figcaption>${escape(chapter.caption)}</figcaption>` : ""}
+      </figure>` : ""}
     </div>`;
   }
 
-
-  function storyObject(storyId) {
-    const kind = content.stories.find(item => item.id === storyId)?.kind || ({'changed-the-plot':'plane','tp-global-studies':'plane','small-hill':'plane','song-backstory':'vinyl','miss-this':'camera','sister-coffee':'coffee','pawprints':'dog','bookshelf-confession':'book','piano-moment':'piano','cassette-memory':'cassette','places-that-stayed':'plane','jjlin-mum':'vinyl','school-last-note':'cassette','backstage-awards':'piano','nyp-change':'book','pomeranian-dream':'dog','yep-2024':'plane','germany-growth':'plane'})[storyId] || 'star';
-    const customArt = window.ReverieStickers?.art(kind);
-    if (customArt) return `<span class="life-object-art art-${escape(kind)}">${customArt}</span>`;
-    const base='viewBox="0 0 160 110" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true"';
-    const art={
-      cassette:`<svg ${base}><rect x="12" y="18" width="136" height="80" rx="8" fill="#b9c9ed" stroke="#e9edff" stroke-width="3"/><rect x="22" y="31" width="116" height="45" rx="4" fill="#25314b"/><path d="M22 30h116" stroke="#ca0123" stroke-width="5"/><g class="tape-reel"><circle cx="53" cy="55" r="17" fill="#cad5ef"/><circle cx="53" cy="55" r="8" fill="#273550"/><path d="M53 39v31M37 55h32" stroke="#4e607d" stroke-width="3"/></g><g class="tape-reel"><circle cx="107" cy="55" r="17" fill="#cad5ef"/><circle cx="107" cy="55" r="8" fill="#273550"/><path d="M107 39v31M91 55h32" stroke="#4e607d" stroke-width="3"/></g><path d="M31 85h98l-8 12H39z" fill="#7e1838"/><rect x="60" y="38" width="40" height="5" fill="#e2d5d8"/></svg>`,
-      plane:`<svg ${base}><g class="plane-body"><path d="M15 66 64 59 98 18q7-9 13-6t1 11L93 59l48 16c5 2 7 6 2 10l-55-8-27 21-14-2 17-28-49 10z" fill="#d3dff7" stroke="#a1b7df" stroke-width="2"/><path d="M48 66h61" stroke="#ca0123" stroke-width="5"/><path d="M72 54 93 29" stroke="#5d719a" stroke-width="3"/><circle cx="85" cy="63" r="4" fill="#ca0123"/></g><path d="m22 27 16 6M16 43l25 3" stroke="#f28ba3" stroke-width="2" stroke-linecap="round"/></svg>`,
-      coffee:`<svg ${base}><ellipse cx="80" cy="95" rx="52" ry="9" fill="#697a9d" opacity=".45"/><path d="M38 43h80v28q0 26-40 26T38 71z" fill="#e3dfdf" stroke="#a3add2" stroke-width="3"/><path d="M118 51h11c22 0 19 29-8 28" stroke="#e3dfdf" stroke-width="11" stroke-linecap="round"/><ellipse cx="78" cy="43" rx="40" ry="12" fill="#7a4338" stroke="#ded5d2" stroke-width="3"/><path class="foam-heart" d="M78 52q-18-11-14-17 5-9 14-1 9-8 14 1 4 7-14 17z" fill="#f2e3ca"/><path class="foam-swan" d="M58 48q15-9 20-6 14 0 14-15 0-5 5-5 5 0 5 6-1 13-12 17 13 0 19 4-25 2-38 4-6-4-13-5z" fill="#f3e5d1"/></svg>`,
-      piano:`<svg ${base}><rect x="10" y="22" width="140" height="70" rx="7" fill="#a71d42" stroke="#f28ca2" stroke-width="3"/><rect x="17" y="31" width="126" height="52" rx="2" fill="#161b2b"/>${Array.from({length:12},(_,i)=>`<rect class="piano-key" x="${20+i*10}" y="34" width="9" height="47" rx="1" fill="#e0e5f2" style="--key:${i}"/>`).join('')}${[0,1,3,4,5,7,8,10].map(i=>`<rect x="${27+i*10}" y="34" width="6" height="28" rx="1" fill="#263049"/>`).join('')}<path d="M22 87h116" stroke="#efb7c8" stroke-width="2"/></svg>`,
-      book:`<svg ${base}><path d="M25 14h49v80H25q-8 0-8-8V20q0-6 8-6z" fill="#b5485c" stroke="#ffafbb" stroke-width="3"/><path class="book-page" d="M74 14h61q8 0 8 8v62q0 10-9 10H74z" fill="#b5c6e7" stroke="#eff3fc" stroke-width="3"/><path d="M74 15v81" stroke="#273653" stroke-width="3"/><path d="M87 30h38M87 42h32M87 54h38" stroke="#6e83ae" stroke-width="2"/><path d="M36 28h23M36 40h23M36 52h18" stroke="#ffc9d4" stroke-width="2"/></svg>`,
-      vinyl:`<svg ${base}><g class="vinyl-disc"><circle cx="81" cy="54" r="48" fill="#0e1420" stroke="#8b9bb4" stroke-width="2"/>${[44,38,33,27].map(r=>`<circle cx="81" cy="54" r="${r}" stroke="#34405a" stroke-width="1"/>`).join('')}<circle cx="81" cy="54" r="18" fill="#bb1f45"/><circle cx="81" cy="54" r="3" fill="#f4dce4"/><text x="81" y="57" fill="white" font-family="Georgia" font-size="11" text-anchor="middle">J.</text></g><path d="M129 14 146 30 134 72" stroke="#c2cde9" stroke-width="5" stroke-linecap="round"/></svg>`,
-      camera:`<svg ${base}><rect x="12" y="25" width="136" height="74" rx="9" fill="#849bb8" stroke="#e4ecfc" stroke-width="3"/><path d="M38 25 48 13h44l10 12" stroke="#e4ecfc" stroke-width="4"/><circle cx="80" cy="62" r="26" fill="#202c41" stroke="#dee9fa" stroke-width="5"/><circle cx="80" cy="62" r="13" fill="#526d9c"/><rect class="camera-flash" x="121" y="36" width="12" height="7" rx="2" fill="#ffe0ee"/></svg>`,
-      dog:`<svg ${base}><path d="M35 55q-16-26 8-36l18 11q17-9 37 2l19-13q22 9 10 34 8 13-3 27-16 21-43 21-34 0-45-21-9-13-1-25z" fill="#d7c4a4" stroke="#fae3c6" stroke-width="3"/><path d="M56 51q8-11 19 0m22 0q8-11 19 0" stroke="#4c3b39" stroke-width="4" stroke-linecap="round"/><ellipse cx="85" cy="70" rx="9" ry="6" fill="#3b2c37"/><path d="M84 76q-2 9-13 9m15-9q2 9 13 9" stroke="#3b2c37" stroke-width="3" stroke-linecap="round"/></svg>`,
-      star:`<svg ${base}><path d="m80 6 15 34 35 14-35 15-15 34-15-34-35-15 35-14z" fill="#f38da3"/></svg>`
-    };
-    return `<span class="life-object-art art-${kind}">${art[kind]}</span>`;
-  }
   function timeline() {
+    const years = new Map();
+    for (const chapter of content.chapters) {
+      const year = String(chapter.date || "").match(/\b(?:19|20)\d{2}\b/)?.[0];
+      if (year && !years.has(year)) years.set(year, chapter.id);
+    }
+    const yearOptions = [...years.keys()].sort().map(year => `<option value="${escape(years.get(year))}">${year}</option>`).join("");
     return `<article class="inner-page inner-timeline reverie-timeline joel-full-timeline">
       ${heading("My timeline", "The plot <em>so far.</em>", "Family albums, band rehearsals and a few of the detours that stayed with me.")}
       <div class="timeline-controls">
-        <p id="timeline-instructions">Swipe, drag, or use the arrows. Choose a chapter to read its story.</p>
-        <div class="timeline-arrows">
-          <button type="button" data-life-direction="-1" aria-controls="life-rail" aria-label="Scroll timeline left"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
-          <button type="button" data-life-direction="1" aria-controls="life-rail" aria-label="Scroll timeline right"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
+        <p id="timeline-instructions">Choose a chapter to read its story.</p>
+        <div class="timeline-browse">
+          ${yearOptions ? `<select id="timeline-year" aria-label="Jump to a year" aria-controls="life-rail">
+            <option value="">Jump to a year</option>
+            ${yearOptions}
+          </select>` : ""}
+          <div class="timeline-arrows">
+            <button type="button" data-life-direction="-1" aria-controls="life-rail" aria-label="Scroll timeline left"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
+            <button type="button" data-life-direction="1" aria-controls="life-rail" aria-label="Scroll timeline right"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
+          </div>
         </div>
       </div>
       <div class="timeline-rail" id="life-rail" tabindex="0" role="region" aria-label="Life timeline" aria-describedby="timeline-instructions">
@@ -281,12 +274,14 @@
               <span class="timeline-name">${escape(chapter.label)} <span class="editorial-arrow" aria-hidden="true"></span></span>
             </button>`;
           }).join("")}
-          <div class="timeline-endcap">And whatever<br><em>comes next.</em></div>
         </div>
       </div>
       <section class="timeline-chapter-panel" aria-labelledby="story-panel-title">
-        <h2 class="eyebrow" id="story-panel-title">Selected chapter</h2>
-        <div id="ahp-chapter-detail" aria-live="polite">${chapterDetail()}</div>
+        <div class="timeline-chapter-bar">
+          <p class="editorial-label">Selected chapter</p>
+          <button type="button" class="timeline-back" data-chapter-return><span class="timeline-arrow-mark" aria-hidden="true"></span> Back to chapters</button>
+        </div>
+        <div id="ahp-chapter-detail">${chapterDetail()}</div>
       </section>
       ${storyRail()}
     </article>`;
@@ -321,8 +316,9 @@
       if (preview) shown.add(preview);
       const hasVideo = story.video || story.photos?.some(photo => photo.clip);
       const mediaType = hasVideo ? "Film" : story.audio ? "Recording" : photo ? "Photographs" : "Story";
+      const excerpt = (story.body || story.label || "").split(/\n\s*\n/)[0];
       return `<button type="button" class="v9-story-object" data-story-id="${escape(story.id)}">
-        <span class="story-river-frame">${preview ? `<img src="${escape(preview)}" alt="" loading="lazy" decoding="async" draggable="false">` : storyObject(story.id)}</span>
+        <span class="story-river-frame">${preview ? `<img src="${escape(preview)}" alt="" loading="lazy" decoding="async" draggable="false">` : `<span class="story-river-note" aria-hidden="true"><span>${escape(excerpt)}</span></span>`}</span>
         <span class="v9-story-meta">${mediaType}</span>
         <span class="v9-story-name">${escape(story.title)} <span class="editorial-arrow" aria-hidden="true"></span></span>
       </button>`;
@@ -348,7 +344,18 @@
   function openLifeStory(id) {
     const story = content.stories.find(item => item.id === id);
     if (!story) return;
-    openDialog(story.title, `<div class="life-story-detail"><span class="eyebrow">${escape(story.label)} / A LITTLE STORY</span>${story.image && safeImage(story.image) ? `<img class="joel-story-image" src="${escape(safeImage(story.image))}" alt="A photograph from ${escape(story.title)}" loading="lazy">` : ""}${storyGallery(story)}${story.body ? `<div class="chapter-story">${paragraphs(story.body)}</div>` : `<div class="life-story-placeholder"><span aria-hidden="true">✦</span><p>${escape(story.prompt)}</p><small>This is a writing prompt for Joel, not a published personal story yet.</small></div>`}${story.video && safeImage(story.video) ? `<video class="joel-story-video" controls preload="metadata" playsinline src="${escape(safeImage(story.video))}">Your browser doesn’t support embedded video.</video>` : ""}${story.audio && safeImage(story.audio) ? `<div class="joel-recording"><span class="eyebrow">A LITTLE PIANO MOMENT</span><audio controls preload="none" src="${escape(safeImage(story.audio))}"></audio><small>Joel playing the Aria from Bach’s BWV 828.</small></div>` : ""}<p class="handwritten">everything has a backstory.</p></div>`);
+    const image = safeImage(story.image);
+    const film = safeImage(story.video);
+    const poster = safeImage(story.previewImage);
+    const audio = safeImage(story.audio);
+    openDialog(story.title, `<div class="life-story-detail">
+      ${story.label ? `<p class="eyebrow">${escape(story.label)}</p>` : ""}
+      ${image ? `<img class="joel-story-image" src="${escape(image)}" alt="A photograph from ${escape(story.title)}" loading="lazy">` : ""}
+      ${film ? `<video class="joel-story-video" controls preload="none" playsinline src="${escape(film)}"${poster ? ` poster="${escape(poster)}"` : ""} aria-label="${escape(story.title)}">Your browser doesn’t support embedded video.</video>` : ""}
+      ${storyGallery(story)}
+      ${story.body ? `<div class="chapter-story">${paragraphs(story.body)}</div>` : `<div class="life-story-placeholder"><p>${escape(story.prompt)}</p><small>This is a writing prompt for Joel.</small></div>`}
+      ${audio ? `<div class="joel-recording"><span class="eyebrow">A little piano moment</span><audio controls preload="none" src="${escape(audio)}"></audio><small>Joel playing the Aria from Bach’s BWV 828.</small></div>` : ""}
+    </div>`);
   }
 
   function playlistDetail() {
@@ -422,6 +429,11 @@
       const rail = document.getElementById("life-rail");
       if (!rail) return;
       window.ReverieStoryRail?.bindDrag(rail);
+      document.getElementById("timeline-year")?.addEventListener("change", event => {
+        if (event.target.value) selectTimelineChapter(event.target.value);
+      });
+      const selected = rail.querySelector(".timeline-event.is-active");
+      if (selected) bringChapterIntoView(rail, selected, "instant");
       rail.addEventListener("keydown", event => {
         if (event.target !== rail || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
         event.preventDefault();
@@ -436,6 +448,32 @@
 
   function moveTimeline(rail, direction) {
     rail?.scrollBy({left: direction * rail.clientWidth * .72, behavior: scrollMotion()});
+  }
+
+  function bringChapterIntoView(rail, button, behavior) {
+    const frame = button.getBoundingClientRect();
+    const viewport = rail.getBoundingClientRect();
+    if (frame.left < viewport.left || frame.right > viewport.right) {
+      const left = frame.left - viewport.left - (rail.clientWidth - frame.width) / 2;
+      rail.scrollBy({left, behavior});
+    }
+  }
+
+  function selectTimelineChapter(id, read = false) {
+    const rail = document.getElementById("life-rail");
+    const detail = document.getElementById("ahp-chapter-detail");
+    const button = [...(rail?.querySelectorAll("[data-chapter-id]") || [])].find(card => card.dataset.chapterId === id);
+    if (!button || !detail) return;
+    state.chapterId = id;
+    setPressed("#life-rail [data-chapter-id]", "data-chapter-id", id);
+    detail.innerHTML = chapterDetail();
+    const picker = document.getElementById("timeline-year");
+    if (read && picker && picker.value !== id) picker.value = "";
+    bringChapterIntoView(rail, button, scrollMotion());
+    if (read) {
+      detail.querySelector("h2")?.focus({preventScroll: true});
+      detail.closest(".timeline-chapter-panel")?.scrollIntoView({block: "start", behavior: scrollMotion()});
+    }
   }
 
   function setPressed(selector, attribute, id, activeClass = "is-active") {
@@ -488,19 +526,13 @@
       openPhoto(state.photoIndex + step);
       document.querySelector(`#detail-dialog[open] [data-photo-step="${step}"]`)?.focus({preventScroll:true});
     } else if ((button = target.closest("[data-chapter-id]"))) {
-      state.chapterId = button.dataset.chapterId;
-      setPressed("[data-chapter-id]", "data-chapter-id", state.chapterId);
-      const detail = document.querySelector("#ahp-chapter-detail");
-      if (detail) detail.innerHTML = chapterDetail();
+      selectTimelineChapter(button.dataset.chapterId, true);
+    } else if (target.closest("[data-chapter-return]")) {
       const rail = document.getElementById("life-rail");
-      if (rail) {
-        const frame = button.getBoundingClientRect();
-        const viewport = rail.getBoundingClientRect();
-        if (frame.left < viewport.left || frame.right > viewport.right) {
-          const left = frame.left - viewport.left - (rail.clientWidth - frame.width) / 2;
-          rail.scrollBy({left, behavior: scrollMotion()});
-        }
-      }
+      const selected = rail?.querySelector(".timeline-event.is-active");
+      selected?.focus({preventScroll: true});
+      document.querySelector(".timeline-controls")?.scrollIntoView({block: "start", behavior: scrollMotion()});
+      if (selected) bringChapterIntoView(rail, selected, scrollMotion());
     } else if (target.closest("[data-next-prompt]")) {
       const prompts = ["What detail would only someone who was there remember?", "What would your past self be surprised to know about you now?", "Who was there with you, and what did they change about the moment?", "What did it feel like before you knew how the story would turn out?"];
       const prompt = document.querySelector("#ahp-chapter-prompt");
