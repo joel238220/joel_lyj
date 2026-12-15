@@ -42,6 +42,35 @@
     }, {capture: true});
   }
 
+  function riverArt(width, height) {
+    // Each wave completes a whole number of cycles as the strip loops.
+    const cycles = Math.max(1, Math.round(width / 850));
+    const segments = Math.max(36, Math.ceil(width / 38));
+    function wave(level, amplitude, phase, reverse = false) {
+      const points = Array.from({length: segments + 1}, (_, index) => {
+        const fraction = (reverse ? segments - index : index) / segments;
+        const rad = fraction * Math.PI * 2 * cycles;
+        const y = height * level + amplitude * Math.sin(rad + phase) +
+          amplitude * .3 * Math.sin(2 * rad + phase * .6);
+        return (fraction * width).toFixed(2) + " " + y.toFixed(2);
+      });
+      return points.join("L");
+    }
+    const bed = `M${wave(.1, 16, .6)}L${wave(.91, 19, 1.8, true)}Z`;
+    const shallows = `M${wave(.23, 12, 1)}L${wave(.72, 15, 2.4, true)}Z`;
+    const currents = [.19, .34, .51, .65, .79].map((level, index) =>
+      `<path class="v12-current" d="M${wave(level, 10 + index % 3 * 3, index * .83)}"/>`
+    ).join("");
+    const foam = Array.from({length: Math.floor(width / 56)}, (_, index) => {
+      const x = 14 + index * 56 + (index * 47 % 34);
+      const y = height * (.20 + (index * 137 % 59) / 100);
+      return `<circle class="v12-foam" cx="${x}" cy="${y.toFixed(1)}" r="${index % 4 === 0 ? 2 : 1.15}"/>`;
+    }).join("");
+    return `<svg class="v12-river-art" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <path class="v12-river-bed" d="${bed}"/><path class="v12-river-shallow" d="${shallows}"/>${currents}${foam}
+    </svg>`;
+  }
+
   let unmount;
   let playPreference;
 
@@ -77,12 +106,37 @@
     let period = 0;
     let duration = 0;
     let resumeTimer = 0;
+    let artWidth = 0;
+    let artHeight = 0;
+    const floaters = "IntersectionObserver" in window && new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.classList.toggle("is-on-screen", entry.isIntersecting);
+    }, {root: viewport, threshold: .12});
+    for (const story of original.querySelectorAll(".v9-story-object")) floaters?.observe?.(story);
+
+    function updateArt() {
+      const width = original.getBoundingClientRect().width;
+      const height = original.clientHeight;
+      if (!width || !height || width === artWidth && height === artHeight) return;
+      artWidth = width;
+      artHeight = height;
+      const art = riverArt(width, height);
+      for (const set of [original, copy]) {
+        set.querySelector(".v12-river-art")?.remove();
+        set.insertAdjacentHTML("afterbegin", art);
+      }
+    }
+
+    function removeCopy() {
+      for (const story of copy.querySelectorAll(".v9-story-object")) floaters?.unobserve?.(story);
+      copy.remove();
+    }
 
     function freeze() {
       if (!animation) return;
       const offset = (Number(animation.currentTime) % duration) / duration * period;
       animation.cancel();
       animation = null;
+      root.classList.remove("is-flowing");
       viewport.scrollLeft = offset;
     }
 
@@ -97,14 +151,17 @@
       const width = original.getBoundingClientRect().width;
       if (width <= viewport.clientWidth) {
         freeze();
-        copy.remove();
+        removeCopy();
         return;
       }
       if (animation && Math.abs(width - period) < .5) return;
       freeze();
       period = width;
       duration = period / .025; // CSS pixels per millisecond.
-      if (!copy.isConnected) track.append(copy);
+      if (!copy.isConnected) {
+        track.append(copy);
+        for (const story of copy.querySelectorAll(".v9-story-object")) floaters?.observe?.(story);
+      }
 
       const offset = viewport.scrollLeft % period;
       viewport.scrollLeft = 0;
@@ -113,6 +170,7 @@
         {duration, iterations: Infinity}
       );
       animation.currentTime = offset / period * duration;
+      root.classList.add("is-flowing");
     }
 
     function waitForInput(delay = 1000) {
@@ -127,7 +185,7 @@
 
     function syncPause() {
       pause.hidden = !canAnimate || motion.matches;
-      pause.textContent = running ? "Pause" : "Play";
+      pause.textContent = running ? "Pause current" : "Let it flow";
       pause.setAttribute("aria-label", running ? "Pause the story river" : "Play the story river");
     }
 
@@ -147,7 +205,7 @@
       sync();
       if (!running && copy.isConnected) {
         if (period && viewport.scrollLeft >= period) viewport.scrollLeft %= period;
-        copy.remove();
+        removeCopy();
       }
     }
 
@@ -208,7 +266,11 @@
       sync();
     }, {threshold: .05});
     intersection?.observe?.(viewport);
-    const resize = "ResizeObserver" in window && new ResizeObserver(sync);
+    const resize = "ResizeObserver" in window && new ResizeObserver(() => {
+      updateArt();
+      sync();
+    });
+    resize?.observe?.(original);
     resize?.observe?.(viewport);
     const lifecycle = new MutationObserver(() => {
       if (root.isConnected) sync();
@@ -223,11 +285,13 @@
       clearTimeout(resumeTimer);
       intersection?.disconnect?.();
       resize?.disconnect?.();
+      floaters?.disconnect?.();
       lifecycle.disconnect();
       delete root.dataset.riverMounted;
       unmount = null;
     };
 
+    updateArt();
     updatePlayState();
   }
 

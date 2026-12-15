@@ -107,7 +107,11 @@
           <article><span>03 / THE PLAN</span><h3>spontaneous, <em>but scheduled.</em></h3><p>I prefer to plan and see the big picture before deciding. I also signed up for nine days outdoors, alone.</p></article>
           <article><span>04 / THE DREAM</span><h3>one very small <em>dog.</em></h3><p>Soft toys, cute animals, and a future Pomeranian if I can give it the attention it deserves.</p></article>
         </div>
-        <div class="joel-photo-essay"><figure><img src="assets/photos/joel-mirror.webp" loading="lazy" alt="Joel taking a full length mirror portrait"><figcaption>probably on my way somewhere.</figcaption></figure><figure><img src="assets/photos/joel-hike.webp" loading="lazy" alt="Joel outdoors overlooking a mountain landscape"><figcaption>the next interesting thing.</figcaption></figure><figure><img src="assets/photos/joel-dogs.webp" loading="lazy" alt="Joel spending time with dogs"><figcaption>anything cute, especially dogs.</figcaption></figure></div>
+        <div class="joel-photo-essay">
+          <figure><img src="assets/photos/joel-workshop.webp" width="1650" height="1116" loading="lazy" decoding="async" alt="Joel smiling and reaching toward the camera at a workshop"><figcaption>a little time making things.</figcaption></figure>
+          <figure><img src="assets/photos/joel-little-adventure.webp" width="1650" height="1238" loading="lazy" decoding="async" alt="Joel smiling in a cap on a sunny walk"><figcaption>the next interesting thing.</figcaption></figure>
+          <figure><img src="assets/photos/joel-selfie.webp" width="1650" height="1092" loading="lazy" decoding="async" alt="Joel smiling in blue light"><figcaption>a little moment in blue.</figcaption></figure>
+        </div>
         <blockquote class="joel-credo">If I'm ever too <em>comfortable,</em><br>maybe it's time to <em>get out.</em><small>not from fear. towards something new.</small></blockquote>
       </section>
       <section class="little-things-section" aria-labelledby="little-things-title">
@@ -242,6 +246,25 @@
     </div>`;
   }
 
+  function storyObject(story) {
+    const keepsakes = {
+      "miss-this": "camera",
+      "sister-coffee": "coffee",
+      "pawprints": "paw",
+      "bookshelf-confession": "book",
+      "forum-group-photo": "camera"
+    };
+    const kind = story.kind || keepsakes[story.id] || "ticket";
+    return `<span class="life-object-art" aria-hidden="true">${window.ReverieStickers.art(kind)}</span>`;
+  }
+
+  function timelineCharm(story, chapterId, index, count) {
+    const placement = window.ReverieStickers.positions(chapterId, index, count);
+    return `<button type="button" class="life-charm v4-life-charm v8-sticker" style="${placement}" data-story-id="${escape(story.id)}">
+      ${storyObject(story)}<small>${escape(story.title)}</small>
+    </button>`;
+  }
+
   function timeline() {
     const years = new Map();
     for (const chapter of content.chapters) {
@@ -250,9 +273,11 @@
     }
     const yearOptions = [...years.keys()].sort().map(year => `<option value="${escape(years.get(year))}">${year}</option>`).join("");
     return `<article class="inner-page inner-timeline reverie-timeline joel-full-timeline">
-      ${heading("My timeline", "The plot <em>so far.</em>", "Family albums, band rehearsals and a few of the detours that stayed with me.")}
+      ${heading("My timeline", "The plot <em>so far.</em>", "Little souvenirs, snapshots and detours. Pick up a photo or a charm to see where it takes you.")}
       <div class="timeline-controls">
-        <p id="timeline-instructions">Choose a chapter to read its story.</p>
+        <div><p id="timeline-instructions">Swipe or drag through my chapters.</p>
+          <button type="button" class="timeline-river-link text-link" data-scroll="story-river">Follow the river <span aria-hidden="true">↓</span></button>
+        </div>
         <div class="timeline-browse">
           ${yearOptions ? `<select id="timeline-year" aria-label="Jump to a year" aria-controls="life-rail">
             <option value="">Jump to a year</option>
@@ -264,15 +289,25 @@
           </div>
         </div>
       </div>
-      <div class="timeline-rail" id="life-rail" tabindex="0" role="region" aria-label="Life timeline" aria-describedby="timeline-instructions">
-        <div class="timeline-rail-track">
-          ${content.chapters.map(chapter => {
+      <div class="timeline-rail life-rail" id="life-rail" tabindex="0" role="region" aria-label="Life timeline" aria-describedby="timeline-instructions">
+        <div class="life-rail-track">
+          ${content.chapters.map((chapter, index) => {
             const photo = safeImage(chapter.image);
-            return `<button type="button" class="timeline-event${state.chapterId === chapter.id ? " is-active" : ""}" data-chapter-id="${escape(chapter.id)}" aria-controls="ahp-chapter-detail" aria-pressed="${state.chapterId === chapter.id}">
-              <span class="timeline-date">${escape(chapter.date || "")}</span>
-              <span class="timeline-frame">${photo ? `<img src="${escape(photo)}" alt="" loading="lazy" decoding="async" draggable="false">` : ""}</span>
-              <span class="timeline-name">${escape(chapter.label)} <span class="editorial-arrow" aria-hidden="true"></span></span>
-            </button>`;
+            const charms = (chapter.storyIds || []).map(id => content.stories.find(story => story.id === id)).filter(Boolean);
+            const art = window.ReverieStickers;
+            const selected = state.chapterId === chapter.id;
+            return `<div class="life-event ${index % 2 ? "under" : "over"}" style="${art.chapterStyle(chapter.id,index)}" data-life-event="${escape(chapter.id)}">
+              <span class="life-thread" aria-hidden="true"></span>
+              <button type="button" class="timeline-event${selected ? " is-active" : ""}" data-chapter-id="${escape(chapter.id)}" aria-controls="ahp-chapter-detail" aria-pressed="${selected}">
+                <span class="life-photo-card">
+                  <span class="life-photo-frame">${photo ? `<img src="${escape(photo)}" alt="" loading="lazy" decoding="async" draggable="false">` : '<span class="timeline-photo-star" aria-hidden="true">✦</span>'}</span>
+                  <span class="life-photo-caption"><b>${escape(chapter.label)}</b></span>
+                </span>
+                <span class="life-node"><span aria-hidden="true">✦</span><small>${escape(chapter.date || "")}</small></span>
+              </button>
+              ${art.flourishes(chapter.id)}
+              <div class="life-charm-row">${charms.map((story, i) => timelineCharm(story, chapter.id, i, charms.length)).join("")}</div>
+            </div>`;
           }).join("")}
         </div>
       </div>
@@ -306,28 +341,28 @@
   }
 
   function storyRail() {
-    const featured = ["photobooth-october-2023", "archive-venice", "piano-moment", "forum-group-photo"];
+    const featured = ["photobooth-october-2023", "archive-venice", "piano-moment", "pomeranian-dream", "forum-group-photo"];
+    const photoPreviews = new Set(["photobooth-october-2023", "archive-venice", "forum-group-photo", "yep-in-the-mist", "archive-jeju"]);
     const ordered = new Set([...featured, ...content.chapters.flatMap(chapter => chapter.storyIds || []), ...content.stories.map(story => story.id)]);
     const items = [...ordered].map(id => content.stories.find(story => story.id === id)).filter(Boolean);
-    const shown = new Set();
     const cards = items.map(story => {
       const photo = safeImage(story.previewImage || story.image || story.photos?.[0]?.src);
-      const preview = shown.has(photo) ? "" : photo;
-      if (preview) shown.add(preview);
       const hasVideo = story.video || story.photos?.some(photo => photo.clip);
       const mediaType = hasVideo ? "Film" : story.audio ? "Recording" : photo ? "Photographs" : "Story";
-      const excerpt = (story.body || story.label || "").split(/\n\s*\n/)[0];
+      const usePhoto = photo && photoPreviews.has(story.id);
       return `<button type="button" class="v9-story-object" data-story-id="${escape(story.id)}">
-        <span class="story-river-frame">${preview ? `<img src="${escape(preview)}" alt="" loading="lazy" decoding="async" draggable="false">` : `<span class="story-river-note" aria-hidden="true"><span>${escape(excerpt)}</span></span>`}</span>
+        <span class="story-river-float">
+          ${usePhoto ? `<span class="story-river-photo"><img src="${escape(photo)}" alt="" loading="lazy" decoding="async" draggable="false"></span>` : storyObject(story)}
+        </span>
+        <span class="v9-story-name">${escape(story.title)}</span>
         <span class="v9-story-meta">${mediaType}</span>
-        <span class="v9-story-name">${escape(story.title)} <span class="editorial-arrow" aria-hidden="true"></span></span>
       </button>`;
     }).join("");
-    return `<section class="timeline-story-drawer v9-story-drawer v12-story-river" aria-labelledby="story-index-heading">
+    return `<section class="timeline-story-drawer v9-story-drawer v12-story-river" id="story-river" aria-labelledby="story-index-heading">
       <div class="v9-story-head">
         <div>
-          <h2 id="story-index-heading">A river of <em>little things.</em></h2>
-          <p>Photographs, short films and stories from along the way.</p>
+          <h2 id="story-index-heading" tabindex="-1">A river of <em>little things.</em></h2>
+          <p>Pick up a little thing as it floats by. There’s a photo, film or story tucked inside.</p>
         </div>
         <div class="v9-story-controls">
           <button type="button" data-v9-direction="-1" aria-controls="story-river-viewport" aria-label="Scroll stories left"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
@@ -335,7 +370,7 @@
           <button type="button" data-v9-direction="1" aria-controls="story-river-viewport" aria-label="Scroll stories right"><span class="timeline-arrow-mark" aria-hidden="true"></span></button>
         </div>
       </div>
-      <div class="v9-story-viewport" id="story-river-viewport" tabindex="0" role="region" aria-label="Browse the story river">
+      <div class="v9-story-viewport" id="story-river-viewport" tabindex="0" role="region" aria-label="Flowing river of clickable stories">
         <div class="v9-story-track"><div class="v9-story-set">${cards}</div></div>
       </div>
     </section>`;

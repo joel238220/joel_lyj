@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe6">
+  <meta name="theme-color" content="#161b29">
   <meta name="description" content="joel's rêverie. · Looks like our stars aligned. A little world of stories, music, books, coffee and detours.">
   <meta name="robots" content="noindex, nofollow">
   <title>joel's rêverie. · looks like our stars aligned.</title>
@@ -19,31 +19,31 @@
   <link rel="stylesheet" href="joel-v5.css?v=5">
   <link rel="stylesheet" href="joel-v6.css?v=6">
   <link rel="stylesheet" href="joel-v7.css?v=7">
-  <link rel="stylesheet" href="joel-v8.css?v=8">
+  <link rel="stylesheet" href="joel-v8.css?v=17">
   <link rel="stylesheet" href="joel-v9.css?v=9">
   <link rel="stylesheet" href="joel-v11.css?v=11">
   <link rel="stylesheet" href="joel-v12.css?v=15">
   <link rel="stylesheet" href="joel-v13.css?v=15">
   <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="editorial.css?v=16">
-  <link rel="stylesheet" href="journey-motion.css?v=16">
-  <link rel="stylesheet" href="timeline-editorial.css?v=16">
+  <link rel="stylesheet" href="editorial.css?v=17">
+  <link rel="stylesheet" href="journey-motion.css?v=17">
+  <link rel="stylesheet" href="timeline-editorial.css?v=17">
   <script>try { const t=localStorage.getItem('joel-reverie-theme') || localStorage.getItem('after-hours-theme'); if(t==='light'||t==='dark')document.documentElement.dataset.theme=t; } catch(e) {}</script>
   <script src="content.js" defer></script>
   <script src="v4-data.js" defer></script>
   <script src="v5-places.js?v=5" defer></script>
   <script src="v5-personal.js?v=6" defer></script>
   <script src="v7-timeline.js?v=10" defer></script>
-  <script src="v8-stickers.js?v=10" defer></script>
+  <script src="v8-stickers.js?v=17" defer></script>
   <script src="v9-memories.js?v=15" defer></script>
-  <script src="v12-story-river.js?v=16" defer></script>
+  <script src="v12-story-river.js?v=17" defer></script>
   <script src="v11-atlas.js?v=14" defer></script>
-  <script src="pages.js?v=16" defer></script>
+  <script src="pages.js?v=17" defer></script>
   <script src="guestbook-config.js?v=10" defer></script>
   <script src="board.js?v=13" defer></script>
-  <script src="app.js?v=16" defer></script>
-  <script src="v6-motion.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
+  <script src="v6-motion.js?v=17" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -85,15 +85,19 @@
     <main id="home-view">
       <section class="welcome page-width" aria-labelledby="hero-title">
         <div class="welcome-copy">
-          <p class="editorial-label welcome-label">Joel Lee Yi Jie</p>
-          <h1 id="hero-title" tabindex="-1">Oh, hello.<br><em>Looks like our<br class="welcome-break"> stars aligned.</em></h1>
+          <p class="editorial-label welcome-label"><span aria-hidden="true">✦</span> Joel Lee Yi Jie</p>
+          <h1 id="hero-title" tabindex="-1">Oh, hello.<br><em>Looks like our<br class="welcome-break"> <span class="aligned-title">stars aligned<span class="aligned-spark" aria-hidden="true">✦</span></span>.</em></h1>
           <p class="welcome-intro">I’m Joel. Usually quiet, always curious, and probably thinking about my next coffee.</p>
           <div class="welcome-links">
             <button type="button" class="button primary-button" data-scroll="camera-roll">My camera roll <span aria-hidden="true">↓</span></button>
             <a class="text-link" href="#/about">A little about me <span class="editorial-arrow" aria-hidden="true"></span></a>
           </div>
+          <p class="welcome-aside handwritten">fate has excellent taste.</p>
         </div>
         <div class="welcome-photos">
+          <span class="welcome-orbit" aria-hidden="true"></span>
+          <span class="welcome-spark welcome-spark-one" aria-hidden="true">✧</span>
+          <span class="welcome-spark welcome-spark-two" aria-hidden="true">✦</span>
           <div class="welcome-image">
             <img src="assets/photos/editorial/joel-in-bloom.webp" srcset="assets/photos/editorial/joel-in-bloom-small.webp 448w, assets/photos/editorial/joel-in-bloom.webp 896w" sizes="(max-width: 700px) calc(100vw - 50px), (max-width: 1080px) 45vw, (max-width: 1400px) 42vw, 590px" alt="Joel smiling beneath flowering trees" width="896" height="1120" fetchpriority="high" decoding="async">
           </div>
@@ -132,6 +136,7 @@
 
       <section class="reverie-journey" id="down-the-rabbit-hole" aria-labelledby="journey-title">
         <div class="journey-stage">
+          <div class="journey-stars" aria-hidden="true"></div>
           <div class="journey-chrome">
             <h2 class="journey-heading" id="journey-title" tabindex="-1">Take the scenic route</h2>
             <button type="button" class="journey-skip" data-scroll="wander">Skip to more things <span aria-hidden="true">↓</span></button>
@@ -173,28 +178,34 @@
 
       <section class="home-index page-width" id="wander" aria-labelledby="wander-title">
         <div class="home-section-heading">
-          <h2 id="wander-title" tabindex="-1">Pick a little <em>rabbit hole.</em></h2>
+          <h2 id="wander-title" tabindex="-1">A few of my <em>favourite things.</em></h2>
         </div>
         <div class="home-index-grid">
           <a class="home-index-card" href="#/books">
-            <div class="home-card-image"><img src="assets/photos/my-book-journal-3.webp" alt="" width="1500" height="843" loading="lazy" decoding="async"></div>
-            <div class="home-card-copy"><div><p class="editorial-label">Books</p><h3>Emotionally bookmarked</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
+            <div class="home-index-photo"><img src="assets/photos/editorial/after-hours-reading.webp" alt="" width="960" height="720" loading="lazy" decoding="async"></div>
+            <div class="home-card-copy"><div><p class="editorial-label">Reading notes</p><h3>One more page</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
           </a>
           <a class="home-index-card" href="#/travel">
-            <div class="home-card-image"><img src="assets/photos/timeline/jeju-coast.webp" alt="" loading="lazy" decoding="async"></div>
-            <div class="home-card-copy"><div><p class="editorial-label">Travel</p><h3>Elsewhere, briefly</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
+            <div class="home-index-photo"><img src="assets/photos/timeline/alpine-view.webp" alt="" width="780" height="520" loading="lazy" decoding="async"></div>
+            <div class="home-card-copy"><div><p class="editorial-label">Travel atlas</p><h3>Taking the long way</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
           </a>
           <a class="home-index-card" href="#/playlists">
-            <div class="home-card-image"><img src="assets/photos/joel-piano-keys.webp" alt="" width="1600" height="959" loading="lazy" decoding="async"></div>
-            <div class="home-card-copy"><div><p class="editorial-label">Music</p><h3>On repeat, with feeling</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
+            <div class="home-index-photo"><img src="assets/photos/editorial/jj-lin-concert.webp" alt="" width="1000" height="650" loading="lazy" decoding="async"></div>
+            <div class="home-card-copy"><div><p class="editorial-label">Listening room</p><h3>Songs that stayed</h3></div><span class="editorial-arrow" aria-hidden="true"></span></div>
           </a>
         </div>
       </section>
 
+      <section class="coffee-interlude page-width"><span class="coffee-doodle" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M15 30h43v19c0 14-9 20-21 20S15 63 15 49V30Zm43 4h7c13 0 13 19 0 19h-7M10 73h56M25 21c-8-7 9-9 2-17M40 21c-8-7 9-9 2-17M55 21c-8-7 9-9 2-17"/></svg></span><div><span class="eyebrow">THE USUAL, PLEASE</span><p>Life happens. <em>Mocha helps.</em></p></div><a class="text-link" href="#/coffee">Pull up a chair</a></section>
+
       <section class="home-hello" aria-labelledby="hello-title">
         <div class="page-width home-hello-inner">
-          <div><h2 id="hello-title">Before you go,<br>leave a little <em>hello.</em></h2><p>A thought, a song, or a completely unnecessary fun fact.</p></div>
-          <a class="button primary-button" href="#/guestbook">Sign the guestbook <span class="editorial-arrow" aria-hidden="true"></span></a>
+          <div>
+            <h2 id="hello-title">Before you go,<br>leave a little <em>hello.</em></h2>
+            <p>A thought, a song, or a completely unnecessary fun fact.</p>
+            <a class="button primary-button" href="#/guestbook">Sign the guestbook <span class="editorial-arrow" aria-hidden="true"></span></a>
+          </div>
+          <div class="hello-postcard" aria-hidden="true"><span class="postcard-mark">A LITTLE NOTE</span><span class="handwritten">glad you<br>dropped by.</span><div class="postcard-line"></div><div class="postcard-line short"></div><span class="postcard-kiss">✦</span></div>
         </div>
       </section>
     </main>

@@ -18,6 +18,7 @@
 
   const dots = [...section.querySelectorAll("[data-journey-go]")];
   const progress = section.querySelector(".journey-progress-fill");
+  const stars = section.querySelector(".journey-stars");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const wideViewport = matchMedia("(min-width: 900px) and (min-height: 680px)");
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -100,6 +101,7 @@
     }
     setActive(mix >= 0.5 ? next : base);
     if (progress) progress.style.transform = "scaleX(" + position.toFixed(5) + ")";
+    if (stars) stars.style.transform = "translate3d(0," + (-22 * position).toFixed(2) + "px,0)";
   }
 
   function tick(time) {
@@ -125,6 +127,7 @@
     previousTime = 0;
     active = -1;
     visible = [];
+    stars?.style.removeProperty("transform");
     for (const { article, mat, image, caption, copy } of scenes) {
       article.inert = false;
       article.classList.remove("v6-active", "is-journey-visible", "is-journey-incoming");

@@ -64,3 +64,7 @@ Natural Earth 1:10m Admin 0 country polygons, public domain, are loaded on regio
 ## Editorial redesign
 
 The homepage portrait is cropped from Joel’s existing photograph under flowering trees. The October 2023 photo-booth stills are single frames from the supplied strips and complement the existing film encodes. The Polytechnic Forum photograph is from Joel’s September 2025 archive. The new WebP exports omit embedded camera and location metadata.
+
+## Homepage cards
+
+The reading card uses a generated still life of books. The travel and music cards use Joel’s photographs from the Swiss Alps and the JJ Lin concert.

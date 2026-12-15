@@ -179,7 +179,7 @@
       button.setAttribute("aria-pressed", String(isLight));
     });
     const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isLight ? "#f4efe6" : "#172521");
+    if (meta) meta.setAttribute("content", isLight ? "#f4efe6" : "#161b29");
   }
 
   function toggleTheme() {

@@ -1,8 +1,8 @@
 .reverie-journey {
-  --journey-bg: #172b26;
+  --journey-bg: #192034;
   --journey-text: #f4efe6;
-  --journey-muted: #cad7cc;
-  --journey-accent: #ebb29b;
+  --journey-muted: #bfcced;
+  --journey-accent: #efb5c5;
   --journey-line: #f4efe64d;
   --journey-gutter: max(6vw, calc((100% - 1300px) / 2));
 }
@@ -14,9 +14,10 @@
   padding: clamp(32px, 5vw, 74px) 0;
 }
 
-.reverie-journey .journey-stage::before {
-  display: none;
-}
+.reverie-journey .journey-stage::before { display: none; }
+
+.reverie-journey .journey-stage { isolation: isolate; overflow: clip; }
+.reverie-journey .journey-stars { opacity: .47; }
 
 .reverie-journey .journey-chrome {
   display: flex;
@@ -64,7 +65,7 @@
   aspect-ratio: 5 / 4;
   min-height: 0;
   border-radius: 0;
-  background: #20352e;
+  background: #25334e;
   box-shadow: none;
 }
 

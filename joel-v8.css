@@ -37,27 +37,6 @@
 .v8-flourish-left{left:10px;transform:rotate(-12deg)}.v8-flourish-right{right:10px;transform:scaleX(-1) rotate(-12deg)}
 .life-event.under .v8-flourish{top:calc(50% + 115px);color:var(--accent)}
 .v8-flourish svg{width:100%;height:100%;overflow:visible}
-.v8-flag-cloth,.v8-animal,.v8-tail,.v8-instrument,.v8-valve,.v8-drumstick,.v8-balloon,.v8-needle,.v8-train,.v8-bowling-holes,.v8-tree-lights,.v8-spark{transform-box:fill-box;transform-origin:center;transition:transform .35s ease}
-.v8-flag-cloth{transform-origin:0 50%;transform-box:view-box}
-.v8-sticker:is(:hover,:focus-visible) .v8-flag-cloth{animation:v8Flag 1.15s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-animal{animation:v8Hop .8s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-tail{animation:v8Wag .4s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-instrument{animation:v8Rock .8s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-valve{animation:v8Valve .5s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-drumstick{animation:v8Tap .45s ease-in-out infinite alternate;transform-origin:10% 10%}
-.v8-sticker:is(:hover,:focus-visible) .v8-drumstick.second{animation-delay:-.22s;transform-origin:90% 10%}
-.v8-sticker:is(:hover,:focus-visible) .v8-balloon{animation:v8Hop 1.4s ease-in-out infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-needle{transform:rotate(35deg)}
-.v8-sticker:is(:hover,:focus-visible) .v8-train{transform:translateX(7px)}
-.v8-sticker:is(:hover,:focus-visible) .v8-tree-lights,.v8-sticker:is(:hover,:focus-visible) .v8-spark{animation:v8Twinkle .65s ease infinite alternate}
-.v8-sticker:is(:hover,:focus-visible) .v8-bowling-holes{transform:rotate(35deg)}
-@keyframes v8Flag{from{transform:translate(24px,17px) skewY(-2deg)}to{transform:translate(24px,17px) skewY(4deg)}}
-@keyframes v8Hop{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-@keyframes v8Wag{from{transform:rotate(-9deg)}to{transform:rotate(8deg)}}
-@keyframes v8Rock{from{rotate:-3deg}to{rotate:3deg}}
-@keyframes v8Valve{to{translate:0 3px}}
-@keyframes v8Tap{from{rotate:-9deg}to{rotate:6deg}}
-@keyframes v8Twinkle{to{opacity:.42;filter:brightness(1.4)}}
 @media(max-width:760px){
  .joel-full-timeline .life-rail{height:clamp(665px,calc(100svh - 110px),790px)}
  .joel-full-timeline .life-event{flex-basis:var(--v8-narrow,308px)}
