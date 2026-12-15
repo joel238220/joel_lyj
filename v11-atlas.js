@@ -68,13 +68,13 @@
       <div class="v11-atlas-toolbar"><div class="v11-region-filters" role="group" aria-label="Filter atlas by region">${["World",...regions].map(region=>`<button type="button" data-atlas-region="${esc(region)}" aria-pressed="${region==="World"}">${esc(region)}</button>`).join("")}</div><div class="v11-atlas-search"><label for="v11-place-search" class="v11-visually-hidden">Find a country or place</label><span aria-hidden="true" class="v11-search-icon">⌕</span><input id="v11-place-search" type="search" placeholder="find a place…" autocomplete="off" aria-controls="v11-search-results"><div class="v11-search-results" id="v11-search-results" aria-live="polite" hidden></div></div></div>
       <div class="v11-atlas-layout">
         <div class="v11-map-paper"><div class="v11-map-header"><div><span class="v11-map-kicker">A CONSTELLATION OF PLACES</span><h3 id="v11-map-title">the whole world.</h3></div><div class="v11-map-controls" role="group" aria-label="Map controls"><button type="button" data-atlas-zoom="in" aria-label="Zoom in">+</button><button type="button" data-atlas-zoom="out" aria-label="Zoom out">−</button><button type="button" data-atlas-reset aria-label="Reset map to world view">◎</button></div></div>
-          <div class="v11-map-shell"><svg class="v11-atlas-map" id="v11-atlas-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Interactive map of Joel's visited places. Choose a region or country to explore."><image href="./assets/travel-atlas.svg" width="1000" height="500" x="0" y="0" /><g class="v11-map-grid" aria-hidden="true"></g><g class="v11-map-stars" aria-hidden="true"></g><g class="v11-map-markers"></g></svg><span class="v11-compass" aria-hidden="true">N<br>✧</span></div>
+          <div class="v11-map-shell"><svg class="v11-atlas-map" id="v11-atlas-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Interactive map of Joel's visited places. Choose a region or country to explore."><image href="./assets/travel-atlas.svg" width="1000" height="500" x="0" y="0" class="v14-base-map" /><image width="1000" height="500" x="0" y="0" class="v14-detail-map" visibility="hidden" /><g class="v11-map-grid" aria-hidden="true"></g><g class="v11-map-stars" aria-hidden="true"></g><g class="v11-map-markers"></g></svg><span class="v11-compass" aria-hidden="true">N<br>✧</span></div>
           <div class="v11-map-caption"><span><i></i> places I've been</span><span>tap a star · drag to wander · zoom in to see more</span></div>
         </div>
         <aside class="v11-atlas-detail" id="v11-atlas-detail" aria-live="polite"><div class="v11-detail-kicker">MY PASSPORT, SO FAR</div><h3>pick a little <em>detour.</em></h3><p>Choose a region on the map or a stamp below. Every dot is somewhere I've been.</p><div class="v11-region-summary">${regions.map(r=>`<button type="button" data-atlas-region="${esc(r)}"><span>${esc(r)}</span><b>${places.filter(p=>p.region===r).length} ↗</b></button>`).join("")}</div><span class="handwritten v11-detail-aside">still finding the next thing to do.</span></aside>
       </div>
       <div class="v11-passport-section"><div class="v11-passport-heading"><div><p class="eyebrow">STAMPS FROM ELSEWHERE</p><h3>my little <em>passport.</em></h3></div><div class="v11-rail-arrows" role="group" aria-label="Scroll passport collection"><button type="button" data-atlas-rail="-1" aria-label="Previous passport stamps">←</button><button type="button" data-atlas-rail="1" aria-label="Next passport stamps">→</button></div></div><p class="v11-rail-hint" id="v11-rail-hint">Swipe or scroll sideways. Pick a stamp to open the places in it.</p><div class="v11-passport-rail" role="group" aria-label="Visited countries and territories" tabindex="0">${groups.map(groupCard).join("")}</div></div>
-      <p class="v11-map-attribution">A personal travel record, not a navigation map. Pins use approximate city or area centres. No dates are assumed for the undated trips. Map outlines: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
+      <p class="v11-map-attribution">A personal travel record, not a navigation map. Pins use approximate city or area centres. No dates are assumed for the undated trips. Map outlines: 1:110m world overview and 1:10m regional detail. <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.</p>
     </section>`;
   }
   function searchItems(){return [...groups.map(g=>({title:g.name,description:g.places.map(p=>p.city).join(", "),route:"travel"})),...places.map(p=>({title:p.city,description:p.name+" · my travel atlas",route:"travel"}))];}
@@ -84,6 +84,20 @@
     const map=root.querySelector("#v11-atlas-map"),stars=map.querySelector(".v11-map-stars"),markers=map.querySelector(".v11-map-markers"),grid=map.querySelector(".v11-map-grid"),detail=root.querySelector("#v11-atlas-detail"),title=root.querySelector("#v11-map-title"),rail=root.querySelector(".v11-passport-rail"),input=root.querySelector("#v11-place-search"),results=root.querySelector("#v11-search-results");
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     const world={x:0,y:0,w:1000,h:500};
+    const baseMap=map.querySelector(".v14-base-map"),detailMap=map.querySelector(".v14-detail-map");
+    const detailFiles={"Asia":"asia","Europe":"europe","Oceania":"oceania","North America":"america"};
+    let detailRegion="",detailSerial=0;
+    function switchMap(){
+      if(region===detailRegion)return;
+      detailRegion=region;const serial=++detailSerial;
+      baseMap.setAttribute("visibility","visible");detailMap.setAttribute("visibility","hidden");
+      if(!detailFiles[region]){detailMap.removeAttribute("href");return;}
+      const src="./assets/atlas-detail-"+detailFiles[region]+".svg?v=14";
+      const preload=new Image();
+      preload.onload=()=>{if(serial!==detailSerial||!root.isConnected)return;detailMap.setAttribute("href",src);detailMap.setAttribute("visibility","visible");baseMap.setAttribute("visibility","hidden");};
+      preload.onerror=()=>{if(serial===detailSerial){baseMap.setAttribute("visibility","visible");detailMap.setAttribute("visibility","hidden");}};
+      preload.src=src;
+    }
     const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
     let region="World",group=null,city=null,view={...world},goal={...world},raf=0,pan=null,railDrag=null,suppressClick=false;
     const ratio=()=>map.clientWidth&&map.clientHeight?clamp(map.clientWidth/map.clientHeight,1,2.5):1.9;
@@ -97,7 +111,7 @@
       return bounded({x:cx-w/2,y:cy-h/2,w,h});
     };
     function bounded(v){
-      let w=clamp(v.w,1,1000),h=clamp(v.h,.55,500);
+      let w=clamp(v.w,.10,1000),h=clamp(v.h,.055,500);
       return {x:clamp(v.x,0,1000-w),y:clamp(v.y,0,500-h),w,h};
     }
     function unit(){return Math.max(view.w/Math.max(1,map.clientWidth),view.h/Math.max(1,map.clientHeight));}
@@ -120,6 +134,7 @@
       return `<g class="v11-map-marker v11-marker-${type}${selected?" is-selected":""}" role="button" tabindex="0" aria-label="${text}" ${attrs} data-map-x="${xy.x}" data-map-y="${xy.y}"><title>${text}</title><circle class="v11-marker-hit" r="15"/><circle class="v11-marker-halo" r="${type==="city"?9:15}"/><circle class="v11-marker-dot" r="${type==="city"?4.3:12}"/>${number!==null?`<text class="v11-marker-count" text-anchor="middle" y="3.5">${number}</text>`:""}<text class="v11-marker-label" text-anchor="middle" y="-19">${text}</text></g>`;
     }
     function paintMarkers(){
+      switchMap();
       stars.innerHTML=visiblePlaces().map(p=>{const xy=point(p);return `<circle cx="${xy.x}" cy="${xy.y}" r="1.5" class="v11-visited-star"/>`;}).join("");
       if(group){markers.innerHTML=group.places.map(p=>mark(p,`data-atlas-city="${esc(p.id)}"`,p.city,null,"city",city?.id===p.id)).join("");}
       else if(region==="World"){markers.innerHTML=regions.map(r=>{const a=regionCentres[r];return mark({longitude:a[0],latitude:a[1]},`data-atlas-region="${esc(r)}"`,r,places.filter(p=>p.region===r).length,"region");}).join("");}
@@ -149,9 +164,9 @@
     }
     function sync(){title.textContent=city?city.city+".":group?group.name+".":region==="World"?"the whole world.":region+".";paintMarkers();paintDetail();updatePressed();}
     function setRegion(r){if(r!=="World"&&!regions.includes(r))return;region=r;group=null;city=null;sync();rail.scrollLeft=0;move(r==="World"?world:fit(visiblePlaces(),r==="Oceania"?170:85,r==="Oceania"?95:38,1.48));}
-    function setGroup(code,keepCity=false){const g=byGroup.get(code);if(!g)return;region=g.region;group=g;city=keepCity?city:(g.places.length===1?g.places[0]:null);sync();move(fit(g.places,20,13,1.7));const card=rail.querySelector(`[data-atlas-card="${code}"]`);if(card){const x=card.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft;rail.scrollTo({left:Math.max(0,x-(rail.clientWidth-card.offsetWidth)/2),behavior:reduced.matches?"auto":"smooth"});}}
-    function setCity(id){const p=byPlace.get(id);if(!p)return;group=byGroup.get(p.code);region=p.region;city=p;sync();move(fit([p],6.5,4,1));results.hidden=true;}
-    function zoom(factor){const a=city?point(city):{x:view.x+view.w/2,y:view.y+view.h/2};const w=view.w*factor,h=view.h*factor;if(w>=1000||h>=500){move(world);return;}if(w<1||h<.55)return;const fx=clamp((a.x-view.x)/view.w,0,1),fy=clamp((a.y-view.y)/view.h,0,1);move({x:a.x-w*fx,y:a.y-h*fy,w,h});}
+    function setGroup(code,keepCity=false){const g=byGroup.get(code);if(!g)return;region=g.region;group=g;city=keepCity?city:(g.places.length===1?g.places[0]:null);sync();move(fit(g.places,1.8,1.0,1.8));const card=rail.querySelector(`[data-atlas-card="${code}"]`);if(card){const x=card.getBoundingClientRect().left-rail.getBoundingClientRect().left+rail.scrollLeft;rail.scrollTo({left:Math.max(0,x-(rail.clientWidth-card.offsetWidth)/2),behavior:reduced.matches?"auto":"smooth"});}}
+    function setCity(id){const p=byPlace.get(id);if(!p)return;group=byGroup.get(p.code);region=p.region;city=p;sync();move(fit([p],p.kind==="island"?1.8:.65,p.kind==="island"?1.0:.36,1));results.hidden=true;}
+    function zoom(factor){const a=city?point(city):{x:view.x+view.w/2,y:view.y+view.h/2};const w=view.w*factor,h=view.h*factor;if(w>=1000||h>=500){move(world);return;}if(w<.10||h<.055)return;const fx=clamp((a.x-view.x)/view.w,0,1),fy=clamp((a.y-view.y)/view.h,0,1);move({x:a.x-w*fx,y:a.y-h*fy,w,h});}
     function search(){
       const q=fold(input.value);if(!q){results.hidden=true;results.innerHTML="";return;}
       const aliases={"bintang":"bintan","america":"united states","shen zhen":"shenzhen","nakhom pathom":"nakhon pathom","ho chi minh":"ho chi minh city","kraków":"krakow"};

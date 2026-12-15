@@ -54,3 +54,7 @@ The atlas contains Joel's supplied list of 61 named places, grouped into 25 coun
 ## V12 interactive board and story river
 
 The story river uses original vector water outlines, deterministic staggered placements and individually timed CSS drift animations. Existing illustrated memories and their photo galleries are unchanged. The guestbook uses a browser-only draft placement preview, with optional anonymous names and compatible object metadata in the existing public table. No secret key or additional write permissions are required.
+
+## V14 atlas detail
+
+Natural Earth 1:10m Admin 0 country polygons, public domain, are loaded on regional selection. The world overview retains the smaller 1:110m asset. Batam and Bintan's separate island polygons and approximate centre coordinates were checked by point-in-polygon testing. Regional geometry is not street-level navigation data.
