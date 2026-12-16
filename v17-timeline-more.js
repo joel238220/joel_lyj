@@ -4,33 +4,6 @@
   const c=window.SITE_CONTENT;
   if(!c||!Array.isArray(c.chapters))return;
   const albums={
-  "photobooth-2025": [
-    {
-      "src": "assets/photos/timeline/extended/photobooth-2025-08-0015.webp",
-      "caption": "Everyone in one frame",
-      "alt": "A group posing together in the photo booth"
-    },
-    {
-      "src": "assets/photos/timeline/extended/photobooth-2025-08-0019.webp",
-      "caption": "A little more silliness",
-      "alt": "Friends posing with playful accessories"
-    },
-    {
-      "src": "assets/photos/timeline/extended/photobooth-2025-08-0025.webp",
-      "caption": "Different hats, same people",
-      "alt": "A group posing with hats and glasses"
-    },
-    {
-      "src": "assets/photos/timeline/extended/photobooth-2025-08-0031.webp",
-      "caption": "One more pose",
-      "alt": "Friends posing in a photo booth"
-    },
-    {
-      "src": "assets/photos/timeline/extended/photobooth-2025-08-0022.webp",
-      "caption": "The printed strips",
-      "alt": "A set of photo booth strips"
-    }
-  ],
   "concert-june-2025": [
     {
       "src": "assets/photos/timeline/extended/concert-june-2025-10-0002.webp",
@@ -89,34 +62,6 @@
       "clip": "assets/photos/timeline/extended/chingay-2026-34-0010.mp4",
       "caption": "A little moment in costume",
       "alt": "A short silent clip of performers in costumes at the event"
-    }
-  ],
-  "school-june-2026": [
-    {
-      "src": "assets/photos/timeline/extended/school-june-2026-21-0014.webp",
-      "caption": "Around the table",
-      "alt": "Students working together at a table"
-    },
-    {
-      "src": "assets/photos/timeline/extended/school-june-2026-21-0018.webp",
-      "caption": "Getting together",
-      "alt": "Participants gathered around tables"
-    },
-    {
-      "src": "assets/photos/timeline/extended/school-june-2026-21-0030.webp",
-      "caption": "Watching a demonstration",
-      "alt": "Participants observing a demonstration"
-    },
-    {
-      "src": "assets/photos/timeline/extended/school-june-2026-21-0044.webp",
-      "caption": "In the computer lab",
-      "alt": "Students at workstations in a computer lab"
-    },
-    {
-      "src": "assets/photos/timeline/extended/school-june-2026-21-0047.webp",
-      "clip": "assets/photos/timeline/extended/school-june-2026-21-0047.mp4",
-      "caption": "A glimpse of the lab",
-      "alt": "A short silent clip of the activity"
     }
   ],
   "amsterdam-2026": [
@@ -300,6 +245,34 @@
       "caption": "Lights and atmosphere",
       "alt": "A short silent clip from the arena"
     }
+  ],
+  "robotics-2026": [
+    {
+      "src": "assets/photos/timeline/extended/school-june-2026-21-0014.webp",
+      "caption": "Around the table",
+      "alt": "Students working together at a table"
+    },
+    {
+      "src": "assets/photos/timeline/extended/school-june-2026-21-0018.webp",
+      "caption": "Getting together",
+      "alt": "Participants gathered around tables"
+    },
+    {
+      "src": "assets/photos/timeline/extended/school-june-2026-21-0030.webp",
+      "caption": "Watching a demonstration",
+      "alt": "Participants observing a demonstration"
+    },
+    {
+      "src": "assets/photos/timeline/extended/school-june-2026-21-0044.webp",
+      "caption": "In the computer lab",
+      "alt": "Students at workstations in a computer lab"
+    },
+    {
+      "src": "assets/photos/timeline/extended/school-june-2026-21-0047.webp",
+      "clip": "assets/photos/timeline/extended/school-june-2026-21-0047.mp4",
+      "caption": "A glimpse of the lab",
+      "alt": "A short silent clip of the activity"
+    }
   ]
 };
   const chapter=id=>c.chapters.find(ch=>ch.id===id);
@@ -313,10 +286,8 @@
       id,label,title,date,body,image:cover.src,imageFull:cover.src,imageAlt:cover.alt,caption:cover.caption,cropReady:true,storyIds:[]
     });
   }
-  addChapter('photobooth-2025','family-portrait','Photo booth with friends','four frames, a few more this time','19–20 April 2025','A little collection of group photographs and photo booth strips from April 2025.');
-  addChapter('concert-june-2025','polytechnic-forum','Another concert night','a sky full of stage lights','27 June 2025','A few short clips from the June concert, with all the colours and lights.');
+  addChapter('concert-june-2025','polytechnic-forum','Coldplay with my sister','a sky full of stage lights','27 June 2025','A night at a Coldplay concert with my sister, captured in a few short clips of the colours and lights.');
   addChapter('chingay-2026','ob-hk','Chingay moments','a little colour after dark','2026','A few group photos, costumes and moments from the Chingay album.');
-  addChapter('school-june-2026','germany','School, in June','another little day of making things','9 June 2026','Photographs and a clip of the lab and group activities from 9 June.');
   addChapter('amsterdam-2026','munich-oktoberfest-2026','Amsterdam & the windmills','a day by the canals','27 September 2026','Canals, station architecture, boats and windmills from a day out in the Netherlands.');
   for(const [id,items] of Object.entries(albums)){
     const ch=chapter(id);

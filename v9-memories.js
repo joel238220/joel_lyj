@@ -20,12 +20,12 @@
       photo('photobooth-14-oct-2023','14 October 2023','Four photo booth frames of friends posing against a blue backdrop',{layout:'strip',clip:'assets/media/photobooth-14-oct-2023.mp4',poster:'assets/photos/editorial/photobooth-blue-frame.webp'})
     ]
   });
-  const forumPhoto = 'assets/photos/editorial/polytechnic-forum-2025.webp';
+  const forumPhoto = 'assets/photos/timeline/albums/polytechnic-forum-12-0001.webp';
   const forumChapter = {
     id: 'polytechnic-forum', label: 'Polytechnic Forum', title: 'Polytechnic Forum 2025', date: '18 September 2025',
-    body: 'A group photo from Polytechnic Forum 2025.',
-    image: forumPhoto, imageAlt: 'A group posing beneath the Polytechnic Forum 2025 projection.',
-    cropReady: true, storyIds: []
+    body: 'A few moments from Polytechnic Forum 2025.',
+    image: forumPhoto, imageAlt: 'Event screens and flowers at Polytechnic Forum 2025.',
+    caption: 'On the big screen at Polytechnic Forum 2025', cropReady: true, storyIds: []
   };
   if (!byChapter(forumChapter.id)) {
     const next = c.chapters.findIndex(chapter => chapter.id === 'khao-yai-2025');

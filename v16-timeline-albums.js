@@ -504,10 +504,11 @@
     c.chapters.splice(at<0?c.chapters.length:at,0,ch);
   }
   newChapter('engineering-show-2026','ob-hk','Engineering Tech Show','a day in the auditorium','4 February 2026','Photographs from the Engineering Tech Show opening and award presentations.');
-  newChapter('robotics-2026','germany','Robotics in June','a little time in the lab','8 June 2026','A few photographs and a short clip from a robotics activity and demonstration at school.');
-  newChapter('october-detour-2026','global-studies','An October detour','old machines and little discoveries','10 October 2026','Aircraft, boats, architecture and a sunset from a day out in October.');
-  newChapter('november-detour-2026','global-studies','A November day out','above the rooftops','4 November 2026','A cathedral, its decorated interior and a view over the city.');
-  newChapter('december-detour-2026','global-studies','A December detour','lights on the water','5 December 2026','A few frames of the old streets, river valley and the lights after dark.');
+  newChapter('robotics-2026','germany','Stem-X','Stem-X: hosting secondary school students','8–9 June 2026','On 8 and 9 June, I hosted secondary school students for Stem-X, with robotics demonstrations, lab activities and group work.');
+  newChapter('october-detour-2026','global-studies','National Technical Museum, Prague','old machines at the National Technical Museum','10 October 2026','A visit to the National Technical Museum in Prague, from aircraft to historic cars and boats, with a few photographs of the city from that day.');
+  newChapter('november-detour-2026','global-studies','Berlin','above the rooftops of Berlin','4 November 2026','A day in Berlin, with Berlin Cathedral, its decorated interior and a view over the city.');
+  newChapter('december-detour-2026','global-studies','Bernkastel-Kues','lights on the water in Bernkastel-Kues','5 December 2026','A December day in Bernkastel-Kues, from the old streets and the viewpoint above the Moselle valley to the lights along the river after dark.');
+  Object.assign(byChapter('december-detour-2026'),{image:'assets/photos/joel-mountain-view.webp',imageFull:'assets/photos/joel-mountain-view.webp',imageAlt:'Joel on a viewing platform above Bernkastel-Kues',caption:'Bernkastel-Kues · 5 December 2026'});
 
   for (const [id,items] of Object.entries({...existing,...albums})) {
     const ch=byChapter(id);

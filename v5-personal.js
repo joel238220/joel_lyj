@@ -17,11 +17,12 @@
   if(byId('ob-hk'))byId('ob-hk').imageFull=base+'obhk-hike-frame.webp';
   photo('last-band','marching-last.webp','one last performance');
   if(byId('nyp'))byId('nyp').date='2023 to 2024';
-  photo('germany','joel-mountain-view.webp','a little adventure during this chapter');
+  photo('germany','timeline/selected/frankfurt-arrival.webp','Frankfurt Airport, the beginning of my Germany chapter');
+  if(byId('germany'))byId('germany').imageAlt='Frankfurt Airport terminal and aircraft at dusk';
   photo('now','joel-dreamy.webp','still going somewhere');
   photo('yep','joel-bloom-walk.webp','a portrait for this chapter, not a trip photo');
   const german=c.places.find(p=>p.id==='germany');
-  if(german){german.photos=[{src:base+'joel-mountain-view.webp',alt:'Joel at a mountain viewpoint',caption:'another little detour'},{src:base+'joel-hike.webp',alt:'Joel in the mountains',caption:'a good reason to go outdoors'},{src:base+'joel-little-adventure.webp',alt:'Joel on a sunny walk',caption:'a little walk'},{src:base+'joel-dreamy.webp',alt:'Joel in a mirror',caption:'a moment from this chapter'}];}
+  if(german){german.photos=[{src:base+'joel-hike.webp',alt:'Joel in the mountains',caption:'a good reason to go outdoors'},{src:base+'joel-little-adventure.webp',alt:'Joel on a sunny walk',caption:'a little walk'},{src:base+'joel-dreamy.webp',alt:'Joel in a mirror',caption:'a moment from this chapter'}];}
   // The classmates photo belongs with the Global Studies trip, not Singapore.
   const bangkok=c.places.find(p=>p.id==='bangkok');
   const singapore=c.places.find(p=>p.id==='singapore');

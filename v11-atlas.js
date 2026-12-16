@@ -56,6 +56,7 @@
   // Earlier German portraits belong to the chapter, not necessarily the city in which they were taken.
   const germany=get("DE","Kaiserslautern");
   if(germany)germany.photos=germany.photos.map(p=>({...p,caption:p.caption+" (from my Germany chapter)"}));
+  set("DE","Bernkastel-Kues",{dates:"5 December 2026",note:"A December visit to Bernkastel-Kues, with the old town, the Moselle valley and the lights after dark.",photos:[photo("assets/photos/joel-mountain-view.webp","Bernkastel-Kues, 5 December 2026","Joel on a viewing platform above Bernkastel-Kues")]});
   c.places=places;
   const count=places.length;
   const point=p=>({x:(p.longitude+180)*1000/360,y:(90-p.latitude)*500/180});

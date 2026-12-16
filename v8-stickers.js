@@ -8,7 +8,7 @@
     'archive-nyp-dog':'dog','archive-nyp-welcome':'flag-sg','archive-jeju':'flag-kr',
     'archive-portrait':'camera','archive-khao-yai':'flag-th',
     'piano-moment':'piano','cassette-memory':'snare','school-last-note':'trumpet',
-    'backstage-awards':'guitar','jjlin-mum':'microphone','song-backstory':'vinyl',
+    'backstage-awards':'guitar','jjlin-mum':'microphone',
     'changed-the-plot':'backpack','yep-2024':'flag-ph','germany-growth':'flag-de',
     'tp-global-studies':'flag-th','small-hill':'chocolate','places-that-stayed':'compass',
     'pomeranian-dream':'pomeranian','nyp-change':'book'
