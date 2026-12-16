@@ -1,0 +1,11 @@
+/* Timeline-only gallery, preserving the existing chapter rail and typography. */
+.timeline-album { margin-top: clamp(24px, 5vw, 48px); padding-top: clamp(18px, 3vw, 30px); border-top: 1px solid var(--line); }
+.timeline-album h3 { margin: 0 0 18px; color: var(--text); font: 500 clamp(1.5rem, 3vw, 2.4rem)/1.1 var(--serif); }
+.timeline-album-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px,2.4vw,25px); align-items: start; }
+.timeline-album-grid figure { margin: 0; min-width: 0; }
+.timeline-album-grid a, .timeline-album-grid video { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--bg); overflow: hidden; border-radius: 2px; }
+.timeline-album-grid img, .timeline-album-grid video { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; }
+.timeline-album-grid a:focus-visible { outline: 2px solid var(--accent); outline-offset:3px; }
+.timeline-album-grid figcaption { font: .78rem/1.45 var(--ui); color:var(--muted); margin:7px 0 0; }
+@media (max-width: 780px) { .timeline-album-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 460px) { .timeline-album-grid { grid-template-columns: minmax(0,1fr); } }

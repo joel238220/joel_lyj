@@ -224,6 +224,22 @@
     openDialog(`${place.city}, in little moments`, photos.length ? `<div class="place-album">${place.video ? `<div class="joel-video-in-dialog"><video controls playsinline preload="metadata" src="${escape(safeImage(place.video))}" aria-label="Video from ${escape(place.city)}"></video><p>My little film from the trip.</p></div>` : ""}${photos.map(photo => `<figure><img src="${escape(safeImage(photo.src))}" alt="${escape(photo.alt || photo.caption || place.city)}" loading="lazy"><figcaption>${escape(photo.caption || "")}</figcaption></figure>`).join("")}</div>` : `<div class="empty-album">${photoPlaceholder("a memory goes here", `photo-dialog-slot scene-${colour(place.colour)}`)}<h3>A little album, waiting to happen.</h3><p>Add your photographs, dates, and a few words about what you remember.</p>${place.isSample ? `<p class="sample-note">${escape(place.city)} is an example location, not a confirmed trip.</p>` : ""}</div>`);
   }
 
+  function chapterAlbum(chapter) {
+    const items = (chapter.album || []).filter(p => p && safeImage(p.src));
+    if (!items.length) return "";
+    return `<section class="timeline-album" aria-label="Photographs and clips from ${escape(chapter.label)}">
+      <h3>Little moments</h3>
+      <div class="timeline-album-grid">${items.map(p => {
+        const src = safeImage(p.src), clip = safeImage(p.clip), caption = p.caption || chapter.label;
+        return `<figure>
+          ${clip ? `<video controls playsinline preload="none" poster="${escape(src)}" aria-label="${escape(p.alt || caption)}"><source src="${escape(clip)}" type="video/mp4">Your browser does not support video.</video>` :
+          `<a href="${escape(src)}" target="_blank" rel="noopener" title="Open photograph"><img src="${escape(src)}" alt="${escape(p.alt || caption)}" loading="lazy" decoding="async"></a>`}
+          <figcaption>${escape(caption)}${clip ? ' · short clip' : ''}</figcaption>
+        </figure>`;
+      }).join("")}</div>
+    </section>`;
+  }
+
   function chapterDetail() {
     const chapter = byId(content.chapters, state.chapterId);
     if (!chapter) return "";
@@ -243,7 +259,7 @@
         </a>
         ${chapter.caption ? `<figcaption>${escape(chapter.caption)}</figcaption>` : ""}
       </figure>` : ""}
-    </div>`;
+    </div>${chapterAlbum(chapter)}`;
   }
 
   function storyObject(story) {
