@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  function bindDrag(viewport, signal) {
+  function bindDrag(viewport, signal, callbacks = {}) {
     let drag;
     let suppressClick = false;
     const listen = (event, handler, options) => viewport.addEventListener(event, handler, {...options, signal});
@@ -13,22 +13,27 @@
       drag = {id: event.pointerId, x: event.clientX, left: viewport.scrollLeft};
     });
     listen("pointermove", event => {
-      if (drag?.id !== event.pointerId) return;
+      if (!drag || drag.id !== event.pointerId) return;
       const distance = event.clientX - drag.x;
       if (!drag.moved && Math.abs(distance) < 6) return;
       if (!drag.moved) {
         drag.moved = true;
+        callbacks.start?.();
+        // The current may have moved since pointerdown. Rebase after freezing.
+        drag.left = viewport.scrollLeft;
         viewport.classList.add("is-dragging");
         viewport.setPointerCapture(event.pointerId);
       }
       viewport.scrollLeft = drag.left - distance;
     });
     function end(event) {
-      if (drag?.id !== event.pointerId) return;
-      suppressClick = !!drag.moved;
+      if (!drag || drag.id !== event.pointerId) return;
+      const moved = !!drag.moved;
+      suppressClick = moved;
       drag = null;
       viewport.classList.remove("is-dragging");
       if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+      if (moved) callbacks.end?.();
     }
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) listen(event, end);
     listen("pointerleave", event => {
@@ -100,7 +105,7 @@
 
     let running;
     let visible = !("IntersectionObserver" in window);
-    let hovering = false;
+    let dragging = false;
     let touching = false;
     let animation;
     let period = 0;
@@ -142,7 +147,7 @@
 
     function sync() {
       const focused = root.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
-      const canMove = running && visible && !hovering && !touching && !focused &&
+      const canMove = running && visible && !dragging && !touching && !focused &&
         !document.hidden && !document.body.classList.contains("has-modal") && !resumeTimer;
       if (!canMove) {
         freeze();
@@ -221,14 +226,6 @@
       event.preventDefault();
       step(event.key === "ArrowRight" ? 1 : -1);
     }, {signal});
-    viewport.addEventListener("pointerenter", event => {
-      hovering = event.pointerType !== "touch";
-      sync();
-    }, {signal});
-    viewport.addEventListener("pointerleave", () => {
-      hovering = false;
-      sync();
-    }, {signal});
     viewport.addEventListener("pointerdown", event => {
       if (event.pointerType !== "touch") return;
       touching = true;
@@ -243,7 +240,7 @@
     viewport.addEventListener("pointercancel", endTouch, {signal});
     viewport.addEventListener("wheel", () => waitForInput(), {passive: true, signal});
     viewport.addEventListener("scroll", () => {
-      if (!animation) waitForInput();
+      if (!animation && !dragging && !touching) waitForInput();
     }, {passive: true, signal});
     root.addEventListener("focusin", event => {
       sync();
@@ -259,7 +256,16 @@
     motion.addEventListener("change", updatePlayState, {signal});
     desktopPointer.addEventListener("change", updatePlayState, {signal});
 
-    bindDrag(viewport, signal);
+    bindDrag(viewport, signal, {
+      start() {
+        dragging = true;
+        sync();
+      },
+      end() {
+        dragging = false;
+        waitForInput();
+      }
+    });
 
     const intersection = "IntersectionObserver" in window && new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -297,3 +303,4 @@
 
   window.ReverieStoryRail = {mount, bindDrag};
 })();
+
