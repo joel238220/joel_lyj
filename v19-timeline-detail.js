@@ -212,6 +212,47 @@
     }
   }
 
+  // Refresh the featured photographs using the existing curated event albums.
+  const replacePlacePhoto = (id, original, src, caption, alt = caption) => {
+    const place = c.places.find(item => item.id === id);
+    if (!place) return;
+    place.photos = (place.photos || []).map(photo =>
+      photo.src === original ? {...photo, src, caption, alt} : photo
+    );
+  };
+  replacePlacePhoto("hongkong", "assets/photos/obhk-still.webp",
+    "assets/photos/timeline/albums/ob-hk-18-0367.webp",
+    "Getting the kayaks ready", "Outward Bound Hong Kong participants getting kayaks ready by the shore");
+  replacePlacePhoto("th-khao-yai", "assets/photos/timeline/khao-yai-green.webp",
+    "assets/photos/timeline/albums/khao-yai-2025-40-0065.webp",
+    "Green hills in Khao Yai", "A view across the green hills in Khao Yai");
+  replacePlacePhoto("germany", "assets/photos/joel-hike.webp",
+    "assets/photos/timeline/albums/germany-23-0061.webp",
+    "Along the river (from my Germany chapter)", "A riverside cityscape from my Germany chapter");
+  replacePlacePhoto("germany", "assets/photos/joel-little-adventure.webp",
+    "assets/photos/timeline/albums/germany-26-0034.webp",
+    "The last light (from my Germany chapter)", "Sunset over the hills during my Germany chapter");
+
+  const khaoYaiStory = c.stories.find(item => item.id === "archive-khao-yai");
+  if (khaoYaiStory) khaoYaiStory.image = "assets/photos/timeline/albums/khao-yai-2025-40-0065.webp";
+
+  if (!c.stories.some(item => item.id === "yep-vietnam-story")) {
+    c.stories.push({
+      id: "yep-vietnam-story",
+      title: "my first YEP in Vietnam",
+      label: "Vietnam · October 2023",
+      body: vietnam.body,
+      image: vietnam.image,
+      kind: "camera",
+      photos: vietnam.album.filter(item => [
+        "vietnam-working-together.webp",
+        "vietnam-giant-tree.webp",
+        "vietnam-swing.webp"
+      ].some(name => item.src.endsWith(name)))
+    });
+    vietnam.storyIds = [...(vietnam.storyIds || []), "yep-vietnam-story"];
+  }
+
   // Keep the substantial milestones and year markers prominent; isolated snaps
   // become lightweight, clickable keepsakes rather than full-size chapters.
   const major = new Set(["birthday-five", "little-sofa", "family-2018", "band-years", "june-2024", "backstage", "global-studies", "now"]);
