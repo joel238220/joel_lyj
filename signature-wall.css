@@ -1,0 +1,63 @@
+/* A simple public signature book, replacing the object-placement map. */
+.signature-page { width:min(1320px,calc(100% - 9vw)); padding-top:40px; }
+.signature-page > .inner-head { margin:0 0 36px; }
+.signature-page > .inner-head .display-title { font-size:clamp(3.6rem,7.4vw,7.2rem); }
+.signature-page > .inner-head .page-intro { margin-top:17px; }
+.signature-layout { display:grid; grid-template-columns:minmax(290px, .76fr) minmax(0, 1.24fr); gap:clamp(30px,5vw,76px); align-items:start; }
+.signature-composer { padding:clamp(20px,3vw,32px); background:var(--surface); border:1px solid var(--line); }
+.signature-composer h2 { font-size:2.55rem; margin-bottom:18px; }
+.signature-composer h2 span { color:var(--accent); font-size:.8rem; vertical-align:middle; }
+.signature-composer form { display:flex; flex-direction:column; gap:0; }
+.signature-modes { display:flex; gap:5px; border-bottom:1px solid var(--line); margin-bottom:16px; }
+.signature-modes button { font:500 .85rem/1.3 var(--ui); padding:10px 13px; border-bottom:2px solid transparent; color:var(--muted); }
+.signature-modes button[aria-pressed=true] { border-color:var(--accent); color:var(--text); }
+.signature-paper { position:relative; aspect-ratio:8 / 3; background:#f6eee5; border:1px solid #d5c9bc; overflow:hidden; }
+.signature-paper canvas { display:block; width:100%; height:100%; position:absolute; inset:0; touch-action:none; cursor:crosshair; z-index:2; }
+.signature-paper #signature-placeholder { position:absolute; inset:0; display:grid; place-items:center; font:400 clamp(1.3rem,2.4vw,1.9rem)/1 var(--hand); color:#8a8290; pointer-events:none; }
+.signature-baseline { position:absolute; left:10%; right:10%; bottom:22%; border-bottom:1px solid #aa9dadd0; pointer-events:none; }
+.signature-pad-actions { display:flex; justify-content:flex-end; gap:8px; margin:4px 0 15px; }
+.signature-pad-actions button { padding:8px 11px; font:500 .81rem/1.3 var(--ui); color:var(--muted); }
+.signature-pad-actions button:not(:disabled):hover { color:var(--accent); text-decoration:underline; }
+.signature-pad-actions button:disabled { opacity:.45; }
+.signature-typed-preview { display:grid; place-items:center; min-height:108px; aspect-ratio:8/3; background:#f6eee5; color:#37425b; padding:16px; overflow-wrap:anywhere; text-align:center; font:400 clamp(1.6rem,3vw,2.7rem)/1.08 var(--hand); }
+.signature-type { margin-bottom:19px; }
+.signature-composer label { font:500 .83rem/1.4 var(--ui); margin-bottom:7px; color:var(--text); }
+.signature-composer input { width:100%; min-height:46px; font:400 .95rem/1.5 var(--ui); border:1px solid var(--line); }
+.signature-privacy { font:400 .78rem/1.55 var(--ui); color:var(--muted); margin:12px 0 18px; }
+.signature-submit { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; color:#fff; background:var(--red); border:1px solid var(--accent); padding:12px 16px; font:500 .9rem/1.4 var(--ui); }
+.signature-submit:not(:disabled):hover { filter:brightness(1.18); }
+.signature-submit:disabled { opacity:.48; }
+.signature-status { color:var(--muted); font:400 .8rem/1.5 var(--ui); }
+.signature-status:not(:empty) { margin-top:12px; }
+.signature-wall-header { display:flex; align-items:baseline; justify-content:space-between; gap:15px; padding:5px 0 15px; border-bottom:1px solid var(--line); }
+.signature-wall-header h2 { font-size:clamp(2rem,4vw,3.8rem); }
+.signature-count { color:var(--muted); font:400 .78rem/1.4 var(--ui); white-space:nowrap; }
+.signature-wall-status { font:400 .9rem/1.6 var(--ui); color:var(--muted); }
+.signature-wall-status:not(:empty) { padding:20px 0; }
+.signature-wall { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:8px 0 16px; }
+.signature-card { min-width:0; padding:14px 14px 11px; background:#f5ece2; border:1px solid #e2d5cb; color:#333d58; box-shadow:0 4px 14px #0001; }
+.signature-card[data-tone="1"] { background:#e8eaf3; border-color:#cdd3e4; color:#37435d; }
+.signature-card[data-tone="2"] { background:#f2e3e5; border-color:#e4cdd3; color:#623e55; }
+.signature-card canvas { display:block; width:100%; aspect-ratio:8/3; height:auto; }
+.signature-card .signature-card-typed { display:flex; align-items:center; justify-content:center; text-align:center; min-height:74px; aspect-ratio:8/3; font:400 clamp(1.65rem,3vw,2.7rem)/1.02 var(--hand); overflow-wrap:anywhere; word-break:break-word; }
+.signature-card-meta { display:flex; justify-content:space-between; align-items:baseline; gap:10px; border-top:1px solid #53607e24; padding-top:7px; font:400 .76rem/1.4 var(--ui); }
+.signature-card-meta span { overflow-wrap:anywhere; }
+.signature-card-meta time { flex:none; opacity:.7; font-size:.69rem; }
+.signature-remove { display:block; margin:7px 0 0 auto; padding:5px 0; color:inherit; font:500 .72rem/1.3 var(--ui); text-decoration:underline; }
+.signature-more { margin:6px 0 20px; padding:9px 14px; border:1px solid var(--line); font:500 .84rem/1.3 var(--ui); }
+.signature-archive { border-top:1px solid var(--line); padding:16px 0; margin-top:16px; }
+.signature-archive summary { font:500 .86rem/1.5 var(--ui); color:var(--muted); }
+.signature-archive-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:15px; }
+.signature-archive-note { min-width:0; border:1px solid var(--line); padding:12px; overflow-wrap:anywhere; }
+.signature-archive-note p { font:400 .85rem/1.65 var(--ui); white-space:pre-wrap; }
+.signature-archive-note strong { font:500 .8rem/1.5 var(--ui); color:var(--muted); }
+@media (max-width:780px) {
+  .signature-page { width:calc(100% - 36px); padding-top:28px; }
+  .signature-page > .inner-head { margin-bottom:27px; }
+  .signature-layout { grid-template-columns:minmax(0,1fr); gap:35px; }
+  .signature-composer { padding:20px; }
+  .signature-wall-header h2 { font-size:2.7rem; }
+  .signature-card-meta { flex-wrap:wrap; gap:2px; }
+  .signature-card { padding:10px 10px 9px; }
+}
+@media (max-width:350px) { .signature-wall { grid-template-columns:minmax(0,1fr); } .signature-archive-list { grid-template-columns:minmax(0,1fr); } }

@@ -1,4 +1,8 @@
-# Turn the constellation wall into a shared guestbook (optional)
+# Shared guestbook setup
+
+**Current interface (17 December 2026): Signature wall.** Visitors draw a signature on a signing pad or type a nickname and publish once. The existing public `guest_notes` table, publishable key, row-level security, moderation controls and V13 ownership RPC are reused; no schema migration is required. Hand-drawn signatures are stored as compact validated strokes in the `message` column (prefix `[[rv20:sig]]`); typed signatures use `[[rv20:typed]]`. Both remain within the existing 320-character limit. Older notes and objects remain in the database and appear in a collapsed archive. Authors with their original browser-held ownership key can remove their own entries. Do not collect legal signatures or private contact info. The existing moderation and public-posting limits below still apply.
+
+The earlier V12 map instructions are retained as setup history.
 
 **Current website configuration (15 December 2026):** The public Supabase URL and publishable key are configured in GitHub; Joel confirmed that the shared guestbook was working before the V12 interface update. No database migration is required for V12. Existing notes and pins retain their original coordinates and text.
 
@@ -43,3 +47,4 @@ Run `guestbook-ownership-v13.sql` once in your Supabase project's SQL Editor. It
 - Depending on your provider's plan, free projects may pause after inactivity, hit request limits or be discontinued. That may temporarily disable the guestbook without affecting the rest of the website.
 
 **You can absolutely launch your website on GitHub Pages without turning the live guestbook on yet.** The personal pages, books, memories, timeline and embedded music links all remain available.
+
