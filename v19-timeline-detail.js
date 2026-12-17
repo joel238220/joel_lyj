@@ -64,25 +64,137 @@
   moveBefore("global-studies", "germany");
   moveBefore("meal-memory", "germany");
 
+  const june = chapter("june-2024");
+  if (june) {
+    const sentosa = june.album?.find(item => item.src.endsWith("memory-018.webp"));
+    const ubin = june.album?.find(item => item.src.endsWith("memory-019.webp"));
+    Object.assign(june, {
+      label: "My first Music Vox performance",
+      title: "my first performance at TP",
+      body: "My band during the Music Vox induction camp. This was my first performance at Temasek Polytechnic.",
+      imageAlt: "My band together on stage during the Music Vox induction camp",
+      caption: "My Music Vox induction camp band",
+      album: (june.album || []).filter(item => item !== sentosa && item !== ubin)
+    });
+    const newMemories = [];
+    if (sentosa) newMemories.push({
+      id: "nyp-sentosa-2024",
+      label: "Back with NYP at Sentosa",
+      title: "back with NYP for a day",
+      date: "June 2024",
+      body: "Even though I was already a TP student, I went back for an NYP event. We visited Sentosa and walked around the hill, where we saw some historic military displays.",
+      image: sentosa.src, imageFull: sentosa.src,
+      caption: "With the NYP group at Sentosa",
+      imageAlt: "A group photograph at Sentosa during an NYP event",
+      cropReady: true, storyIds: [], album: []
+    });
+    if (ubin) newMemories.push({
+      id: "sustig-pulau-ubin-2024",
+      label: "SUSTIG at Pulau Ubin",
+      title: "a little day with SUSTIG",
+      date: "June 2024",
+      body: "An event at Pulau Ubin with the Sustainability Interest Group (SUSTIG). I helped run the game booths for families who followed the trail and ended at our station.",
+      image: ubin.src, imageFull: ubin.src,
+      caption: "Together with SUSTIG at Pulau Ubin",
+      imageAlt: "Sustainability Interest Group volunteers at Pulau Ubin",
+      cropReady: true, storyIds: [], album: []
+    });
+    c.chapters.splice(c.chapters.indexOf(june) + 1, 0, ...newMemories);
+  }
+
+  const asset = name => "assets/photos/timeline/yep/" + name;
+  const still = (name, caption, alt = caption) => ({
+    src: asset(name + ".webp"), caption, alt
+  });
+  const shortClip = (name, caption) => ({
+    ...still(name, caption, "Short video: " + caption),
+    clip: asset(name + ".mp4")
+  });
   const yep = chapter("yep");
   const airport = chapter("airport-memory");
+  const firstTripAirport = (airport?.album || []).map(clip => ({
+    ...clip, caption: "At the airport with my first YEP group",
+    alt: "Short video of my first YEP group at the airport"
+  }));
+  const vietnam = {
+    id: "yep-vietnam-2023",
+    label: "First YEP · Vietnam",
+    title: "my first YEP, in Vietnam",
+    date: "October 2023",
+    body: "My first Youth Expedition Programme took me to Vietnam in October 2023. We stayed in Nui Tuong and visited Ho Chi Minh City. These are some of my memories of the people, places and activities we experienced together.",
+    image: asset("vietnam-group.webp"),
+    imageFull: asset("vietnam-group.webp"),
+    imageAlt: "Group photograph with my first Youth Expedition Programme team in Vietnam",
+    caption: "My first YEP group in Vietnam",
+    cropReady: true,
+    storyIds: [],
+    album: [
+      still("vietnam-departure", "Ready for the journey"),
+      ...firstTripAirport,
+      still("vietnam-airport", "A quick photo at the airport"),
+      still("vietnam-working-together", "Working together"),
+      still("vietnam-around-the-table", "A moment around the table"),
+      still("vietnam-evening-gathering", "An evening together"),
+      shortClip("vietnam-clip-group-activity", "A moment indoors with the group"),
+      still("vietnam-forest-walk", "Out in the forest"),
+      still("vietnam-giant-tree", "Together beside a giant tree"),
+      shortClip("vietnam-clip-forest-walk", "Along the forest walkway"),
+      still("vietnam-outdoors", "A group moment outdoors"),
+      still("vietnam-under-the-shade", "Together in the shade"),
+      shortClip("vietnam-clip-outdoors", "A little group moment outdoors"),
+      still("vietnam-cycling", "Cycling through the village"),
+      shortClip("vietnam-clip-cycling", "On the road together"),
+      still("vietnam-garden", "A little garden and a big sky"),
+      still("vietnam-countryside", "Overlooking the countryside"),
+      still("vietnam-swing", "A group photo on the swing"),
+      still("vietnam-out-together", "A photograph together"),
+      still("vietnam-meal", "A meal together"),
+      still("vietnam-city-streets", "A glimpse of Ho Chi Minh City")
+    ]
+  };
+  if (!chapter(vietnam.id)) {
+    const next = c.chapters.findIndex(item => item.id === "june-2024");
+    c.chapters.splice(next < 0 ? c.chapters.length : next, 0, vietnam);
+  }
   if (yep) {
+    yep.label = "Second YEP · Philippines";
     yep.date = "15 to 28 September 2024";
-    yep.album ||= [];
-    for (const clip of airport?.album || []) {
-      if (!yep.album.some(item => item.src === clip.src)) {
-        yep.album.push({...clip, caption: "At the airport with my first YEP group", alt: "Short video of my first YEP group at the airport"});
-      }
-    }
+    yep.body = yep.body.replace("my first Youth Expedition Programme", "my second Youth Expedition Programme");
+    yep.caption = "My second YEP, Abucay, Bataan, Philippines";
+    addPhilippinesPhotos();
+  }
+  function addPhilippinesPhotos() {
+    // The airport memory belongs with the Vietnam trip rather than this chapter.
+    yep.album = (yep.album || []).filter(item => item.src !== "assets/photos/timeline/added/memory-059.webp");
+    yep.album.push(
+      still("philippines-outside", "A photograph together in the sunshine"),
+      still("philippines-presentation", "Sharing a presentation"),
+      still("philippines-market-aisle", "Through the market"),
+      still("philippines-camera-moment", "A little camera moment"),
+      still("philippines-group-at-steps", "Together at the steps"),
+      still("philippines-group-viewpoint", "A group photo at the viewpoint"),
+      still("philippines-monument-in-mist", "The monument disappearing into mist"),
+      still("philippines-friends-at-monument", "With friends near the monument"),
+      still("philippines-winding-road", "A quiet road through the hills"),
+      still("philippines-outdoor-gathering", "Sitting together among the trees"),
+      still("philippines-back-to-the-bus", "Back to the bus"),
+      still("philippines-walking-together", "Walking together")
+    );
+  }
+  const mainYEPStory = c.stories.find(item => item.id === "yep-2024");
+  if (mainYEPStory) {
+    mainYEPStory.label = "Second YEP · Abucay, Bataan, Philippines";
+    mainYEPStory.body = mainYEPStory.body.replace("my first YEP", "my second YEP");
   }
   c.chapters = c.chapters.filter(item => item.id !== "airport-memory");
   const balanga = c.places.find(item => item.id === "ph-balanga");
   for (const photo of balanga?.photos || []) {
     photo.caption = photo.caption?.replace("15 to 27 September 2024", "15 to 28 September 2024");
   }
+  if (balanga) balanga.note = "Balanga, Bataan. My second Youth Expedition Programme in September 2024 took place in nearby Abucay.";
   // Keep the substantial milestones and year markers prominent; isolated snaps
   // become lightweight, clickable keepsakes rather than full-size chapters.
-  const major = new Set(["birthday-five", "little-sofa", "family-2018", "band-years", "backstage", "global-studies", "now"]);
+  const major = new Set(["birthday-five", "little-sofa", "family-2018", "band-years", "june-2024", "backstage", "global-studies", "now"]);
   for (const item of c.chapters) {
     const media = new Set([item.image, ...(item.album || []).flatMap(photo => [photo.src, photo.clip])].filter(Boolean));
     item.compact = media.size === 1 && !major.has(item.id);
