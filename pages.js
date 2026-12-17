@@ -262,6 +262,17 @@
     </div>${chapterAlbum(chapter)}`;
   }
 
+  function openTimelineMemory(chapter) {
+    if (!chapter) return;
+    const photo = safeImage(chapter.image);
+    const fullPhoto = safeImage(chapter.imageFull || chapter.image);
+    openDialog(chapter.title || chapter.label, `<div class="timeline-memory-dialog">
+      <p class="eyebrow">${escape(chapter.date || "")}</p>
+      ${photo ? `<figure><a href="${escape(fullPhoto)}" target="_blank" rel="noopener" aria-label="Open full photograph"><img src="${escape(photo)}" alt="${escape(chapter.imageAlt || chapter.label)}" decoding="async"></a>${chapter.caption ? `<figcaption>${escape(chapter.caption)}</figcaption>` : ""}</figure>` : ""}
+      ${chapter.body ? `<div class="chapter-story">${paragraphs(chapter.body)}</div>` : ""}
+    </div>`);
+  }
+
   function storyObject(story) {
     const keepsakes = {
       "miss-this": "camera",
@@ -291,7 +302,7 @@
     return `<article class="inner-page inner-timeline reverie-timeline joel-full-timeline">
       ${heading("My timeline", "The plot <em>so far.</em>", "Little souvenirs, snapshots and detours. Pick up a photo or a charm to see where it takes you.")}
       <div class="timeline-controls">
-        <div><p id="timeline-instructions">Swipe or drag through my chapters.</p>
+        <div><p id="timeline-instructions">Swipe or drag through my chapters. Click the small keepsakes to open individual memories.</p>
           <button type="button" class="timeline-river-link text-link" data-scroll="story-river">Follow the river <span aria-hidden="true">↓</span></button>
         </div>
         <div class="timeline-browse">
@@ -311,6 +322,17 @@
             const photo = safeImage(chapter.image);
             const charms = (chapter.storyIds || []).map(id => content.stories.find(story => story.id === id)).filter(Boolean);
             const art = window.ReverieStickers;
+            if (chapter.compact) {
+              return `<div class="life-event life-memory ${index % 2 ? "under" : "over"}" style="${art.chapterStyle(chapter.id,index)}" data-life-event="${escape(chapter.id)}">
+                <span class="life-memory-thread" aria-hidden="true"></span>
+                <span class="life-memory-node" aria-hidden="true">✦</span>
+                <button type="button" class="life-memory-button" data-chapter-id="${escape(chapter.id)}" aria-haspopup="dialog" aria-label="Open memory: ${escape(chapter.label)}, ${escape(chapter.date)}">
+                  <span class="life-memory-thumb">${photo ? `<img src="${escape(photo)}" alt="" loading="lazy" decoding="async" draggable="false">` : '<span aria-hidden="true">✦</span>'}</span>
+                  <span class="life-memory-label">${escape(chapter.label)}</span>
+                  <span class="life-memory-date">${escape(chapter.date || "")}</span>
+                </button>
+              </div>`;
+            }
             const selected = state.chapterId === chapter.id;
             return `<div class="life-event ${index % 2 ? "under" : "over"}" style="${art.chapterStyle(chapter.id,index)}" data-life-event="${escape(chapter.id)}">
               <span class="life-thread" aria-hidden="true"></span>
@@ -515,8 +537,14 @@
     const detail = document.getElementById("ahp-chapter-detail");
     const button = [...(rail?.querySelectorAll("[data-chapter-id]") || [])].find(card => card.dataset.chapterId === id);
     if (!button || !detail) return;
+    const chapter = content.chapters.find(item => item.id === id);
+    if (chapter?.compact) {
+      bringChapterIntoView(rail, button, scrollMotion());
+      if (read) openTimelineMemory(chapter);
+      return;
+    }
     state.chapterId = id;
-    setPressed("#life-rail [data-chapter-id]", "data-chapter-id", id);
+    setPressed("#life-rail .timeline-event[data-chapter-id]", "data-chapter-id", id);
     detail.innerHTML = chapterDetail();
     const picker = document.getElementById("timeline-year");
     if (read && picker && picker.value !== id) picker.value = "";
@@ -706,3 +734,4 @@
 
   window.AfterHoursPages = {render, mount, searchItems};
 })();
+
