@@ -109,8 +109,8 @@
         </div>
         <div class="joel-photo-essay">
           <figure><img src="assets/photos/joel-workshop.webp" width="1650" height="1116" loading="lazy" decoding="async" alt="Joel smiling and reaching toward the camera at a workshop"><figcaption>a little time making things.</figcaption></figure>
-          <figure><img src="assets/photos/joel-little-adventure.webp" width="1650" height="1238" loading="lazy" decoding="async" alt="Joel smiling in a cap on a sunny walk"><figcaption>the next interesting thing.</figcaption></figure>
-          <figure><img src="assets/photos/joel-selfie.webp" width="1650" height="1092" loading="lazy" decoding="async" alt="Joel smiling in blue light"><figcaption>a little moment in blue.</figcaption></figure>
+          <figure><img src="assets/photos/joel-dreamy.webp" width="929" height="1650" loading="lazy" decoding="async" style="object-position:50% 25%" alt="Joel taking a mirror photo in a scarf"><figcaption>somewhere in between.</figcaption></figure>
+          <figure><img src="assets/photos/joel-piano.webp" width="1454" height="883" loading="lazy" decoding="async" alt="Joel playing a keyboard on stage"><figcaption>a little time at the keys.</figcaption></figure>
         </div>
         <blockquote class="joel-credo">If I'm ever too <em>comfortable,</em><br>maybe it's time to <em>get out.</em><small>not from fear. towards something new.</small></blockquote>
       </section>
