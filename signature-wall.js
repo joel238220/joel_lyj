@@ -57,13 +57,13 @@
 
   // Douglas-Peucker simplification in pad coordinates. Quantized vector strokes fit
   // inside the existing 320-character message limit; no images or new DB columns needed.
-  function distanceSquared(p, a, b) {
-    const dx = (b[0]-a[0])*W, dy = (b[1]-a[1])*H;
-    const px = (p[0]-a[0])*W, py = (p[1]-a[1])*H;
+  function distanceSquared(p, a, b, width=W, height=H) {
+    const dx = (b[0]-a[0])*width, dy = (b[1]-a[1])*height;
+    const px = (p[0]-a[0])*width, py = (p[1]-a[1])*height;
     const t = dx || dy ? clamp((px*dx+py*dy)/(dx*dx+dy*dy)) : 0;
     return (px-dx*t)**2 + (py-dy*t)**2;
   }
-  function simplify(stroke, tolerance) {
+  function simplify(stroke, tolerance, width=W, height=H) {
     if (stroke.length < 3) return stroke;
     const keep = new Uint8Array(stroke.length);
     keep[0] = keep[stroke.length-1] = 1;
@@ -72,7 +72,7 @@
       const [a,b] = todo.pop();
       let best = threshold, index = -1;
       for (let i=a+1;i<b;i++) {
-        const d = distanceSquared(stroke[i], stroke[a], stroke[b]);
+        const d = distanceSquared(stroke[i], stroke[a], stroke[b],width,height);
         if (d > best) { best=d; index=i; }
       }
       if (index >= 0) { keep[index]=1; todo.push([a,index],[index,b]); }
@@ -83,13 +83,13 @@
     const n = Math.round(clamp(point[0])*511)*512 + Math.round(clamp(point[1])*511);
     return alphabet[(n>>12)&63] + alphabet[(n>>6)&63] + alphabet[n&63];
   }
-  function encodeDrawing(strokes) {
+  function encodeDrawing(strokes, {limit=maxMessage,width=W,height=H}={}) {
     if (!Array.isArray(strokes) || !strokes.length || strokes.length > maxStrokes) return null;
     const valid = strokes.filter(s => Array.isArray(s) && s.length).map(s => s.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))).filter(s => s.length);
     if (!valid.length) return null;
-    for (let tolerance=.55;tolerance<=34;tolerance*=1.35) {
-      const packed = drawPrefix + valid.map(stroke => simplify(stroke,tolerance).map(packPoint).join("")).join(".");
-      if (packed.length <= maxMessage) return packed;
+    for (let tolerance=.55;tolerance<=Math.max(34,Math.min(90,Math.max(width,height)*.06));tolerance*=1.35) {
+      const packed = drawPrefix + valid.map(stroke => simplify(stroke,tolerance,width,height).map(packPoint).join("")).join(".");
+      if (packed.length <= Math.min(limit,maxMessage)) return packed;
     }
     return null;
   }

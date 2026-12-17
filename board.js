@@ -36,13 +36,13 @@
   const headers=()=>key.startsWith("eyJ")?{apikey:key,Authorization:"Bearer "+key}:{apikey:key};
   const SIZE={width:2100,height:1360};
   const MAP={left:110,top:370,width:780,height:1040*780/1640,west:103.52,north:1.525,scale:2500*780/1640};
-  const ink=window.ReverieSignatures;
-  const parseInk=message=>ink?.parseSignature({id:"signature",message});
+  const ink=window.ReverieBoardInk;
+  const parseInk=message=>ink?.decode(message);
   const storageKey="joel-reverie-board-v1";
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
   const tools=[
-    {id:"signature",label:"Signature",glyph:"✎",type:"signature"},
+    {id:"signature",label:"Drawing",glyph:"✎",type:"signature"},
     {id:"sticky",label:"Sticky note",glyph:"▤",type:"sticky",tone:"pink"},
     {id:"sticky-blue",label:"Blue sticky note",glyph:"▤",type:"sticky",tone:"blue"},
     {id:"sticky-yellow",label:"Yellow sticky note",glyph:"▤",type:"sticky",tone:"yellow"},
@@ -99,18 +99,20 @@
   function safeRow(row){return row&&typeof row.id==="string"&&typeof row.message==="string";}
   const icon=t=>`<span class="v12-tool-glyph v12-glyph-${esc(t.id)}" aria-hidden="true">${esc(t.glyph)}</span>`;
   function palette(){
-    return `<div class="v12-board-palette" role="group" aria-label="Choose a board object"><button type="button" class="v12-pan-tool" data-v12-pan aria-pressed="true" title="Pan the board"><span aria-hidden="true">✋</span><small>pan</small></button><button type="button" class="board-sign-tool" data-v12-tool="signature" aria-label="Signature" aria-pressed="false"><span aria-hidden="true">✎</span><small>Sign</small></button>${["sticky","shape","emoji"].map(type=>`<span class="v12-tool-divider" aria-hidden="true"></span><div class="v12-tool-group" role="group" aria-label="${type==="sticky"?"Sticky notes":type==="shape"?"Shapes":"Emoji"}">${tools.filter(t=>t.type===type).map(t=>`<button type="button" data-v12-tool="${t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-pressed="false">${icon(t)}</button>`).join("")}</div>`).join("")}</div>`;
+    return `<div class="v12-board-palette" role="group" aria-label="Choose a board object"><button type="button" class="v12-pan-tool" data-v12-pan aria-pressed="true" title="Pan the board"><span aria-hidden="true">✋</span><small>pan</small></button><button type="button" class="board-sign-tool" data-v12-tool="signature" aria-label="Draw directly on board" title="Draw directly on board" aria-pressed="false"><span aria-hidden="true">✎</span><small>Draw</small></button>${["sticky","shape","emoji"].map(type=>`<span class="v12-tool-divider" aria-hidden="true"></span><div class="v12-tool-group" role="group" aria-label="${type==="sticky"?"Sticky notes":type==="shape"?"Shapes":"Emoji"}">${tools.filter(t=>t.type===type).map(t=>`<button type="button" data-v12-tool="${t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-pressed="false">${icon(t)}</button>`).join("")}</div>`).join("")}</div>`;
   }
   function draftBar(){
-    return `<div class="v12-draftbar"><div class="v12-draft-copy"><span id="v12-draft-label" class="v12-draft-label">pick something to leave behind.</span><p id="board-message" role="status" aria-live="polite">Choose a signature, sticky note, shape or emoji. Your name is optional.</p></div><div class="v12-draft-actions" id="v12-draft-actions" hidden><button type="button" data-v12-edit>add words</button><button type="button" data-v12-place>lock here</button><button type="button" data-v12-cancel>cancel</button><button type="button" class="v12-publish" data-v12-publish disabled>publish ↗</button></div></div>`;
+    return `<div class="v12-draftbar"><div class="v12-draft-copy"><span id="v12-draft-label" class="v12-draft-label">pick something to leave behind.</span><p id="board-message" role="status" aria-live="polite">Choose Draw, a sticky note, shape or emoji.</p></div><div class="v12-draft-actions" id="v12-draft-actions" hidden><button type="button" data-ink-undo hidden>Undo</button><button type="button" data-ink-clear hidden>Clear</button><button type="button" data-v12-edit>add words</button><button type="button" data-v12-place>lock here</button><button type="button" data-v12-cancel>cancel</button><button type="button" class="v12-publish" data-v12-publish disabled>publish ↗</button></div></div>`;
   }
   function objectHTML(tool,text,name,stamp="star",draft=false){
     const t=byTool.get(tool);
     const displayName=name&&name.toLowerCase()!=="anonymous"?name:"";
     if(tool==="signature"){
       const signature=parseInk(text);
-      const mark=signature?.kind==="draw"?`<canvas width="720" height="270" data-board-ink="${esc(text)}" aria-hidden="true"></canvas>`:signature?.kind==="type"?`<span class="board-sign-typed">${esc(signature.text)}</span>`:`<span class="board-sign-empty">sign here…</span>`;
-      return `<span class="board-sign-paper">${mark}${displayName?`<span class="board-sign-name">${esc(displayName)}</span>`:""}</span>`;
+      if(!signature)return "";
+      const res=Math.min(2,1200/Math.max(signature.w,signature.h));
+      const mark=signature.kind==="draw"?`<canvas width="${Math.max(1,Math.round(signature.w*res))}" height="${Math.max(1,Math.round(signature.h*res))}" data-board-ink="${esc(text)}" aria-hidden="true"></canvas>`:`<span class="board-sign-typed">${esc(signature.text)}</span>`;
+      return `<span class="board-ink-mark" style="width:${signature.w}px;height:${signature.h}px">${mark}</span>`;
     }
     if(t?.type==="sticky"||tool==="legacy-sticky"){
       const body=text|| (draft?"a little note…":"");
@@ -131,7 +133,7 @@
     if(!ink)return;
     container.querySelectorAll("canvas[data-board-ink]").forEach(canvas=>{
       const signature=parseInk(canvas.dataset.boardInk);
-      if(signature?.kind==="draw")ink.paint(canvas,signature.strokes,{fit:true,color:"#37435d"});
+      if(signature?.kind==="draw")ink.paint(canvas,signature);
     });
   }
   let dispose=null;
@@ -143,40 +145,24 @@
     const root=viewport.closest(".joel-full-board");
     const panel=root.querySelector("#board-compose-panel"),toggle=root.querySelector("#board-compose-toggle"),bubble=root.querySelector("#board-prompt-toggle"),prompts=root.querySelector("#board-prompts");
     const nameField=form.elements.name,messageField=form.elements.message,placeSelect=root.querySelector("#board-place-select");
-    const inkCanvas=root.querySelector("#board-ink-canvas"),inkName=root.querySelector("#board-ink-text"),inkFields=root.querySelector("#board-signature-fields"),noteFields=root.querySelector("#board-note-fields");
-    const inkUndo=root.querySelector("#board-ink-undo"),inkClear=root.querySelector("#board-ink-clear"),editorTitle=root.querySelector("#board-editor-title");
-    let inkMode="draw",strokes=[],inkPointer=null,inkPoints=0,inkValue="";
+    const inkCanvas=root.querySelector("#board-ink-live"),inkUndo=root.querySelector("[data-ink-undo]"),inkClear=root.querySelector("[data-ink-clear]");
+    let strokes=[],inkPointer=null,inkPoints=0,inkValue="",nib=6,inkFrame=0;
     const isSignature=()=>tool==="signature";
-    function updateInkValue(){
-      const typed=String(inkName.value||"").trim().slice(0,40);
-      inkValue=inkMode==="draw"?(ink?.encodeDrawing(strokes)||""):(typed?"[[rv20:typed]]"+typed:"");
-      root.querySelector("#board-ink-preview").textContent=typed||"your name…";
-    }
+    const isDrawingDraft=()=>isSignature()&&["drawing","ink-pan"].includes(phase);
     function redrawInk(){
-      ink?.paint(inkCanvas,strokes);
-      root.querySelector("#board-ink-placeholder").hidden=strokes.length>0;
-      inkUndo.disabled=inkClear.disabled=posting||!!(inkPointer!==null)||!strokes.length;
+      inkCanvas.hidden=!isDrawingDraft()||!strokes.length;
+      if(!inkCanvas.hidden)ink?.paintDraft(inkCanvas,strokes,nib);
     }
-    function resizeInk(){
-      if(panel.hidden||!isSignature()||inkMode!=="draw")return;
-      const rect=inkCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
-      const dpr=Math.min(window.devicePixelRatio||1,3);
-      inkCanvas.width=Math.round(rect.width*dpr);inkCanvas.height=Math.round(rect.height*dpr);redrawInk();
+    function queueInkPaint(){
+      if(window.requestAnimationFrame){if(!inkFrame)inkFrame=window.requestAnimationFrame(()=>{inkFrame=0;redrawInk();});}
+      else redrawInk();
     }
-    function syncInkEditor(){
-      const active=isSignature();
-      inkFields.hidden=!active;noteFields.hidden=active;
-      editorTitle.textContent=active?"Your signature":"A little note from you.";
-      root.querySelector("#board-ink-draw").hidden=inkMode!=="draw";
-      root.querySelector("#board-ink-type").hidden=inkMode!=="type";
-      root.querySelectorAll("[data-ink-mode]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.inkMode===inkMode));b.disabled=posting||inkPointer!==null;});
-      inkName.disabled=posting;
-      inkCanvas.style.pointerEvents=posting?"none":"";
-      redrawInk();
-    }
-    function resetInk(value=""){
-      const existing=parseInk(value);
-      inkMode=existing?.kind==="type"?"type":"draw";strokes=existing?.kind==="draw"?existing.strokes:[];inkPoints=strokes.reduce((n,stroke)=>n+stroke.length,0);inkPointer=null;inkName.value=existing?.kind==="type"?existing.text:"";updateInkValue();syncInkEditor();
+    function resetInk(value=""){strokes=[];inkPointer=null;inkPoints=0;inkValue=value;}
+    function serializeInk(){
+      const packed=ink?.encode(strokes,nib);
+      inkValue=packed?.message||"";
+      position=packed?{x:packed.x,y:packed.y}:null;
+      return packed;
     }
 
     const actions=root.querySelector("#v12-draft-actions"),label=root.querySelector("#v12-draft-label"),status=root.querySelector("#board-message"),publish=root.querySelector("[data-v12-publish]"),placeButton=root.querySelector("[data-v12-place]"),panButton=root.querySelector("[data-v12-pan]");
@@ -235,23 +221,25 @@
     function sync(){
       const t=byTool.get(tool);
       viewport.classList.toggle("v12-following",phase==="following");
+      viewport.classList.toggle("board-drawing",phase==="drawing");
       document.body.classList.toggle("v12-object-cursor",phase==="following"&&inside);
       root.classList.toggle("v12-has-draft",!!t);
-      root.querySelectorAll("[data-v12-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v12Tool===tool)));
-      panButton.setAttribute("aria-pressed",String(phase==="idle"||phase==="pan"));
+      root.querySelectorAll("[data-v12-tool]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v12Tool===tool&&phase!=="ink-pan")));
+      panButton.setAttribute("aria-pressed",String(phase==="idle"||phase==="pan"||phase==="ink-pan"));
       actions.hidden=!t;
-      label.textContent=t?((editId?"editing your ":"")+t.label+(phase==="locked"?" · locked":phase==="pan"?" · ready to place":" · floating")):"pick something to leave behind.";
+      label.textContent=t?((editId?"editing your ":"")+t.label+(phase==="drawing"?" · pen on":phase==="ink-pan"?" · pan mode":phase==="locked"?" · locked":phase==="pan"?" · ready to place":" · floating")):"pick something to leave behind.";
       placeButton.textContent=phase==="locked"?"unlock / move":phase==="pan"?"resume placing":"lock at centre";
-      placeButton.disabled=posting;
-      publish.textContent=editId?"save changes ↗":"publish ↗";
-      publish.disabled=posting||!boardReady||(live&&["checking","unavailable"].includes(ownership))||phase!=="locked"||((isSticky()||isSignature())&&!text())||inkPointer!==null;
+      placeButton.disabled=posting;placeButton.hidden=isDrawingDraft();
+      inkUndo.hidden=inkClear.hidden=!isDrawingDraft();inkUndo.disabled=inkClear.disabled=posting||inkPointer!==null||!strokes.length;
+      publish.textContent=editId?"save changes ↗":isDrawingDraft()?"publish drawing ↗":"publish ↗";
+      publish.disabled=posting||!boardReady||(live&&["checking","unavailable"].includes(ownership))||(!isDrawingDraft()&&phase!=="locked")||((isSticky()||isSignature())&&!text())||inkPointer!==null;
       root.querySelector("[data-v12-cancel]").disabled=posting;
       root.querySelector("[data-v12-edit]").disabled=posting;
-      root.querySelector("[data-v12-edit]").textContent=isSignature()?"edit signature":"add words";
+      root.querySelector("[data-v12-edit]").hidden=isSignature();
       messageField.required=isSticky();
       messageField.placeholder=isSticky()?"a little note from you…":"A few words, if you feel like it.";
       root.querySelector("#board-char-count").textContent=`${messageField.value.length} / ${LIMIT}`;
-      syncInkEditor();preview(true);syncOwner();
+      redrawInk();preview(true);syncOwner();
     }
     function render(){
       const focused=document.activeElement?.closest?.("[data-board-id]")?.dataset.boardId;
@@ -279,15 +267,24 @@
       setMode("PREVIEW / THIS BROWSER ONLY");render();
     }
     function closeEditor(){panel.hidden=true;toggle.setAttribute("aria-expanded","false");}
-    function openEditor(){panel.hidden=false;toggle.setAttribute("aria-expanded","true");syncInkEditor();if(isSignature()){resizeInk();if(inkMode==="type")inkName.focus({preventScroll:true});}else messageField.focus({preventScroll:true});}
+    function openEditor(){if(isSignature())return;panel.hidden=false;toggle.setAttribute("aria-expanded","true");messageField.focus({preventScroll:true});}
     function choose(id,open=false){
-      if(posting||!byTool.has(id))return;
-      tool=id;phase="following";position=center();inside=false;sync();setStatus(isSignature()?"Draw or type your signature, then place it anywhere on the board.":"Move across the board, then click or tap to lock your object.");
-      if(open||isSignature()||isSticky()&&!text())openEditor();else closeEditor();
+      if(posting||inkPointer!==null||!byTool.has(id))return;
+      if(isDrawingDraft()&&id!=="signature"&&(strokes.length||editId)){setStatus("Publish or cancel your drawing before switching tools.");return;}
+      if(id==="signature"){
+        if(isDrawingDraft()){phase="drawing";closeEditor();sync();setStatus("Draw anywhere on the board. Pan to move, undo or publish when ready.");return;}
+        if(editId){setStatus("Save or cancel your current edit first.");return;}
+        tool=id;phase="drawing";position=null;inside=false;resetInk();
+        nib=clamp(Math.round(3.2/scale),3,18);
+        closeEditor();sync();setStatus("Draw anywhere with your mouse or finger. Use a doodle or nickname, not a legal signature.");return;
+      }
+      if(isSignature()){if(editId){setStatus("Save or cancel your current edit first.");return;}resetInk();}
+      tool=id;phase="following";position=center();inside=false;sync();setStatus("Move across the board, then click or tap to lock your object.");
+      if(open||isSticky()&&!text())openEditor();else closeEditor();
     }
     function lock(p){if(!tool||posting)return;position=p;phase="locked";inside=false;sync();setStatus(isSignature()&&!text()?"Locked here. Add your signature before publishing.":isSticky()&&!text()?"Locked here. Add a few words to your sticky note before publishing.":"Locked here. Click your object again to move it, or publish when ready.");}
     function unlock(){if(!tool||posting)return;phase="following";inside=false;sync();setStatus("Unlocked. Move your object and click to lock it somewhere else.");}
-    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;editId=null;pendingOwned=null;activeObject=null;form.reset();resetInk();closeEditor();render();sync();setStatus("Choose a signature, sticky note, shape or emoji. Your name is optional.");}
+    function cancel(){if(posting||inkPointer!==null)return;tool=null;phase="idle";position=null;inside=false;gesture=null;editId=null;pendingOwned=null;activeObject=null;form.reset();resetInk();closeEditor();render();sync();setStatus("Choose Draw, a sticky note, shape or emoji.");}
     function beginEdit(mode){
       if(posting||tool||!boardReady)return;
       const n=notes.find(n=>n.id===activeObject);if(!owns(n))return;
@@ -296,8 +293,14 @@
       messageField.value=isSignature()?"":n.message.slice(0,LIMIT);
       resetInk(isSignature()?n.message:"");
       position={x:n.x,y:n.y};phase=mode==="move"?"following":"locked";inside=false;
+      if(isSignature()&&mode==="words"){
+        const mark=parseInk(n.message);phase="drawing";nib=clamp(Math.round(mark?.nib||6),3,18);
+        if(mark?.kind==="draw"){strokes=ink.worldStrokes(mark,n.x,n.y);inkPoints=strokes.reduce((sum,stroke)=>sum+stroke.length,0);serializeInk();}
+        else{inkValue="";position=null;}
+        closeEditor();render();sync();setStatus("Edit your drawing on the board, then save changes. Cancel to keep the original.");return;
+      }
       render();sync();
-      if(mode==="words"){openEditor();setStatus(isSignature()?"Edit your signature and save changes when ready.":"Edit your name, words or object type. Save changes when ready.");}
+      if(mode==="words"){openEditor();setStatus("Edit your name, words or object type. Save changes when ready.");}
       else{closeEditor();setStatus("Move your object to a new spot, click to lock, then save changes.");}
     }
     function saveLocal(){
@@ -323,10 +326,12 @@
       finally{if(alive){posting=false;sync();}}
     }
     async function post(){
-      if(posting||!boardReady||!tool||phase!=="locked"||!position)return;
+      if(posting||!boardReady||!tool||(!isDrawingDraft()&&phase!=="locked"))return;
+      if(isDrawingDraft()&&!serializeInk()){setStatus("Draw something first, or undo a stroke if your drawing is too detailed.");return;}
+      if(!position)return;
       if(live&&["checking","unavailable"].includes(ownership)){setStatus("Edit access is still being checked. Please try again.");return;}
       if(inkPointer!==null)return;
-      if(isSignature()&&!text()){openEditor();setStatus("Draw or type your signature first.");return;}
+      if(isSignature()&&!text()){setStatus("Draw something on the board first.");return;}
       if(isSticky()&&!text()){openEditor();setStatus("Add a few words to your sticky note.");return;}
       const encoded=encode(tool,text());const payload={name:name()||"anonymous",...encoded,x:Math.round(position.x),y:Math.round(position.y)};
       const editing=editId!==null;
@@ -351,7 +356,7 @@
           const raw={id,...payload};notes=[decode(raw),...notes.filter(n=>n.id!==id)];
           saveLocal();posting=false;cancel();setStatus(editing?"✦ Your changes are saved on this browser.":"✦ Your object is saved on this browser.");
         }
-      }catch(e){if(alive)setStatus("Could not save your object. Your locked draft is still here. Check your connection and browser storage, then try again.");}
+      }catch(e){if(alive)setStatus("Could not save your object. Your draft is still here. Check your connection and browser storage, then try again.");}
       finally{if(alive){posting=false;sync();}}
     }
     function selectPublic(el){
@@ -360,8 +365,27 @@
       activeObject=activeObject===id?null:id;
       layer.querySelectorAll("[data-board-id]").forEach(n=>{if(n.dataset.boardId===activeObject)n.dataset.open="true";else delete n.dataset.open;});syncOwner();
     }
+    function inkPoint(e){
+      const r=viewport.getBoundingClientRect();
+      return [clamp((e.clientX-r.left-tx)/scale,0,SIZE.width),clamp((e.clientY-r.top-ty)/scale,0,SIZE.height)];
+    }
+    function appendInk(e){
+      if(inkPoints>=5000)return;
+      const p=inkPoint(e),stroke=strokes[strokes.length-1],prev=stroke?.[stroke.length-1];
+      if(stroke&&(!prev||Math.hypot(p[0]-prev[0],p[1]-prev[1])>.65/scale)){stroke.push(p);inkPoints++;}
+    }
     function onDown(e){
       if(posting||e.button!==0&&e.pointerType==="mouse")return;
+      if(phase==="drawing"){
+        if(inkPointer!==null||!ink)return;
+        e.preventDefault();
+        if(strokes.length>=24||inkPoints>=5000){setStatus("This drawing is full. Publish it or undo a stroke.");return;}
+        const r=viewport.getBoundingClientRect(),x=(e.clientX-r.left-tx)/scale,y=(e.clientY-r.top-ty)/scale;
+        if(x<0||x>SIZE.width||y<0||y>SIZE.height)return;
+        inkPointer=e.pointerId;strokes.push([[x,y]]);inkPoints++;inkValue="";
+        try{viewport.setPointerCapture(inkPointer);}catch(_){}
+        sync();return;
+      }
       if(e.target.closest("#board-placement")&&phase==="locked"){e.preventDefault();unlock();inside=true;position=point(e);preview(true);return;}
       if(phase==="following"){
         e.preventDefault();inside=true;position=point(e);preview(true);
@@ -375,6 +399,10 @@
       viewport.classList.add("is-panning");e.preventDefault();
     }
     function onMove(e){
+      if(phase==="drawing"){
+        if(e.pointerId===inkPointer){e.preventDefault();const samples=e.getCoalescedEvents?.()||[];if(samples.length)samples.forEach(appendInk);else appendInk(e);queueInkPaint();}
+        return;
+      }
       if(phase==="following"){
         inside=true;position=point(e);document.body.classList.add("v12-object-cursor");preview();return;
       }
@@ -384,6 +412,12 @@
       if(gesture.moved){tx=gesture.tx+dx;ty=gesture.ty+dy;transform();}
     }
     function end(e){
+      if(inkPointer!==null&&e.pointerId===inkPointer){
+        if(e.type==="pointerup")appendInk(e);
+        const id=inkPointer;inkPointer=null;
+        try{if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);}catch(_){}
+        const result=serializeInk();sync();setStatus(result?"Keep drawing, pan to another spot, or publish your drawing.":"Drawing is too detailed to save. Undo a stroke or clear to try again.");return;
+      }
       if(!gesture||gesture.id!==e.pointerId)return;const g=gesture;gesture=null;
       viewport.classList.remove("is-panning");
       try{if(viewport.hasPointerCapture(e.pointerId))viewport.releasePointerCapture(e.pointerId);}catch(_){}
@@ -392,73 +426,40 @@
       if(g.type==="pan"&&!g.moved){if(g.el){selectPublic(g.el);g.el.focus({preventScroll:true});}else{activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);syncOwner();}}
     }
     function action(e){
-      const b=e.target.closest("button");if(!b||posting)return;
+      const b=e.target.closest("button");if(!b||posting||inkPointer!==null)return;
       if(b.hasAttribute("data-v13-own-edit"))beginEdit("words");
       else if(b.hasAttribute("data-v13-own-move"))beginEdit("move");
       else if(b.hasAttribute("data-v13-own-delete"))removeOwned();
       else if(b.hasAttribute("data-v13-own-close")){activeObject=null;layer.querySelectorAll("[data-open]").forEach(el=>delete el.dataset.open);syncOwner();}
       else if(b.hasAttribute("data-v12-tool"))choose(b.dataset.v12Tool);
-      else if(b.hasAttribute("data-v12-pan")){if(tool&&phase==="following"){phase="pan";inside=false;sync();setStatus("Pan or zoom to a new spot, then resume placing.");}}
+      else if(b.hasAttribute("data-v12-pan")){if(phase==="drawing"){phase="ink-pan";sync();setStatus("Pan or zoom freely. Choose Draw again to continue your drawing.");}else if(tool&&phase==="following"){phase="pan";inside=false;sync();setStatus("Pan or zoom to a new spot, then resume placing.");}}
+      else if(b.hasAttribute("data-ink-undo")){const old=strokes.pop();if(old)inkPoints-=old.length;serializeInk();sync();setStatus("Stroke undone. Keep drawing or publish.");}
+      else if(b.hasAttribute("data-ink-clear")){strokes=[];inkPoints=0;serializeInk();sync();setStatus("Drawing cleared. Start again anywhere on the board.");}
       else if(b.hasAttribute("data-v12-place")){if(phase==="locked")unlock();else if(phase==="pan")unlock();else lock(center());}
       else if(b.hasAttribute("data-v12-edit"))openEditor();
       else if(b.hasAttribute("data-v12-cancel"))cancel();
       else if(b.hasAttribute("data-v12-publish"))post();
       else if(b.hasAttribute("data-board-zoom")){const a=b.dataset.boardZoom;if(a==="reset")recenter();else zoomTo(scale*(a==="in"?1.25:.8));}
-      else if(b===toggle){if(!tool){choose("sticky",true);}else if(panel.hidden)openEditor();else closeEditor();}
+      else if(b===toggle){if(!tool||isSignature()){choose("sticky",true);}else if(panel.hidden)openEditor();else closeEditor();}
       else if(b.id==="board-compose-close"){closeEditor();}
       else if(b===bubble){prompts.hidden=!prompts.hidden;bubble.setAttribute("aria-expanded",String(!prompts.hidden));}
-      else if(b.hasAttribute("data-board-prompt")){if(!tool||isSignature())choose("sticky");messageField.value=b.dataset.boardPrompt;prompts.hidden=true;bubble.setAttribute("aria-expanded","false");sync();openEditor();}
+      else if(b.hasAttribute("data-board-prompt")){if(!tool||isSignature())choose("sticky");if(isSignature())return;messageField.value=b.dataset.boardPrompt;prompts.hidden=true;bubble.setAttribute("aria-expanded","false");sync();openEditor();}
     }
     root.addEventListener("click",action);
-    form.addEventListener("input",()=>{updateInkValue();sync();});
-    function inkPoint(e){const r=inkCanvas.getBoundingClientRect();return [clamp((e.clientX-r.left)/Math.max(r.width,1),0,1),clamp((e.clientY-r.top)/Math.max(r.height,1),0,1)];}
-    function appendInk(e){
-      if(inkPoints>=5000)return;
-      const point=inkPoint(e),stroke=strokes[strokes.length-1],prev=stroke[stroke.length-1];
-      if(!prev||Math.hypot((point[0]-prev[0])*480,(point[1]-prev[1])*180)>.65){stroke.push(point);inkPoints++;}
-    }
-    inkCanvas.addEventListener("pointerdown",e=>{
-      if(posting||!isSignature()||inkMode!=="draw"||inkPointer!==null||e.button!==0)return;
-      e.preventDefault();
-      if(strokes.length>=24||inkPoints>=5000){setStatus("This sketch is full. Undo a stroke or clear to try again.");return;}
-      inkPointer=e.pointerId;strokes.push([inkPoint(e)]);inkPoints++;
-      try{inkCanvas.setPointerCapture(inkPointer);}catch(_){}
-      redrawInk();sync();
-    });
-    inkCanvas.addEventListener("pointermove",e=>{
-      if(e.pointerId!==inkPointer)return;e.preventDefault();
-      const samples=e.getCoalescedEvents?.()||[];
-      if(samples.length)samples.forEach(appendInk);else appendInk(e);
-      redrawInk();
-    });
-    function endInk(e){
-      if(e.pointerId!==inkPointer)return;
-      if(e.type==="pointerup")appendInk(e);
-      const id=inkPointer;inkPointer=null;
-      try{if(inkCanvas.hasPointerCapture(id))inkCanvas.releasePointerCapture(id);}catch(_){}
-      updateInkValue();sync();
-    }
-    for(const event of ["pointerup","pointercancel","lostpointercapture"])inkCanvas.addEventListener(event,endInk);
-    inkUndo.addEventListener("click",()=>{const old=strokes.pop();if(old)inkPoints-=old.length;updateInkValue();sync();});
-    inkClear.addEventListener("click",()=>{strokes=[];inkPoints=0;updateInkValue();sync();});
-    root.querySelectorAll("[data-ink-mode]").forEach(b=>b.addEventListener("click",()=>{
-      if(posting||inkPointer!==null)return;
-      inkMode=b.dataset.inkMode==="type"?"type":"draw";
-      updateInkValue();sync();if(inkMode==="draw")resizeInk();else inkName.focus({preventScroll:true});
-    }));
-
-    form.addEventListener("submit",e=>{e.preventDefault();if(!tool)choose("sticky");if(isSignature()&&(!text()||inkPointer!==null)){setStatus("Draw or type a nickname first.");return;}if(phase==="pan"){phase="following";inside=false;}closeEditor();sync();if(phase==="locked")setStatus("Your object is locked. Publish when ready.");else setStatus("Click or tap anywhere on the board to place your object.");});
+    form.addEventListener("input",sync);
+    form.addEventListener("submit",e=>{e.preventDefault();if(!tool)choose("sticky");if(isSignature())return;if(phase==="pan"){phase="following";inside=false;}closeEditor();sync();if(phase==="locked")setStatus("Your object is locked. Publish when ready.");else setStatus("Click or tap anywhere on the board to place your object.");});
     if(placeSelect&&Array.isArray(window.REVERIE_SG_PLACES)){
       window.REVERIE_SG_PLACES.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.name;placeSelect.append(o);});
-      placeSelect.addEventListener("change",()=>{const p=placeSelect.value===""?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];if(!p)return;if(!tool)choose("dot");const spot={x:clamp(MAP.left+(p.lon-MAP.west)*MAP.scale,35,SIZE.width-35),y:clamp(MAP.top+(MAP.north-p.lat)*MAP.scale,35,SIZE.height-35)};scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));tx=viewport.clientWidth/2-spot.x*scale;ty=viewport.clientHeight/2-spot.y*scale;transform();closeEditor();lock(spot);});
+      placeSelect.addEventListener("change",()=>{const p=placeSelect.value===""?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];if(!p)return;if(isSignature())return;if(!tool)choose("dot");const spot={x:clamp(MAP.left+(p.lon-MAP.west)*MAP.scale,35,SIZE.width-35),y:clamp(MAP.top+(MAP.north-p.lat)*MAP.scale,35,SIZE.height-35)};scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));tx=viewport.clientWidth/2-spot.x*scale;ty=viewport.clientHeight/2-spot.y*scale;transform();closeEditor();lock(spot);});
     }
     viewport.addEventListener("pointerdown",onDown);
     viewport.addEventListener("pointermove",onMove);
     viewport.addEventListener("pointerup",end);viewport.addEventListener("pointercancel",end);viewport.addEventListener("lostpointercapture",end);
     viewport.addEventListener("pointerenter",e=>{inside=true;if(phase==="following")position=point(e);preview();document.body.classList.toggle("v12-object-cursor",phase==="following");});
     viewport.addEventListener("pointerleave",()=>{inside=false;if(!gesture)preview();document.body.classList.remove("v12-object-cursor");});
-    viewport.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=viewport.getBoundingClientRect();zoomTo(scale*(e.deltaY>0?.9:1.1),e.clientX-r.left,e.clientY-r.top);if(phase==="following"){position=point(e);preview();}},{passive:false});
+    viewport.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(inkPointer!==null)return;const r=viewport.getBoundingClientRect();zoomTo(scale*(e.deltaY>0?.9:1.1),e.clientX-r.left,e.clientY-r.top);if(phase==="following"){position=point(e);preview();}},{passive:false});
     viewport.addEventListener("keydown",e=>{
+      if(inkPointer!==null)return;
       const el=e.target.closest("[data-board-id]");
       if((e.key==="Enter"||e.key===" ")&&el){e.preventDefault();selectPublic(el);return;}
       if((e.key==="Enter"||e.key===" ")&&e.target===marker){e.preventDefault();unlock();return;}
@@ -469,11 +470,11 @@
       else if(e.key==="+"||e.key==="="){e.preventDefault();zoomTo(scale*1.14);}
       else if(e.key==="-"){e.preventDefault();zoomTo(scale/1.14);}
     });
-    const onResize=()=>{if(alive&&root.isConnected){recenter();resizeInk();}};
+    const onResize=()=>{if(alive&&root.isConnected&&inkPointer===null)recenter();};
     window.addEventListener("resize",onResize,{passive:true});
     const route=()=>{if(!root.isConnected)dispose?.();};
     window.addEventListener("hashchange",route);
-    dispose=()=>{alive=false;refreshVersion++;clearInterval(timer);window.removeEventListener("resize",onResize);window.removeEventListener("hashchange",route);document.body.classList.remove("v12-object-cursor");dispose=null;};
+    dispose=()=>{alive=false;if(inkFrame)window.cancelAnimationFrame?.(inkFrame);refreshVersion++;clearInterval(timer);window.removeEventListener("resize",onResize);window.removeEventListener("hashchange",route);document.body.classList.remove("v12-object-cursor");dispose=null;};
     recenter();sync();load();if(live)timer=setInterval(refresh,25000);
     root.querySelector("#board-data-notice").textContent=live?"Objects are public once published. After ownership setup, edit keys stay in the browser that posts a new object; clearing browser data loses that access. Older objects cannot be claimed. Please do not include private addresses or contact information.":"This preview saves objects in this browser only.";
   }
