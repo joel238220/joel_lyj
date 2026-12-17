@@ -13,7 +13,7 @@
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
     const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
     const x=clamp(Math.round((l+r)/2),35,boardWidth-35),y=clamp(Math.round((t+b)/2),35,boardHeight-35);
-    const pen=clamp(Math.round(nib),3,18),pad=pen+3;
+    const pen=clamp(Math.round(nib),1,18),pad=pen+3;
     const w=Math.ceil(2*(Math.max(x-l,r-x)+pad)),h=Math.ceil(2*(Math.max(y-t,b-y)+pad));
     if(w>2200||h>1460||w<1||h<1)return null;
     const head=prefix+w+","+h+","+pen+";";
@@ -29,7 +29,7 @@
       const match=message.slice(prefix.length).match(/^(\d{1,4}),(\d{1,4}),(\d{1,2});([A-Za-z0-9_.-]+)$/);
       if(!match)return null;
       const w=Number(match[1]),h=Number(match[2]),nib=Number(match[3]);
-      if(w<1||w>2200||h<1||h>1460||nib<3||nib>18)return null;
+      if(w<1||w>2200||h<1||h>1460||nib<1||nib>18)return null;
       const strokes=codec.decodeDrawing(legacyPrefix+match[4]);
       return strokes?{kind:"draw",w,h,nib,strokes,direct:true}:null;
     }
@@ -54,7 +54,7 @@
       for(let i=1;i<points.length-1;i++){const a=points[i],b=points[i+1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}
       ctx.lineTo(...points[points.length-1]);ctx.stroke();
     }
-    for(const points of strokes)stroke(points,nib+Math.max(2,nib*.65),outline);
+    for(const points of strokes)stroke(points,nib+Math.max(.7,nib*.65),outline);
     for(const points of strokes)stroke(points,nib,color);
   }
   function paint(canvas,mark) {

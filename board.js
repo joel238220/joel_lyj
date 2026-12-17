@@ -146,7 +146,7 @@
     const panel=root.querySelector("#board-compose-panel"),toggle=root.querySelector("#board-compose-toggle"),bubble=root.querySelector("#board-prompt-toggle"),prompts=root.querySelector("#board-prompts");
     const nameField=form.elements.name,messageField=form.elements.message,placeSelect=root.querySelector("#board-place-select");
     const inkCanvas=root.querySelector("#board-ink-live"),inkUndo=root.querySelector("[data-ink-undo]"),inkClear=root.querySelector("[data-ink-clear]");
-    let strokes=[],inkPointer=null,inkPoints=0,inkValue="",nib=6,inkFrame=0;
+    let strokes=[],inkPointer=null,inkPoints=0,inkValue="",nib=2,inkFrame=0;
     const isSignature=()=>tool==="signature";
     const isDrawingDraft=()=>isSignature()&&["drawing","ink-pan"].includes(phase);
     function redrawInk(){
@@ -189,7 +189,9 @@
     const name=()=>String(nameField.value||"").trim().slice(0,40);
     const isSticky=()=>byTool.get(tool)?.type==="sticky";
     const center=()=>({x:clamp((viewport.clientWidth/2-tx)/scale,35,SIZE.width-35),y:clamp((viewport.clientHeight/2-ty)/scale,35,SIZE.height-35)});
-    function minScale(){return clamp(Math.min((viewport.clientWidth-24)/1640,(viewport.clientHeight-24)/1040),.14,1.05);}
+    // The overview fits the entire existing world; the default opens closer in
+    // on the generous writing area to the right of the map.
+    function minScale(){return clamp(Math.min((viewport.clientWidth-24)/SIZE.width,(viewport.clientHeight-24)/SIZE.height),.08,1.05);}
     function transform(){
       const margin=Math.min(110,viewport.clientWidth*.3,viewport.clientHeight*.3);
       tx=clamp(tx,margin-SIZE.width*scale,viewport.clientWidth-margin);ty=clamp(ty,margin-SIZE.height*scale,viewport.clientHeight-margin);
@@ -200,7 +202,14 @@
       root.querySelector('[data-board-zoom="out"]').disabled=scale<=minScale()+.001;
       root.querySelector('[data-board-zoom="in"]').disabled=scale>=2.3-.001;
     }
-    function recenter(){scale=minScale();tx=(viewport.clientWidth-SIZE.width*scale)/2;ty=(viewport.clientHeight-SIZE.height*scale)/2;transform();}
+    function fitBoard(){scale=minScale();tx=(viewport.clientWidth-SIZE.width*scale)/2;ty=(viewport.clientHeight-SIZE.height*scale)/2;transform();}
+    function recenter(){
+      scale=clamp(Math.max(viewport.clientWidth<600?.78:1.04,minScale()*1.85),minScale(),1.35);
+      // A closer camera on the open half leaves the map accessible by panning.
+      const focusX=viewport.clientWidth<600?1400:1210;
+      tx=viewport.clientWidth/2-focusX*scale;ty=viewport.clientHeight/2-SIZE.height*.5*scale;
+      transform();
+    }
     function zoomTo(amount,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
       const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=clamp(amount,minScale(),2.3);tx=cx-wx*scale;ty=cy-wy*scale;transform();
     }
@@ -275,7 +284,7 @@
         if(isDrawingDraft()){phase="drawing";closeEditor();sync();setStatus("Draw anywhere on the board. Pan to move, undo or publish when ready.");return;}
         if(editId){setStatus("Save or cancel your current edit first.");return;}
         tool=id;phase="drawing";position=null;inside=false;resetInk();
-        nib=clamp(Math.round(3.2/scale),3,18);
+        nib=clamp(Math.round(1.7/scale),1,18);
         closeEditor();sync();setStatus("Draw anywhere with your mouse or finger. Use a doodle or nickname, not a legal signature.");return;
       }
       if(isSignature()){if(editId){setStatus("Save or cancel your current edit first.");return;}resetInk();}
@@ -294,7 +303,7 @@
       resetInk(isSignature()?n.message:"");
       position={x:n.x,y:n.y};phase=mode==="move"?"following":"locked";inside=false;
       if(isSignature()&&mode==="words"){
-        const mark=parseInk(n.message);phase="drawing";nib=clamp(Math.round(mark?.nib||6),3,18);
+        const mark=parseInk(n.message);phase="drawing";nib=clamp(Math.round(mark?.nib||2),1,18);
         if(mark?.kind==="draw"){strokes=ink.worldStrokes(mark,n.x,n.y);inkPoints=strokes.reduce((sum,stroke)=>sum+stroke.length,0);serializeInk();}
         else{inkValue="";position=null;}
         closeEditor();render();sync();setStatus("Edit your drawing on the board, then save changes. Cancel to keep the original.");return;
@@ -439,7 +448,7 @@
       else if(b.hasAttribute("data-v12-edit"))openEditor();
       else if(b.hasAttribute("data-v12-cancel"))cancel();
       else if(b.hasAttribute("data-v12-publish"))post();
-      else if(b.hasAttribute("data-board-zoom")){const a=b.dataset.boardZoom;if(a==="reset")recenter();else zoomTo(scale*(a==="in"?1.25:.8));}
+      else if(b.hasAttribute("data-board-zoom")){const a=b.dataset.boardZoom;if(a==="reset")recenter();else if(a==="fit")fitBoard();else zoomTo(scale*(a==="in"?1.25:.8));}
       else if(b===toggle){if(!tool||isSignature()){choose("sticky",true);}else if(panel.hidden)openEditor();else closeEditor();}
       else if(b.id==="board-compose-close"){closeEditor();}
       else if(b===bubble){prompts.hidden=!prompts.hidden;bubble.setAttribute("aria-expanded",String(!prompts.hidden));}
