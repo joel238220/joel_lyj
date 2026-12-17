@@ -1,8 +1,6 @@
 # Shared guestbook setup
 
-**Current interface (17 December 2026): Signature wall.** Visitors draw a signature on a signing pad or type a nickname and publish once. The existing public `guest_notes` table, publishable key, row-level security, moderation controls and V13 ownership RPC are reused; no schema migration is required. Hand-drawn signatures are stored as compact validated strokes in the `message` column (prefix `[[rv20:sig]]`); typed signatures use `[[rv20:typed]]`. Both remain within the existing 320-character limit. Older notes and objects remain in the database and appear in a collapsed archive. Authors with their original browser-held ownership key can remove their own entries. Do not collect legal signatures or private contact info. The existing moderation and public-posting limits below still apply.
-
-The earlier V12 map instructions are retained as setup history.
+**Current interface (17 December 2026): Freeform constellation board.** Visitors can pan/zoom, place sticky notes, shapes, emoji, or drawn/typed signatures anywhere on the board. The Singapore map occupies the left side, leaving most of the canvas available for free placement. Existing notes and pins retain their saved coordinates; the old standalone signature-wall entries used a fixed location and are displayed in separate spots on the open side until their owners choose to move them. The existing public `guest_notes` table, publishable key, row-level security, moderation controls and V13 ownership RPC are reused; no schema migration is required. Signature strokes use the existing `[[rv20:sig]]` format and typed signatures use `[[rv20:typed]]`, with a permitted stamp value marking new freeform placement. Both remain within the 320-character limit. Visitors with a browser-held ownership key may edit, reposition or remove their entries. The public-posting limits below continue to apply. Use a doodle or nickname, not a legal signature.
 
 **Current website configuration (15 December 2026):** The public Supabase URL and publishable key are configured in GitHub; Joel confirmed that the shared guestbook was working before the V12 interface update. No database migration is required for V12. Existing notes and pins retain their original coordinates and text.
 
@@ -47,4 +45,5 @@ Run `guestbook-ownership-v13.sql` once in your Supabase project's SQL Editor. It
 - Depending on your provider's plan, free projects may pause after inactivity, hit request limits or be discontinued. That may temporarily disable the guestbook without affecting the rest of the website.
 
 **You can absolutely launch your website on GitHub Pages without turning the live guestbook on yet.** The personal pages, books, memories, timeline and embedded music links all remain available.
+
 

@@ -386,5 +386,6 @@
       setStatus("Preview mode: signatures stay on this browser.");render();sync();
     }
   }
-  window.ReverieSignatures=Object.freeze({mount,encodeDrawing,decodeDrawing,parseSignature});
+  window.ReverieSignatures=Object.freeze({mount,encodeDrawing,decodeDrawing,parseSignature,paint});
 })();
+

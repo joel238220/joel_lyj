@@ -467,44 +467,30 @@
   }
 
   function guestbook() {
-    return `<article class="page-wrap inner-page signature-page">
-      ${heading("Guestbook", "leave your <em>mark.</em>", "A little bit of you in my little corner of the world. Sign with your mouse or finger and leave it here.")}
-      <div class="signature-layout">
-        <section class="signature-composer" aria-labelledby="signature-compose-title">
-          <h2 id="signature-compose-title">Sign here<span aria-hidden="true"> ✦</span></h2>
-          <form id="signature-form">
-            <div class="signature-modes" role="group" aria-label="Signing method">
-              <button type="button" data-sign-mode="draw" aria-pressed="true">Draw</button>
-              <button type="button" data-sign-mode="type" aria-pressed="false">Type instead</button>
-            </div>
-            <div class="signature-draw" id="signature-draw">
-              <div class="signature-paper">
-                <canvas id="signature-canvas" width="720" height="270" aria-label="Signature pad. Draw with your mouse, pen or finger. Use Type instead for a keyboard alternative."></canvas>
-                <span id="signature-placeholder" aria-hidden="true">your signature goes here…</span>
-                <span class="signature-baseline" aria-hidden="true"></span>
-              </div>
-              <div class="signature-pad-actions"><button type="button" id="signature-undo" disabled>Undo</button><button type="button" id="signature-clear" disabled>Clear</button></div>
-            </div>
-            <div id="signature-type" class="signature-type" hidden>
-              <div class="signature-typed-preview" id="signature-type-preview" aria-hidden="true">your signature…</div>
-            </div>
-            <label for="signature-name" id="signature-name-label">Nickname (optional)</label>
-            <input id="signature-name" name="name" type="text" maxlength="40" autocomplete="off" placeholder="What should I call you?">
-            <p class="signature-privacy">Public guestbook. Use a doodle or nickname, not your legal signature or contact details.</p>
-            <button type="submit" class="signature-submit" id="signature-submit" disabled>Leave my signature <span aria-hidden="true">↗</span></button>
-            <p id="signature-status" class="signature-status" role="status" aria-live="polite"></p>
+    return `<article class="inner-page reverie-guestbook joel-full-board">
+      ${heading("Guestbook", "the constellation <em>wall.</em>", "Leave a signature, a note or a little object anywhere on the board.")}
+      <div class="board-intro"><span class="handwritten">good things tend to leave a trace.</span><span class="board-status">✦ <span id="board-mode-label">PREVIEW MODE / THIS BROWSER ONLY</span></span></div>
+      <div class="board-layout">
+        <section class="pinboard-section" aria-labelledby="board-heading"><div class="pinboard-topbar"><div><p class="eyebrow" id="board-heading">THE OPEN BOARD</p><p class="board-guide">Choose a note or signature, then place it wherever you like.</p></div><div class="pinboard-tools"><button type="button" data-board-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><span id="board-zoom-value" aria-live="polite">70%</span><button type="button" data-board-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" class="board-home-button" data-board-zoom="reset">recenter ↗</button></div><button type="button" class="board-compose-toggle v12-edit-toggle" id="board-compose-toggle" aria-expanded="false" aria-controls="board-compose-panel">✎ add note</button></div>
+          ${window.ReverieBoard?.palette() || ""}
+          ${window.ReverieBoard?.draftBar() || ""}
+          <div class="pinboard-viewport" id="pinboard-viewport" role="region" aria-label="Pan and zoom the guestbook board; place memories anywhere" tabindex="0"><div class="pinboard-world" id="pinboard-world"><div class="board-underlay" aria-hidden="true"><div class="board-map-title">Singapore</div><div class="board-map-island"><img src="assets/singapore-island.svg?v=5" alt="" decoding="async" loading="lazy"></div></div><div id="pinboard-notes"></div><div class="board-placement v12-placement" id="board-placement" role="button" tabindex="-1" hidden></div></div></div>
+          <div class="v13-ownerbar" id="v13-ownerbar" role="group" aria-label="Manage your own object" hidden><div class="v13-owner-title"><span>your little trace</span><button type="button" data-v13-own-close aria-label="Deselect your object">×</button></div><div class="v13-owner-actions"><button type="button" data-v13-own-edit>✎ edit</button><button type="button" data-v13-own-move>↔ move</button><button type="button" data-v13-own-delete>remove</button></div><small>click your object again to move it.</small></div>
+          <button type="button" class="board-prompt-bubble" id="board-prompt-toggle" aria-expanded="false" aria-controls="board-prompts" title="Need a little inspiration?"><span aria-hidden="true">?</span><span>little nudge</span></button><div class="board-prompts" id="board-prompts" hidden><p class="eyebrow">DON’T KNOW WHAT TO WRITE?</p><p class="handwritten">no pressure, angel.</p><button type="button" data-board-prompt="A song you NEED to hear: ">a song to listen to ♫</button><button type="button" data-board-prompt="The tiniest thing that made me smile today: ">a tiny joy ✦</button><button type="button" data-board-prompt="My most unserious opinion: ">a hot take ☕</button><button type="button" data-board-prompt="A place I think you should see: ">a place worth sharing ✈</button></div>
+          <div class="board-bottomline"><span class="board-map-credit">Map: <a href="https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view" target="_blank" rel="noopener noreferrer">URA Master Plan 2019, no sea</a> (indicative planning boundaries, not for navigation).</span><span id="board-count" class="v12-board-count">a sky waiting for the first note</span></div><p id="v13-owner-hint" class="v13-owner-hint">Checking edit access…</p>
+        </section>
+        <aside class="pinboard-compose v12-note-editor" id="board-compose-panel" hidden aria-label="Create or edit your board object"><button type="button" class="board-compose-close" id="board-compose-close" aria-label="Close note editor">×</button><h2 class="serif" id="board-editor-title">A little note<br><em>from you.</em></h2>
+          <form id="reverie-note-form"><label for="reverie-guest-name">What should I call you? (optional)</label><input id="reverie-guest-name" name="name" maxlength="40" autocomplete="off" placeholder="Leave blank to stay anonymous"><div id="board-note-fields"><label for="reverie-guest-message">What's on your mind?</label><textarea id="reverie-guest-message" name="message" rows="4" maxlength="290" placeholder="A few words, if you feel like it."></textarea><span class="board-counter" id="board-char-count">0 / 290</span></div>
+          <div id="board-signature-fields" hidden>
+            <div class="board-sign-modes" role="group" aria-label="Signing method"><button type="button" data-ink-mode="draw" aria-pressed="true">Draw</button><button type="button" data-ink-mode="type" aria-pressed="false">Type instead</button></div>
+            <div id="board-ink-draw"><div class="board-ink-paper"><canvas id="board-ink-canvas" width="720" height="270" aria-label="Draw your signature using your mouse or finger. Use Type instead for a keyboard alternative."></canvas><span id="board-ink-placeholder" aria-hidden="true">sign here…</span></div><div class="board-ink-actions"><button type="button" id="board-ink-undo" disabled>Undo</button><button type="button" id="board-ink-clear" disabled>Clear</button></div></div>
+            <div id="board-ink-type" hidden><label for="board-ink-text">Your signature</label><input id="board-ink-text" maxlength="40" type="text" autocomplete="off" placeholder="Type a nickname"><div id="board-ink-preview" class="board-ink-typed-preview" aria-hidden="true">your name…</div></div>
+            <p class="board-ink-privacy">Use a nickname or doodle rather than a legal signature.</p>
+          </div>
+            <label class="board-place-label" for="board-place-select">Somewhere in Singapore? (optional)</label><select id="board-place-select"><option value="">Choose a place or position freely</option></select><button class="v12-editor-done" type="submit">place on the board ↗</button>
           </form>
-        </section>
-        <section class="signature-collection" aria-labelledby="signature-wall-title">
-          <div class="signature-wall-header"><h2 id="signature-wall-title">the signature wall.</h2><span id="signature-count" class="signature-count" aria-live="polite"></span></div>
-          <p id="signature-wall-status" class="signature-wall-status" role="status">Loading signatures…</p>
-          <div id="signature-wall" class="signature-wall"></div>
-          <button type="button" id="signature-more" class="signature-more" hidden>See more signatures</button>
-          <details class="signature-archive" id="signature-archive" hidden>
-            <summary>Earlier guestbook entries <span id="signature-archive-count"></span></summary>
-            <div class="signature-archive-list" id="signature-archive-list"></div>
-          </details>
-        </section>
+          <div class="board-private-notice"><strong>About your little trace</strong><p id="board-data-notice">Objects are public once published. Please do not include private addresses or contact information.</p></div>
+        </aside>
       </div>
     </article>`;
   }
@@ -517,7 +503,7 @@
 
   function mount(route) {
     if (route === "travel") window.ReverieAtlas?.mount();
-    if (route === "guestbook") window.ReverieSignatures?.mount();
+    if (route === "guestbook") window.ReverieBoard?.mount();
     if (route === "timeline") {
       window.ReverieStoryRail?.mount(document.querySelector(".v9-story-drawer"));
       const rail = document.getElementById("life-rail");
@@ -755,5 +741,6 @@
 
   window.AfterHoursPages = {render, mount, searchItems};
 })();
+
 
 

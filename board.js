@@ -1,4 +1,4 @@
-/* V12: a Miro-inspired object palette and movable drafts on the shared board. Existing Supabase schema remains compatible. */
+/* Freeform guestbook: shared movable notes, signatures and objects with a side map. */
 (function(){
   "use strict";
   const config=window.REVERIE_GUESTBOOK||{};
@@ -35,11 +35,14 @@
   }
   const headers=()=>key.startsWith("eyJ")?{apikey:key,Authorization:"Bearer "+key}:{apikey:key};
   const SIZE={width:2100,height:1360};
-  const MAP={left:230,top:160,width:1640,height:1040,west:103.52,north:1.525,scale:2500};
+  const MAP={left:110,top:370,width:780,height:1040*780/1640,west:103.52,north:1.525,scale:2500*780/1640};
+  const ink=window.ReverieSignatures;
+  const parseInk=message=>ink?.parseSignature({id:"signature",message});
   const storageKey="joel-reverie-board-v1";
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
   const tools=[
+    {id:"signature",label:"Signature",glyph:"✎",type:"signature"},
     {id:"sticky",label:"Sticky note",glyph:"▤",type:"sticky",tone:"pink"},
     {id:"sticky-blue",label:"Blue sticky note",glyph:"▤",type:"sticky",tone:"blue"},
     {id:"sticky-yellow",label:"Yellow sticky note",glyph:"▤",type:"sticky",tone:"yellow"},
@@ -72,27 +75,43 @@
   function encode(tool,message){
     const t=byTool.get(tool);
     if(!t)throw Error("Unknown object");
+    if(tool==="signature"){
+      const value=String(message||"");if(!parseInk(value)||value.length>320)throw Error("Invalid signature");
+      return {kind:"sticky",stamp:"heart",message:value};
+    }
     const text=String(message||"").trim().slice(0,LIMIT);
     return {kind:t.type==="sticky"?"sticky":"pin",stamp:"star",message:`[[rv12:${t.id}]]`+text};
   }
   function decode(row){
     const msg=String(row.message||"");
+    if(parseInk(msg))return {...row,name:String(row.name||"anonymous").slice(0,40),message:msg,tool:"signature",x:clamp(Number(row.x)||500,35,SIZE.width-35),y:clamp(Number(row.y)||400,35,SIZE.height-35),unplaced:row.stamp==="star"&&Number(row.x)===500&&Number(row.y)===400};
     const m=msg.match(PREFIX);
     const candidate=m&&byTool.get(m[1]);
     const t=candidate&&((candidate.type==="sticky"&&row.kind==="sticky")||(candidate.type!=="sticky"&&row.kind==="pin"))?candidate:null;
     return {...row,name:String(row.name||"anonymous").slice(0,40),message:t?msg.slice(m[0].length):msg,tool:t?.id|| (row.kind==="pin"?"dot":"legacy-sticky"),x:clamp(Number(row.x)||500,35,SIZE.width-35),y:clamp(Number(row.y)||400,35,SIZE.height-35)};
   }
+  // Signature-wall posts used a fixed position, so give those old entries a
+  // deterministic space on the open side without changing their database rows.
+  function arrangeUnplaced(notes){
+    notes.filter(n=>n.unplaced).sort((a,b)=>String(a.created_at||"").localeCompare(String(b.created_at||""))||a.id.localeCompare(b.id)).forEach((n,i)=>{n.x=1000+(i%5)*220;n.y=150+(Math.floor(i/5)%6)*195;});
+    return notes;
+  }
   function safeRow(row){return row&&typeof row.id==="string"&&typeof row.message==="string";}
   const icon=t=>`<span class="v12-tool-glyph v12-glyph-${esc(t.id)}" aria-hidden="true">${esc(t.glyph)}</span>`;
   function palette(){
-    return `<div class="v12-board-palette" role="group" aria-label="Choose a board object"><button type="button" class="v12-pan-tool" data-v12-pan aria-pressed="true" title="Pan the map"><span aria-hidden="true">✋</span><small>pan</small></button>${["sticky","shape","emoji"].map(type=>`<span class="v12-tool-divider" aria-hidden="true"></span><div class="v12-tool-group" role="group" aria-label="${type==="sticky"?"Sticky notes":type==="shape"?"Shapes":"Emoji"}">${tools.filter(t=>t.type===type).map(t=>`<button type="button" data-v12-tool="${t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-pressed="false">${icon(t)}</button>`).join("")}</div>`).join("")}</div>`;
+    return `<div class="v12-board-palette" role="group" aria-label="Choose a board object"><button type="button" class="v12-pan-tool" data-v12-pan aria-pressed="true" title="Pan the board"><span aria-hidden="true">✋</span><small>pan</small></button><button type="button" class="board-sign-tool" data-v12-tool="signature" aria-label="Signature" aria-pressed="false"><span aria-hidden="true">✎</span><small>Sign</small></button>${["sticky","shape","emoji"].map(type=>`<span class="v12-tool-divider" aria-hidden="true"></span><div class="v12-tool-group" role="group" aria-label="${type==="sticky"?"Sticky notes":type==="shape"?"Shapes":"Emoji"}">${tools.filter(t=>t.type===type).map(t=>`<button type="button" data-v12-tool="${t.id}" aria-label="${esc(t.label)}" title="${esc(t.label)}" aria-pressed="false">${icon(t)}</button>`).join("")}</div>`).join("")}</div>`;
   }
   function draftBar(){
-    return `<div class="v12-draftbar"><div class="v12-draft-copy"><span id="v12-draft-label" class="v12-draft-label">pick something to leave behind.</span><p id="board-message" role="status" aria-live="polite">Choose a sticky note, shape or emoji. You can leave your name blank.</p></div><div class="v12-draft-actions" id="v12-draft-actions" hidden><button type="button" data-v12-edit>add words</button><button type="button" data-v12-place>lock here</button><button type="button" data-v12-cancel>cancel</button><button type="button" class="v12-publish" data-v12-publish disabled>publish ↗</button></div></div>`;
+    return `<div class="v12-draftbar"><div class="v12-draft-copy"><span id="v12-draft-label" class="v12-draft-label">pick something to leave behind.</span><p id="board-message" role="status" aria-live="polite">Choose a signature, sticky note, shape or emoji. Your name is optional.</p></div><div class="v12-draft-actions" id="v12-draft-actions" hidden><button type="button" data-v12-edit>add words</button><button type="button" data-v12-place>lock here</button><button type="button" data-v12-cancel>cancel</button><button type="button" class="v12-publish" data-v12-publish disabled>publish ↗</button></div></div>`;
   }
   function objectHTML(tool,text,name,stamp="star",draft=false){
     const t=byTool.get(tool);
     const displayName=name&&name.toLowerCase()!=="anonymous"?name:"";
+    if(tool==="signature"){
+      const signature=parseInk(text);
+      const mark=signature?.kind==="draw"?`<canvas width="720" height="270" data-board-ink="${esc(text)}" aria-hidden="true"></canvas>`:signature?.kind==="type"?`<span class="board-sign-typed">${esc(signature.text)}</span>`:`<span class="board-sign-empty">sign here…</span>`;
+      return `<span class="board-sign-paper">${mark}${displayName?`<span class="board-sign-name">${esc(displayName)}</span>`:""}</span>`;
+    }
     if(t?.type==="sticky"||tool==="legacy-sticky"){
       const body=text|| (draft?"a little note…":"");
       return `<span class="v12-sticky-face v12-tone-${esc(t?.tone||"legacy")}"><span class="v12-sticky-seal" aria-hidden="true">${esc(tool==="legacy-sticky"?(oldStamps[stamp]||"✦"):"✦")}</span><span class="v12-sticky-text">${esc(body)}</span>${displayName?`<span class="v12-sticky-name">${esc(displayName)}</span>`:""}</span>`;
@@ -101,13 +120,22 @@
     return `<span class="v12-map-object v12-object-${esc(o.id)} ${o.type==="emoji"?"v12-object-emoji":"v12-object-shape"}" aria-hidden="true">${esc(o.glyph)}</span>`;
   }
   function noteHTML(n,i,mine=false){
+    const signature=n.tool==="signature";
     const sticky=byTool.get(n.tool)?.type==="sticky"||n.tool==="legacy-sticky";
     const name=n.name&&n.name.toLowerCase()!=="anonymous"?n.name:"";
-    const tooltip=(!sticky&&(name||n.message))?`<div class="v12-note-popover" role="note">${name?`<strong>${esc(name)}</strong>`:""}${n.message?`<p>${esc(n.message)}</p>`:""}</div>`:"";
-    const label=(sticky?"Sticky note":byTool.get(n.tool)?.label||"Map object")+(mine?" (your object)":"")+(name?" from "+name:"")+(n.message?". "+n.message:"");
-    return `<article class="v12-public-object ${sticky?"v12-public-sticky":"v12-public-token"}" tabindex="0" data-board-id="${esc(n.id)}" aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;--v12-turn:${[-2,1.5,-1,2][i%4]}deg;--v12-oldtone:${["#d8e6f4","#efdae4","#c6cfe3","#efe5ed"][i%4]}">${objectHTML(n.tool,n.message,n.name,n.stamp)}${tooltip}${mine?`<span class="v13-mine">yours</span>`:""}</article>`;
+    const tooltip=(!signature&&!sticky&&(name||n.message))?`<div class="v12-note-popover" role="note">${name?`<strong>${esc(name)}</strong>`:""}${n.message?`<p>${esc(n.message)}</p>`:""}</div>`:"";
+    const label=(sticky?"Sticky note":byTool.get(n.tool)?.label||"Map object")+(mine?" (your object)":"")+(name?" from "+name:"")+(!signature&&n.message?". "+n.message:"");
+    return `<article class="v12-public-object ${signature?"board-public-signature":sticky?"v12-public-sticky":"v12-public-token"}" tabindex="0" data-board-id="${esc(n.id)}" aria-label="${esc(label)}" style="left:${n.x}px;top:${n.y}px;--v12-turn:${[-2,1.5,-1,2][i%4]}deg;--v12-oldtone:${["#d8e6f4","#efdae4","#c6cfe3","#efe5ed"][i%4]}">${objectHTML(n.tool,n.message,n.name,n.stamp)}${tooltip}${mine?`<span class="v13-mine">yours</span>`:""}</article>`;
+  }
+  function paintSignatures(container){
+    if(!ink)return;
+    container.querySelectorAll("canvas[data-board-ink]").forEach(canvas=>{
+      const signature=parseInk(canvas.dataset.boardInk);
+      if(signature?.kind==="draw")ink.paint(canvas,signature.strokes,{fit:true,color:"#37435d"});
+    });
   }
   let dispose=null;
+
   function mount(){
     dispose?.();
     const viewport=document.getElementById("pinboard-viewport"),world=document.getElementById("pinboard-world"),layer=document.getElementById("pinboard-notes"),marker=document.getElementById("board-placement"),form=document.getElementById("reverie-note-form");
@@ -115,6 +143,42 @@
     const root=viewport.closest(".joel-full-board");
     const panel=root.querySelector("#board-compose-panel"),toggle=root.querySelector("#board-compose-toggle"),bubble=root.querySelector("#board-prompt-toggle"),prompts=root.querySelector("#board-prompts");
     const nameField=form.elements.name,messageField=form.elements.message,placeSelect=root.querySelector("#board-place-select");
+    const inkCanvas=root.querySelector("#board-ink-canvas"),inkName=root.querySelector("#board-ink-text"),inkFields=root.querySelector("#board-signature-fields"),noteFields=root.querySelector("#board-note-fields");
+    const inkUndo=root.querySelector("#board-ink-undo"),inkClear=root.querySelector("#board-ink-clear"),editorTitle=root.querySelector("#board-editor-title");
+    let inkMode="draw",strokes=[],inkPointer=null,inkPoints=0,inkValue="";
+    const isSignature=()=>tool==="signature";
+    function updateInkValue(){
+      const typed=String(inkName.value||"").trim().slice(0,40);
+      inkValue=inkMode==="draw"?(ink?.encodeDrawing(strokes)||""):(typed?"[[rv20:typed]]"+typed:"");
+      root.querySelector("#board-ink-preview").textContent=typed||"your name…";
+    }
+    function redrawInk(){
+      ink?.paint(inkCanvas,strokes);
+      root.querySelector("#board-ink-placeholder").hidden=strokes.length>0;
+      inkUndo.disabled=inkClear.disabled=posting||!!(inkPointer!==null)||!strokes.length;
+    }
+    function resizeInk(){
+      if(panel.hidden||!isSignature()||inkMode!=="draw")return;
+      const rect=inkCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+      const dpr=Math.min(window.devicePixelRatio||1,3);
+      inkCanvas.width=Math.round(rect.width*dpr);inkCanvas.height=Math.round(rect.height*dpr);redrawInk();
+    }
+    function syncInkEditor(){
+      const active=isSignature();
+      inkFields.hidden=!active;noteFields.hidden=active;
+      editorTitle.textContent=active?"Your signature":"A little note from you.";
+      root.querySelector("#board-ink-draw").hidden=inkMode!=="draw";
+      root.querySelector("#board-ink-type").hidden=inkMode!=="type";
+      root.querySelectorAll("[data-ink-mode]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.inkMode===inkMode));b.disabled=posting||inkPointer!==null;});
+      inkName.disabled=posting;
+      inkCanvas.style.pointerEvents=posting?"none":"";
+      redrawInk();
+    }
+    function resetInk(value=""){
+      const existing=parseInk(value);
+      inkMode=existing?.kind==="type"?"type":"draw";strokes=existing?.kind==="draw"?existing.strokes:[];inkPoints=strokes.reduce((n,stroke)=>n+stroke.length,0);inkPointer=null;inkName.value=existing?.kind==="type"?existing.text:"";updateInkValue();syncInkEditor();
+    }
+
     const actions=root.querySelector("#v12-draft-actions"),label=root.querySelector("#v12-draft-label"),status=root.querySelector("#board-message"),publish=root.querySelector("[data-v12-publish]"),placeButton=root.querySelector("[data-v12-place]"),panButton=root.querySelector("[data-v12-pan]");
     let alive=true,notes=[],scale=.68,tx=0,ty=0,tool=null,phase="idle",position=null,inside=false,gesture=null,posting=false,refreshing=false,refreshVersion=0,boardReady=!live,activeObject=null,timer;
     let ownership=live?"checking":"ready",ownerChecking=false,editId=null,pendingOwned=null;
@@ -135,11 +199,11 @@
     }
     const setStatus=s=>{status.textContent=s;};
     const setMode=s=>{root.querySelector("#board-mode-label").textContent=s;};
-    const text=()=>String(messageField.value||"").trim().slice(0,LIMIT);
+    const text=()=>isSignature()?inkValue:String(messageField.value||"").trim().slice(0,LIMIT);
     const name=()=>String(nameField.value||"").trim().slice(0,40);
     const isSticky=()=>byTool.get(tool)?.type==="sticky";
     const center=()=>({x:clamp((viewport.clientWidth/2-tx)/scale,35,SIZE.width-35),y:clamp((viewport.clientHeight/2-ty)/scale,35,SIZE.height-35)});
-    function minScale(){return clamp(Math.min((viewport.clientWidth-24)/MAP.width,(viewport.clientHeight-24)/MAP.height),.14,1.05);}
+    function minScale(){return clamp(Math.min((viewport.clientWidth-24)/1640,(viewport.clientHeight-24)/1040),.14,1.05);}
     function transform(){
       const margin=Math.min(110,viewport.clientWidth*.3,viewport.clientHeight*.3);
       tx=clamp(tx,margin-SIZE.width*scale,viewport.clientWidth-margin);ty=clamp(ty,margin-SIZE.height*scale,viewport.clientHeight-margin);
@@ -165,6 +229,7 @@
       if(rebuild||marker.dataset.tool!==tool){
         marker.dataset.tool=tool;
         marker.innerHTML=objectHTML(tool,text(),name(),"star",true)+`<span class="v12-lock-label">${phase==="locked"?"↖ click to move":"click to lock"}</span>`;
+        paintSignatures(marker);
       }
     }
     function sync(){
@@ -179,17 +244,19 @@
       placeButton.textContent=phase==="locked"?"unlock / move":phase==="pan"?"resume placing":"lock at centre";
       placeButton.disabled=posting;
       publish.textContent=editId?"save changes ↗":"publish ↗";
-      publish.disabled=posting||!boardReady||(live&&["checking","unavailable"].includes(ownership))||phase!=="locked"||(isSticky()&&!text());
+      publish.disabled=posting||!boardReady||(live&&["checking","unavailable"].includes(ownership))||phase!=="locked"||((isSticky()||isSignature())&&!text())||inkPointer!==null;
       root.querySelector("[data-v12-cancel]").disabled=posting;
       root.querySelector("[data-v12-edit]").disabled=posting;
+      root.querySelector("[data-v12-edit]").textContent=isSignature()?"edit signature":"add words";
       messageField.required=isSticky();
       messageField.placeholder=isSticky()?"a little note from you…":"A few words, if you feel like it.";
       root.querySelector("#board-char-count").textContent=`${messageField.value.length} / ${LIMIT}`;
-      preview(true);syncOwner();
+      syncInkEditor();preview(true);syncOwner();
     }
     function render(){
       const focused=document.activeElement?.closest?.("[data-board-id]")?.dataset.boardId;
       layer.innerHTML=notes.filter(n=>n.id!==editId).map((n,i)=>noteHTML(n,i,owns(n))).join("");
+      paintSignatures(layer);
       if(activeObject){const n=[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===activeObject);if(n)n.dataset.open="true";else if(activeObject!==editId)activeObject=null;}
       if(focused){[...layer.querySelectorAll("[data-board-id]")].find(el=>el.dataset.boardId===focused)?.focus({preventScroll:true});}
       root.querySelector("#board-count")?.replaceChildren(notes.length?`${notes.length} little ${notes.length===1?"trace":"traces"}`:"a sky waiting for the first note");syncOwner();
@@ -201,35 +268,36 @@
         if(!response.ok)throw Error("HTTP "+response.status);
         const data=await response.json();if(!Array.isArray(data))throw Error("Unexpected data");
         if(!alive||version!==refreshVersion)return;
-        notes=data.filter(safeRow).map(decode);boardReady=true;render();
+        notes=arrangeUnplaced(data.filter(safeRow).map(decode));boardReady=true;render();
         setMode("✦ LIVE / PUBLIC BOARD");
       }catch(e){if(alive&&version===refreshVersion){boardReady=false;setMode("CAN’T REACH THE SHARED BOARD");if(!posting)setStatus("Could not load the shared board. It will try again automatically.");}}
       finally{if(alive&&version===refreshVersion){refreshing=false;sync();}}
     }
     function load(){
       if(live){refresh();return;}
-      try{const a=JSON.parse(localStorage.getItem(storageKey)||"[]");notes=Array.isArray(a)?a.filter(safeRow).map(decode):[];}catch(_){notes=[];}
+      try{const a=JSON.parse(localStorage.getItem(storageKey)||"[]");notes=Array.isArray(a)?arrangeUnplaced(a.filter(safeRow).map(decode)):[];}catch(_){notes=[];}
       setMode("PREVIEW / THIS BROWSER ONLY");render();
     }
     function closeEditor(){panel.hidden=true;toggle.setAttribute("aria-expanded","false");}
-    function openEditor(){panel.hidden=false;toggle.setAttribute("aria-expanded","true");messageField.focus({preventScroll:true});}
+    function openEditor(){panel.hidden=false;toggle.setAttribute("aria-expanded","true");syncInkEditor();if(isSignature()){resizeInk();if(inkMode==="type")inkName.focus({preventScroll:true});}else messageField.focus({preventScroll:true});}
     function choose(id,open=false){
       if(posting||!byTool.has(id))return;
-      tool=id;phase="following";position=center();inside=false;sync();setStatus("Move across the map, then click or tap to lock your object.");
-      if(open||isSticky()&&!text())openEditor();else closeEditor();
+      tool=id;phase="following";position=center();inside=false;sync();setStatus(isSignature()?"Draw or type your signature, then place it anywhere on the board.":"Move across the board, then click or tap to lock your object.");
+      if(open||isSignature()||isSticky()&&!text())openEditor();else closeEditor();
     }
-    function lock(p){if(!tool||posting)return;position=p;phase="locked";inside=false;sync();setStatus(isSticky()&&!text()?"Locked here. Add a few words to your sticky note before publishing.":"Locked here. Click your object again to move it, or publish when ready.");}
+    function lock(p){if(!tool||posting)return;position=p;phase="locked";inside=false;sync();setStatus(isSignature()&&!text()?"Locked here. Add your signature before publishing.":isSticky()&&!text()?"Locked here. Add a few words to your sticky note before publishing.":"Locked here. Click your object again to move it, or publish when ready.");}
     function unlock(){if(!tool||posting)return;phase="following";inside=false;sync();setStatus("Unlocked. Move your object and click to lock it somewhere else.");}
-    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;editId=null;pendingOwned=null;activeObject=null;form.reset();closeEditor();render();sync();setStatus("Choose a sticky note, shape or emoji. You can leave your name blank.");}
+    function cancel(){if(posting)return;tool=null;phase="idle";position=null;inside=false;gesture=null;editId=null;pendingOwned=null;activeObject=null;form.reset();resetInk();closeEditor();render();sync();setStatus("Choose a signature, sticky note, shape or emoji. Your name is optional.");}
     function beginEdit(mode){
       if(posting||tool||!boardReady)return;
       const n=notes.find(n=>n.id===activeObject);if(!owns(n))return;
       editId=n.id;pendingOwned=null;tool=byTool.has(n.tool)?n.tool:"sticky";
       nameField.value=n.name?.toLowerCase()==="anonymous"?"":n.name||"";
-      messageField.value=n.message.slice(0,LIMIT);
+      messageField.value=isSignature()?"":n.message.slice(0,LIMIT);
+      resetInk(isSignature()?n.message:"");
       position={x:n.x,y:n.y};phase=mode==="move"?"following":"locked";inside=false;
       render();sync();
-      if(mode==="words"){openEditor();setStatus("Edit your name, words or object type. Save changes when ready.");}
+      if(mode==="words"){openEditor();setStatus(isSignature()?"Edit your signature and save changes when ready.":"Edit your name, words or object type. Save changes when ready.");}
       else{closeEditor();setStatus("Move your object to a new spot, click to lock, then save changes.");}
     }
     function saveLocal(){
@@ -257,6 +325,8 @@
     async function post(){
       if(posting||!boardReady||!tool||phase!=="locked"||!position)return;
       if(live&&["checking","unavailable"].includes(ownership)){setStatus("Edit access is still being checked. Please try again.");return;}
+      if(inkPointer!==null)return;
+      if(isSignature()&&!text()){openEditor();setStatus("Draw or type your signature first.");return;}
       if(isSticky()&&!text()){openEditor();setStatus("Add a few words to your sticky note.");return;}
       const encoded=encode(tool,text());const payload={name:name()||"anonymous",...encoded,x:Math.round(position.x),y:Math.round(position.y)};
       const editing=editId!==null;
@@ -337,14 +407,50 @@
       else if(b===toggle){if(!tool){choose("sticky",true);}else if(panel.hidden)openEditor();else closeEditor();}
       else if(b.id==="board-compose-close"){closeEditor();}
       else if(b===bubble){prompts.hidden=!prompts.hidden;bubble.setAttribute("aria-expanded",String(!prompts.hidden));}
-      else if(b.hasAttribute("data-board-prompt")){if(!tool)choose("sticky");messageField.value=b.dataset.boardPrompt;prompts.hidden=true;bubble.setAttribute("aria-expanded","false");sync();openEditor();}
+      else if(b.hasAttribute("data-board-prompt")){if(!tool||isSignature())choose("sticky");messageField.value=b.dataset.boardPrompt;prompts.hidden=true;bubble.setAttribute("aria-expanded","false");sync();openEditor();}
     }
     root.addEventListener("click",action);
-    form.addEventListener("input",sync);
-    form.addEventListener("submit",e=>{e.preventDefault();if(!tool)choose("sticky");closeEditor();sync();if(phase==="locked")setStatus("Your object is locked. Publish when ready.");else setStatus("Move onto the map and click or tap to lock your object.");});
+    form.addEventListener("input",()=>{updateInkValue();sync();});
+    function inkPoint(e){const r=inkCanvas.getBoundingClientRect();return [clamp((e.clientX-r.left)/Math.max(r.width,1),0,1),clamp((e.clientY-r.top)/Math.max(r.height,1),0,1)];}
+    function appendInk(e){
+      if(inkPoints>=5000)return;
+      const point=inkPoint(e),stroke=strokes[strokes.length-1],prev=stroke[stroke.length-1];
+      if(!prev||Math.hypot((point[0]-prev[0])*480,(point[1]-prev[1])*180)>.65){stroke.push(point);inkPoints++;}
+    }
+    inkCanvas.addEventListener("pointerdown",e=>{
+      if(posting||!isSignature()||inkMode!=="draw"||inkPointer!==null||e.button!==0)return;
+      e.preventDefault();
+      if(strokes.length>=24||inkPoints>=5000){setStatus("This sketch is full. Undo a stroke or clear to try again.");return;}
+      inkPointer=e.pointerId;strokes.push([inkPoint(e)]);inkPoints++;
+      try{inkCanvas.setPointerCapture(inkPointer);}catch(_){}
+      redrawInk();sync();
+    });
+    inkCanvas.addEventListener("pointermove",e=>{
+      if(e.pointerId!==inkPointer)return;e.preventDefault();
+      const samples=e.getCoalescedEvents?.()||[];
+      if(samples.length)samples.forEach(appendInk);else appendInk(e);
+      redrawInk();
+    });
+    function endInk(e){
+      if(e.pointerId!==inkPointer)return;
+      if(e.type==="pointerup")appendInk(e);
+      const id=inkPointer;inkPointer=null;
+      try{if(inkCanvas.hasPointerCapture(id))inkCanvas.releasePointerCapture(id);}catch(_){}
+      updateInkValue();sync();
+    }
+    for(const event of ["pointerup","pointercancel","lostpointercapture"])inkCanvas.addEventListener(event,endInk);
+    inkUndo.addEventListener("click",()=>{const old=strokes.pop();if(old)inkPoints-=old.length;updateInkValue();sync();});
+    inkClear.addEventListener("click",()=>{strokes=[];inkPoints=0;updateInkValue();sync();});
+    root.querySelectorAll("[data-ink-mode]").forEach(b=>b.addEventListener("click",()=>{
+      if(posting||inkPointer!==null)return;
+      inkMode=b.dataset.inkMode==="type"?"type":"draw";
+      updateInkValue();sync();if(inkMode==="draw")resizeInk();else inkName.focus({preventScroll:true});
+    }));
+
+    form.addEventListener("submit",e=>{e.preventDefault();if(!tool)choose("sticky");if(isSignature()&&(!text()||inkPointer!==null)){setStatus("Draw or type a nickname first.");return;}if(phase==="pan"){phase="following";inside=false;}closeEditor();sync();if(phase==="locked")setStatus("Your object is locked. Publish when ready.");else setStatus("Click or tap anywhere on the board to place your object.");});
     if(placeSelect&&Array.isArray(window.REVERIE_SG_PLACES)){
       window.REVERIE_SG_PLACES.forEach((p,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=p.name;placeSelect.append(o);});
-      placeSelect.addEventListener("change",()=>{const p=placeSelect.value===""?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];if(!p)return;if(!tool)choose("dot");const spot={x:MAP.left+(p.lon-MAP.west)*MAP.scale,y:MAP.top+(MAP.north-p.lat)*MAP.scale};scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));tx=viewport.clientWidth/2-spot.x*scale;ty=viewport.clientHeight/2-spot.y*scale;transform();closeEditor();lock(spot);});
+      placeSelect.addEventListener("change",()=>{const p=placeSelect.value===""?null:window.REVERIE_SG_PLACES[Number(placeSelect.value)];if(!p)return;if(!tool)choose("dot");const spot={x:clamp(MAP.left+(p.lon-MAP.west)*MAP.scale,35,SIZE.width-35),y:clamp(MAP.top+(MAP.north-p.lat)*MAP.scale,35,SIZE.height-35)};scale=Math.max(scale,Math.min(1.05,Math.max(minScale(),viewport.clientWidth/1250)));tx=viewport.clientWidth/2-spot.x*scale;ty=viewport.clientHeight/2-spot.y*scale;transform();closeEditor();lock(spot);});
     }
     viewport.addEventListener("pointerdown",onDown);
     viewport.addEventListener("pointermove",onMove);
@@ -363,7 +469,7 @@
       else if(e.key==="+"||e.key==="="){e.preventDefault();zoomTo(scale*1.14);}
       else if(e.key==="-"){e.preventDefault();zoomTo(scale/1.14);}
     });
-    const onResize=()=>{if(alive&&root.isConnected)recenter();};
+    const onResize=()=>{if(alive&&root.isConnected){recenter();resizeInk();}};
     window.addEventListener("resize",onResize,{passive:true});
     const route=()=>{if(!root.isConnected)dispose?.();};
     window.addEventListener("hashchange",route);
@@ -371,5 +477,6 @@
     recenter();sync();load();if(live)timer=setInterval(refresh,25000);
     root.querySelector("#board-data-notice").textContent=live?"Objects are public once published. After ownership setup, edit keys stay in the browser that posts a new object; clearing browser data loses that access. Older objects cannot be claimed. Please do not include private addresses or contact information.":"This preview saves objects in this browser only.";
   }
-  window.ReverieBoard=Object.freeze({mount,palette,draftBar,encode,decode,tools,objectHTML});
+  window.ReverieBoard=Object.freeze({mount,palette,draftBar,encode,decode,tools,objectHTML,noteHTML,arrangeUnplaced,MAP});
 })();
+
