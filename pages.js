@@ -270,6 +270,7 @@
       <p class="eyebrow">${escape(chapter.date || "")}</p>
       ${photo ? `<figure><a href="${escape(fullPhoto)}" target="_blank" rel="noopener" aria-label="Open full photograph"><img src="${escape(photo)}" alt="${escape(chapter.imageAlt || chapter.label)}" decoding="async"></a>${chapter.caption ? `<figcaption>${escape(chapter.caption)}</figcaption>` : ""}</figure>` : ""}
       ${chapter.body ? `<div class="chapter-story">${paragraphs(chapter.body)}</div>` : ""}
+      ${chapterAlbum(chapter)}
     </div>`);
   }
 

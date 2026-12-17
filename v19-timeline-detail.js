@@ -192,11 +192,32 @@
     photo.caption = photo.caption?.replace("15 to 27 September 2024", "15 to 28 September 2024");
   }
   if (balanga) balanga.note = "Balanga, Bataan. My second Youth Expedition Programme in September 2024 took place in nearby Abucay.";
+  const teamTemasek = chapter("team-temasek-2025");
+  const polyForum = chapter("polytechnic-forum");
+  if (teamTemasek) {
+    Object.assign(teamTemasek, {
+      label: "My first solo event",
+      title: "my first solo event",
+      body: "My first solo event, with Team Temasek in our purple shirts.",
+      caption: "Team Temasek at my first solo event",
+      imageAlt: "Team Temasek group photograph at my first solo event"
+    });
+    const strip = teamTemasek.album?.find(item => item.src.endsWith("memory-012.webp"));
+    if (strip && polyForum) {
+      polyForum.album ||= [];
+      if (!polyForum.album.some(item => item.src === strip.src)) {
+        polyForum.album.push({...strip, caption: "SYLP at Polytechnic Forum", alt: "Three photo booth frames from SYLP at Polytechnic Forum"});
+      }
+      teamTemasek.album = teamTemasek.album.filter(item => item !== strip);
+    }
+  }
+
   // Keep the substantial milestones and year markers prominent; isolated snaps
   // become lightweight, clickable keepsakes rather than full-size chapters.
   const major = new Set(["birthday-five", "little-sofa", "family-2018", "band-years", "june-2024", "backstage", "global-studies", "now"]);
+  const smallEvents = new Set(["robotics-2026", "sgbc-2026", "team-temasek-2025"]);
   for (const item of c.chapters) {
     const media = new Set([item.image, ...(item.album || []).flatMap(photo => [photo.src, photo.clip])].filter(Boolean));
-    item.compact = media.size === 1 && !major.has(item.id);
+    item.compact = smallEvents.has(item.id) || (media.size === 1 && !major.has(item.id));
   }
 })();
